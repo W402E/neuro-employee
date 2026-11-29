@@ -38,6 +38,11 @@ def normalize(text, numbers=True):
     if numbers:
         text = text.replace("№", "N")
     text = re.sub(r"\*+", "", text)
+    # градусы: «+18 °C», «+18°С» и «+18°» — одно и то же
+    text = re.sub(r"\s*°\s*[cCсС]?", "°", text)
+    # таблицы в официальных текстах идут ячейками: «|» между колонками считаем пробелом,
+    # иначе одна и та же фраза выглядит по-разному в базе и в законе
+    text = text.replace("|", " ")
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
