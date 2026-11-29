@@ -10,22 +10,29 @@ r"""NEURO-EMPLOYEE — фронтенд на Streamlit (English identifiers, 23.
     документа → вытащить поля правилами → показать карточку «куда идёт в учёте» → рамки
     значимости (ПДн, секрет, оплата, API-ключ, идентиф.) → QR и штрих-коды → сверка кодов
     по классификаторам → оригинал рядом с полями.
-  * «Вопрос по законам»: ответ по базе знаний со ссылкой на пункт и проверкой кодом.
-  * «Сокращения»: библиотека с подсказками и добавлением своих значений.
-  * «О приложении»: что умеет, чего не умеет, на чём работает.
+  * «Вопрос по законам»: карточки законов (первый лист с грифом) → полный просмотр всех листов,
+    затем ответ по базе знаний со ссылкой на пункт и проверкой кодом.
+  * «Сокращения»: библиотека с подсказками, счётчиком и добавлением своих значений.
+  * «О приложении»: объём, требования, что установить — числа считаются при запуске.
 
 Запуск локально:  streamlit run app.py
 """
+import importlib
 import os
+import platform
 import sys
 import tempfile
 
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_base          # noqa: E402
 import codes               # noqa: E402
 import core                # noqa: E402
 import glossary            # noqa: E402
+import laws                # noqa: E402
+import reader                # noqa: E402
+import title_page            # noqa: E402
 import recognition         # noqa: E402
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
@@ -441,8 +448,8 @@ def tab_document():
             "**Фото на этом сервере не читается — так и задумано.** Здесь нет программы "
             "распознавания (Тесеракт): в облаке её не установить. Три рабочих пути:\n\n"
             "1. **Загрузите PDF с текстом** (не скан) — читается сразу.\n"
-            "2. **Вставьте текст вручную** — ниже, в viewArea «Вставить текст документа»: "
-            "тогда работают поля, смысловая карточка, значимость и черновик акта.\n"
+            "2. **Вставьте текст вручную** — переключатель «Откуда берём документ» → «Вставить "
+            "текст»: тогда работают поля, смысловая карточка, значимость и черновик акта.\n"
             "3. **Запустить на своём компьютере** — там работает полное чтение фото "
             "(`streamlit run app.py`)."
         )
@@ -574,18 +581,804 @@ def tab_document():
             loupe_viewer(image, height=760)
 
 
+@st.cache_data(show_spinner=False)
+def law_page_png(file_name, number, width):
+    """Лист скана картинкой — с запоминанием, чтобы листать без задержки."""
+    import io as _io             # noqa: PLC0415
+
+    from PIL import Image as _Image   # noqa: PLC0415
+
+    entry = laws.entry_by_file(file_name)
+    if entry is None:
+        return b""
+    picture = laws.page_image(entry, number=number, width=width)
+    buffer = _io.BytesIO()
+    _Image.fromarray(picture).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+@st.cache_data(show_spinner=False)
+def law_card_png(file_name, width=260):
+    """Маленькая карточка закона (первый лист скана) — для сетки."""
+    import io as _io             # noqa: PLC0415
+
+    from PIL import Image as _Image   # noqa: PLC0415
+
+    entry = laws.entry_by_file(file_name)
+    if entry is None or entry["kind"] != "pdf":
+        return b""
+    picture = laws.first_page(entry, width=width)
+    buffer = _io.BytesIO()
+    _Image.fromarray(picture).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def law_page_total(file_name):
+    """Сколько листов в законе (0 — официальный текст, листается прокруткой)."""
+    entry = laws.entry_by_file(file_name)
+    return laws.page_count(entry) if entry else 0
+
+
+def current_law():
+    """Какой закон открыт — берём из адреса страницы (?law=файл)."""
+    try:
+        value = st.query_params.get("law", "")
+    except Exception:      # noqa: BLE001
+        return ""
+    if isinstance(value, list):
+        value = value[0] if value else ""
+    return value or ""
+
+
+def close_law():
+    """Вернуться к списку законов: убрать ?law= из адреса и перерисовать экран."""
+    try:
+        st.query_params.clear()
+    except Exception:      # noqa: BLE001
+        pass
+    st.session_state["open_law"] = ""
+    st.session_state["law_page"] = 1
+    st.session_state["law_anchor"] = 0
+    st.rerun()
+
+
+CARD_WIDTH = 262
+CARD_HEIGHT = 370
+CARD_GAP = 14
+CARD_COLUMNS = 5
+
+
+CARD_STYLE = """
+<style>
+ .lawgrid { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch;
+   gap: gap_px; margin: 10px auto 18px auto; max-width: 1366px; }
+ .lawgrid a { text-decoration: none; color: inherit; display: block; }
+ .lawcard { box-sizing: border-box; width: width_px; height: height_px; background: #ffffff;
+   border: 1px solid #c7d3e2; border-radius: 12px; padding: 8px; display: flex;
+   flex-direction: column; justify-content: space-between;
+   box-shadow: 0 2px 8px rgba(20,40,80,.08); font-family: "Segoe UI", Arial, sans-serif;
+   transition: box-shadow .15s, transform .15s; }
+ .lawcard:hover { box-shadow: 0 6px 16px rgba(20,40,80,.16); transform: translateY(-2px); }
+ .lawcard-blank { flex: 1; border: 1px double #98a7b8; border-radius: 6px; padding: 8px 6px;
+   display: flex; flex-direction: column; align-items: center; text-align: center;
+   background: #fffdf8; }
+ .lawcard-emblem { width: 44px; height: 52px; background-image: url("emblem_url");
+   background-size: contain; background-repeat: no-repeat; background-position: center; }
+ .lawcard-flag { width: 40px; height: 27px; margin: 7px 0 9px; border: 1px solid #c2cad4; }
+ .lawcard-flag i { display: block; height: 33.33%; }
+ .lawcard-flag i:nth-child(1) { background: #ffffff; }
+ .lawcard-flag i:nth-child(2) { background: #0039a6; }
+ .lawcard-flag i:nth-child(3) { background: #d52b1e; }
+ .lawcard-issuer { font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+   color: #24313f; line-height: 1.3; }
+ .lawcard-rule { width: 54%; border-top: 1px solid #24313f; margin: 5px 0 6px; }
+ .lawcard-type { font-size: 18px; font-weight: 700; letter-spacing: .12em; }
+ .lawcard-date { font-size: 14px; color: #33404e; margin: 3px 0 5px; }
+ .lawcard-name { font-size: 19px; font-weight: 700; line-height: 1.25; color: #15233a; }
+ .lawcard-topic { font-size: 12px; color: #6b7785; margin-top: 4px; line-height: 1.3; }
+ .lawcard-foot { font-size: 13px; color: #7b8794; margin-top: 7px; line-height: 1.35; }
+ .lawcard-open { color: #1f5f9e; font-weight: 700; font-size: 14px; }
+ .lawcard-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+   overflow: hidden; }
+ .lawcard-issuer { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+   overflow: hidden; }
+ .lawcard-topic { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+   overflow: hidden; }
+</style>
+"""
+
+
+def law_card_html(entry, records, thumbnail=b""):
+    """Маленький титульный лист закона: герб, флаг, вид, дата, название крупно."""
+    import html as _html          # noqa: PLC0415
+
+    model = laws.details(entry)
+    issuer = ""
+    for name, value in model["rows"]:
+        if name == "Кем принят (издан)" and value and "не указано" not in value:
+            issuer = value.split(" 20")[0][:44]
+            break
+    issuer = issuer or "Российская Федерация"
+    doc_type = (model["doc_type"] or "Документ").upper()
+    number = model["number"] or "б/н"
+    date = model["date"] or ""
+    dateline = ("от %s № %s" % (date, number)) if date else ("№ %s" % number)
+    clauses = entry["clause_count"]
+    pages = laws.page_count(entry)
+    measure = ("%d листов" % pages) if pages else ("%d строк"
+                                                   % laws.text_size(entry)["lines"])
+    return """
+<a href="?law=%(file_name)s" target="_self">
+  <div class="lawcard">
+    <div class="lawcard-blank">
+      <div class="lawcard-emblem"></div>
+      <div class="lawcard-flag"><i></i><i></i><i></i></div>
+      <div class="lawcard-issuer">%(issuer_text)s</div>
+      <div class="lawcard-rule"></div>
+      <div class="lawcard-type">%(doctype_text)s</div>
+      <div class="lawcard-date">%(dateline_text)s</div>
+      <div class="lawcard-name">%(short_text)s</div>
+      <div class="lawcard-topic">%(topic_text)s</div>
+    </div>
+    <div class="lawcard-foot">%(clauses_text)d пункт(ов) · %(measure_text)s<br>
+      <span class="lawcard-open">открыть документ →</span></div>
+  </div>
+</a>""" % {"file_name": _html.escape(entry["file"]),
+            "issuer_text": _html.escape(issuer),
+            "doctype_text": _html.escape(doc_type),
+            "dateline_text": _html.escape(dateline),
+            "short_text": _html.escape(laws.short_name(entry)),
+            "topic_text": _html.escape(entry.get("topic", "")),
+            "clauses_text": clauses, "measure_text": measure}
+
+
+def scan_card_png(file_name, width=260):
+    """Первый лист любого скана из комплекта — даже если скан не отдельный закон."""
+    import io as _io             # noqa: PLC0415
+
+    from PIL import Image as _Image   # noqa: PLC0415
+
+    try:
+        picture = laws.page_image({"file": file_name, "kind": "pdf"}, number=1, width=width)
+    except Exception:      # noqa: BLE001
+        return b""
+    buffer = _io.BytesIO()
+    _Image.fromarray(picture).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def law_thumbnail_png(entry):
+    """Первый лист скана, если скан есть в комплекте."""
+    file_name = entry.get("scan") or (entry["file"] if entry["kind"] == "pdf" else "")
+    if not file_name:
+        return b""
+    return scan_card_png(file_name)
+
+
+LAW_TEXT_TEMPLATE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>__LABEL__</title>
+<style>
+ html, body { height:100%; margin:0; font-family:"PT Serif","Times New Roman",Georgia,serif;
+               background:#eef1f5; color:#141a22; }
+ .bar { position:sticky; top:0; display:flex; gap:8px; align-items:center; padding:8px 12px;
+        background:#1f2b3a; color:#fff; font-family:"Segoe UI",Arial,sans-serif; z-index:5; }
+ .bar button { padding:6px 12px; border-radius:6px; border:1px solid #6b7a8c; background:#3b4552;
+               color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+ .bar button:hover { background:#48545f; }
+ .bar .name { font-size:13px; font-weight:700; margin-left:auto; }
+ .sheet { max-width:900px; margin:16px auto 40px; background:#fff; padding:40px 48px;
+          box-shadow:0 6px 20px rgba(20,30,50,.12); font-size:16px; line-height:1.5; }
+ .sheet h1 { font-size:22px; margin:0 0 6px; }
+ .sheet .sub { font-family:"Segoe UI",Arial,sans-serif; font-size:13px; color:#6b7785;
+               margin-bottom:22px; }
+ .sheet p { margin:0 0 6px; text-align:justify; white-space:pre-wrap; }
+</style></head><body>
+<div class="bar">
+  <button onclick="stepFont(-1)">−</button>
+  <button onclick="stepFont(1)">+</button>
+  <button onclick="resetFont()">обычный шрифт</button>
+  <span class="name">__SHORT__ · строк: __LINES__</span>
+</div>
+<div class="sheet" id="sheet">
+  <h1>__LABEL__</h1>
+  <div class="sub">официальный текст из базы знаний программы · файл __FILE__</div>
+  __BODY__
+</div>
+<script>
+const BASE = 16;
+const sheet = document.getElementById('sheet');
+let current = BASE;
+function apply() {
+  sheet.style.fontSize = current + 'px';
+  sheet.querySelector('h1').style.fontSize = Math.round(current * 1.4) + 'px';
+}
+function stepFont(delta) { current = Math.min(28, Math.max(12, current + delta)); apply(); }
+function resetFont() { current = BASE; apply(); }
+apply();
+</script></body></html>"""
+
+
+LAW_TITLE_TEMPLATE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>__LABEL__</title>
+<style>
+ html, body { height:100%; margin:0; background:#e9edf2;
+              font-family:"PT Serif","Times New Roman",Georgia,serif; color:#101820; }
+ .frame { max-width:720px; margin:14px auto 24px; background:#fffdf8; border:6px double #2b3a4a;
+          padding:26px 34px 22px; text-align:center; }
+ .emblem { width:118px; height:auto; display:block; margin:0 auto 10px; }
+ .emblem-box { border:1px solid #c8cecf; display:inline-block; padding:8px 14px; }
+ .issuer { font-size:13px; letter-spacing:.06em; text-transform:uppercase; line-height:1.35;
+           margin:0 0 10px; }
+ .rule { border:0; border-top:1px solid #2b3a4a; margin:10px auto 12px; width:60%; }
+ .doctype { font-size:26px; font-weight:700; letter-spacing:.14em; margin:6px 0 2px; }
+ .date-line { font-size:15px; margin:0 0 14px; }
+ .title { font-size:17px; font-weight:700; text-transform:uppercase; line-height:1.4;
+          margin:0 0 10px; }
+ .revision { font-size:14px; color:#3d4a58; margin:0 0 12px; }
+ .adopted { font-size:13px; color:#3d4a58; margin:0 0 12px; line-height:1.4; }
+ .footer { font-size:11px; color:#6b7785; border-top:1px solid #c8cecf; padding-top:8px;
+           margin-top:14px; line-height:1.4; font-family:"Segoe UI",Arial,sans-serif; }
+</style></head><body>
+<div class="frame">
+  <div class="emblem-box">__EMBLEM__</div>
+  <div class="issuer">__ISSUER__</div>
+  <hr class="rule">
+  <div class="doctype">__DOCTYPE__</div>
+  <div class="date-line">__DATELINE__</div>
+  <div class="title">__TITLE__</div>
+  <div class="revision">__REVISION__</div>
+  <div class="adopted">__ADOPTED__</div>
+  <div class="footer">Титульный лист собран программой «Нейро-сотрудник» по официальному тексту
+    документа, который лежит в комплекте (файл __FILE__). Ниже — сам документ, оглавление,
+    печатные формы и реквизиты.</div>
+</div>
+</body></html>"""
+
+
+def law_title_page(entry, model):
+    """Титульный лист: герб в рамке, издатель, вид документа, дата, название."""
+    import html as _html         # noqa: PLC0415
+
+    emblem_url = laws.emblem_data_url()
+    emblem = ('<img class="emblem" src="%s" alt="Государственный герб Российской Федерации">'
+              % emblem_url) if emblem_url else ""
+    issuer = _html.escape(model["issuer"] or "Российская Федерация")
+    doc_type = _html.escape((model["doc_type"] or "Документ").upper())
+    number = _html.escape(model["number"] or "б/н")
+    date = _html.escape(model["date"] or "")
+    dateline = ("от %s г. № %s" % (date, number)) if date else ("№ %s" % number)
+    title = _html.escape(model["title"] or entry["label"])
+    revision = ("в редакции от %s г." % _html.escape(model["revision"])
+                if model["revision"] else "")
+    adopted = ""
+    for name, value in model["rows"]:
+        if name == "Кем принят (издан)" and value and "не указано" not in value \
+                and ("Думой" in value or "Советом Федерации" in value):
+            adopted = "Принят: " + _html.escape(value)
+    return (LAW_TITLE_TEMPLATE
+            .replace("__LABEL__", _html.escape(entry["label"]))
+            .replace("__EMBLEM__", emblem)
+            .replace("__ISSUER__", issuer)
+            .replace("__DOCTYPE__", doc_type)
+            .replace("__DATELINE__", dateline)
+            .replace("__TITLE__", title)
+            .replace("__REVISION__", revision)
+            .replace("__ADOPTED__", adopted)
+            .replace("__FILE__", _html.escape(entry["file"])))
+
+
+def show_page(page, height):
+    """Показать собранную страницу (страница открывается своей кнопкой, если нужно)."""
+    if hasattr(st, "iframe"):
+        st.iframe(page, height=height)
+    else:
+        import streamlit.components.v1 as components      # noqa: PLC0415
+
+        components.html(page, height=height, scrolling=True)
+
+
+LAW_TEXT_TEMPLATE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>__LABEL__</title>
+<style>
+ html, body { height:100%; margin:0; font-family:"PT Serif","Times New Roman",Georgia,serif;
+               background:#eef1f5; color:#141a22; }
+ .sheet { max-width:900px; margin:16px auto 40px; background:#fff; padding:40px 48px;
+          box-shadow:0 6px 20px rgba(20,30,50,.12); font-size:16px; line-height:1.5; }
+ .sheet h1 { font-size:22px; margin:0 0 6px; }
+ .sheet .sub { font-family:"Segoe UI",Arial,sans-serif; font-size:13px; color:#6b7785;
+               margin-bottom:22px; }
+ .sheet p { margin:0 0 6px; text-align:justify; white-space:pre-wrap; }
+ .sheet pre.tbl { font-family:Consolas,"Courier New",monospace; font-size:.82em;
+                  white-space:pre-wrap; background:#f7f9fc; border-left:3px solid #cfd8e3;
+                  padding:9px 11px; margin:6px 0 10px; color:#1c2733; }
+ .sheet table.law { border-collapse:collapse; margin:10px 0 14px; width:100%;
+                    font-family:"Segoe UI",Arial,sans-serif; font-size:.8em; }
+ .sheet table.law th, .sheet table.law td { border:1px solid #9aa8b8; padding:6px 8px;
+                    vertical-align:top; text-align:left; }
+ .sheet table.law th { background:#eef2f7; font-weight:700; }
+ .sheet table.law tbody tr:nth-child(even) td { background:#fafbfd; }
+ .sheet mark { background:#ffe27a; padding:0 2px; border-radius:3px; }
+</style></head><body>
+<div class="sheet" id="sheet">
+  <h1>__LABEL__</h1>
+  <div class="sub">официальный текст из базы знаний программы · файл __FILE__ ·
+    строк __LINES__</div>
+  __BODY__
+</div>
+<script>
+const BASE = __FONT__;
+const sheet = document.getElementById('sheet');
+let current = BASE;
+function apply() {
+  sheet.style.fontSize = current + 'px';
+  sheet.querySelector('h1').style.fontSize = Math.round(current * 1.4) + 'px';
+}
+apply();
+</script></body></html>"""
+
+
+def is_table_line(line):
+    """Строка похожа на строку таблицы: колонки разделены чертой."""
+    return line.count("|") >= 2
+
+
+def law_table_html(rows, wrap):
+    """Настоящая таблица из строк «ячейка|ячейка|ячейка» — как в исходном документе."""
+    if not rows:
+        return ""
+    head_rows, body_rows = [], []
+    for number, cells in enumerate(rows):
+        if number == 0 or (cells and not cells[0].strip()):
+            head_rows.append(cells)
+        else:
+            body_rows.append(cells)
+    if not head_rows:
+        head_rows, body_rows = rows[:1], rows[1:]
+
+    def render(cells, tag):
+        return "<tr>%s</tr>" % "".join("<%s>%s</%s>" % (tag, wrap(cell), tag)
+                                       for cell in cells)
+
+    head = "".join(render(cells, "th") for cells in head_rows)
+    body = "".join(render(cells, "td") for cells in body_rows)
+    return ('<table class="law"><thead>%s</thead><tbody>%s</tbody></table>'
+            % (head, body))
+
+
+def law_text_body(lines, phrase="", font_size=16):
+    """Тело страницы закона: абзацы, настоящие таблицы, подсветка совпадений."""
+    import html as _html         # noqa: PLC0415
+    import re as _re             # noqa: PLC0415
+
+    needle = " ".join((phrase or "").split())
+    pattern = None
+    if needle:
+        pattern = _re.compile(_re.escape(needle), _re.IGNORECASE)
+
+    def wrap(text):
+        escaped = _html.escape(text)
+        if pattern is None:
+            return escaped
+        return pattern.sub(lambda match: "<mark>%s</mark>" % match.group(0), escaped)
+
+    pieces = []
+    buffer = []
+    table_rows = []
+    in_table = False
+
+    def flush_table():
+        if buffer:
+            pieces.append('<pre class="tbl">%s</pre>' % _html.escape("\n".join(buffer)))
+            buffer.clear()
+
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped == "[таблица]":
+            flush_table()
+            in_table, table_rows = True, []
+            continue
+        if stripped == "[конец таблицы]":
+            pieces.append(law_table_html(table_rows, wrap))
+            in_table, table_rows = False, []
+            continue
+        if in_table:
+            cells = [cell.strip() for cell in stripped.split("|")]
+            if any(cells):
+                table_rows.append(cells)
+            continue
+        if is_table_line(line):
+            buffer.append(line)
+            continue
+        flush_table()
+        if line.strip():
+            pieces.append('<p id="line-%d">%s</p>' % (number, wrap(line)))
+        else:
+            pieces.append('<p id="line-%d">&nbsp;</p>' % number)
+    flush_table()
+    if in_table and table_rows:
+        pieces.append(law_table_html(table_rows, wrap))
+    return "\n".join(pieces)
+
+
+def law_text_page(entry, lines, anchor=0, phrase="", font_size=16):
+    """Страница официального текста: шрифт задаёт браузер, поэтому кириллица видна везде."""
+    import html as _html         # noqa: PLC0415
+
+    page = (LAW_TEXT_TEMPLATE
+            .replace("__LABEL__", _html.escape(entry["label"]))
+            .replace("__FILE__", _html.escape(entry["file"]))
+            .replace("__LINES__", str(len(lines)))
+            .replace("__FONT__", str(max(10, min(30, int(font_size)))))
+            .replace("__BODY__", law_text_body(lines, phrase, font_size)))
+    if anchor:
+        page = page.replace("</body>", "<script>\n"
+                            "const jump = document.getElementById('line-%d');\n"
+                            "if (jump) { jump.scrollIntoView({block:'start'}); }\n"
+                            "</script></body>" % int(anchor))
+    return page
+
+
+def render_law_text(entry, height=760, anchor=0, phrase="", font_size=16):
+    """Показать официальный текст закона."""
+    show_page(law_text_page(entry, laws.text_lines(entry), anchor, phrase, font_size), height)
+
+
+def laws_grid(records):
+    """Сетка маленьких титульных листов: по пять в ряд, ровные промежутки."""
+    catalog_items = laws.catalog(records)
+    used = [item for item in catalog_items if item["clause_count"]]
+    total_clauses = sum(item["clause_count"] for item in used)
+    st.markdown("**Поиск идёт по %d законам и %d пунктам базы.** Нажмите на титульный лист — "
+                "сразу откроется страница этого закона." % (len(used), total_clauses))
+    cards = "".join(law_card_html(item, records) for item in catalog_items)
+    style = (CARD_STYLE
+             .replace("repeat_count", str(CARD_COLUMNS))
+             .replace("width_px", "%dpx" % CARD_WIDTH)
+             .replace("gap_px", "%dpx" % CARD_GAP)
+             .replace("height_px", "%dpx" % CARD_HEIGHT)
+             .replace("emblem_url", laws.emblem_data_url() or ""))
+    st.markdown(style, unsafe_allow_html=True)
+    st.markdown('<div class="lawgrid">%s</div>' % cards, unsafe_allow_html=True)
+
+def document_toolbar(item):
+    """Несдвигаемая полоса над документом: шрифт, поиск, «Свернуть/Развернуть».
+
+    Полоса остаётся на месте при прокрутке страницы (липкое положение через CSS),
+    поэтому и увеличивать, и искать, и сворачивать можно в любой момент.
+    """
+    state = st.session_state
+    state.setdefault("law_font", 16)
+    state.setdefault("law_expanded", True)
+    state.setdefault("law_hit_index", 0)
+    state.setdefault("law_phrase", "")
+
+    st.markdown(TOOLBAR_STYLE, unsafe_allow_html=True)
+    with st.container(key="law_toolbar"):
+        row = st.columns([1, 1, 3, 1, 1, 2, 2])
+        with row[0]:
+            if st.button("−", key="law_font_minus", use_container_width=True,
+                         help="меньше шрифт"):
+                state["law_font"] = max(10, state["law_font"] - 1)
+                st.rerun()
+        with row[1]:
+            if st.button("+", key="law_font_plus", use_container_width=True,
+                         help="больше шрифт"):
+                state["law_font"] = min(30, state["law_font"] + 1)
+                st.rerun()
+        with row[2]:
+            phrase = st.text_input("Поиск по документу (слово или фраза)",
+                                   value=state["law_phrase"], key="law_search_input",
+                                   label_visibility="visible", placeholder="например: дымовых")
+        with row[3]:
+            if st.button("◀", key="law_prev", use_container_width=True, help="предыдущее"):
+                state["law_hit_index"] = max(0, state["law_hit_index"] - 1)
+                st.rerun()
+        with row[4]:
+            if st.button("▶", key="law_next", use_container_width=True, help="следующее"):
+                state["law_hit_index"] = state["law_hit_index"] + 1
+                st.rerun()
+        with row[5]:
+            hits = state.get("law_hits") or []
+            if phrase.strip():
+                if hits:
+                    position = min(state["law_hit_index"], len(hits) - 1) + 1
+                    st.markdown("**найдено %d** · место %d из %d"
+                                % (len(hits), position, len(hits)))
+                else:
+                    st.markdown("**не найдено** — попробуйте короче или одно слово")
+            else:
+                st.caption("поиск по всему документу · ё = е, регистр не важен")
+        with row[6]:
+            toggle_label = ("Свернуть документ" if state["law_expanded"]
+                            else "Развернуть документ")
+            if st.button(toggle_label, key="law_toggle", use_container_width=True):
+                state["law_expanded"] = not state["law_expanded"]
+                st.rerun()
+
+    state["law_phrase"] = phrase
+    if phrase.strip():
+        hits = laws.search(item, phrase)
+        state["law_hits"] = hits
+        if hits:
+            index = min(state["law_hit_index"], len(hits) - 1)
+            state["law_hit_index"] = index
+            if hits[index]["is_page"]:
+                state["law_page"] = hits[index]["position"]
+            else:
+                state["law_anchor"] = hits[index]["position"]
+    else:
+        state["law_hits"] = []
+        state["law_hit_index"] = 0
+    return phrase
+
+
+def render_law_reader(item, model):
+    """Показать закон в читалке: оглавление слева, текст, сведения справа.
+
+    Возвращает True, если читалка собралась; иначе приложение покажет прежние блоки.
+    """
+    phrase = st.session_state.get("law_phrase", "")
+    try:
+        page = reader.reader_page(item, model, phrase,
+                                  int(st.session_state.get("law_font", 16)))
+    except Exception as problem:      # noqa: BLE001
+        st.warning("Читалка не собралась (%s: %s). Ниже — обычный вид документа."
+                   % (type(problem).__name__, problem))
+        return False
+    show_page(page, height=1000)
+    return True
+
+
+def laws_document(records):
+    """Справочник одного закона: титульный лист, документ, содержание, формы, реквизиты."""
+    file_name = current_law() or st.session_state.get("open_law", "")
+    item = next((entry for entry in laws.catalog(records) if entry["file"] == file_name), None)
+    if item is None:
+        st.session_state["open_law"] = ""
+        return
+
+    model = laws.details(item)
+    head_left, head_right = st.columns([3, 1])
+    with head_left:
+        st.markdown("### %s" % item["label"])
+        st.caption("Пункты в базе: %s · файл: %s"
+                   % (laws.clauses_text(item, records) or "нет", item["file"]))
+    with head_right:
+        if st.button("← Ко всем законам", use_container_width=True):
+            close_law()
+
+    # 1. титульный лист
+    st.markdown("#### Титульный лист")
+    show_page(title_page.title_page(item, model), height=1180)
+
+    # 2. читалка: три колонки — оглавление, документ, сведения
+    st.markdown("#### Документ")
+    st.caption("Слева оглавление, справа реквизиты и печатные формы, сверху — поиск по "
+               "документу и размер шрифта. В сканах таблицы, схемы и подписи видны как листы.")
+    reader_ready = render_law_reader(item, model)
+
+    phrase = st.session_state.get("law_phrase", "")
+    if item.get("scan"):
+        with st.expander("Скан документа — листы как в бумаге (таблицы, схемы, подписи)"):
+            st.caption(item.get("scan_note", ""))
+            laws_scanned_document(
+                {"file": item["scan"], "kind": "pdf",
+                 "path": laws.path_of({"file": item["scan"]}), "exists": True}, phrase)
+
+    # 3. содержание — нужно только если читалка не собралась
+    if not reader_ready:
+        contents_items = laws.contents(item, 40)
+        st.markdown("#### Содержание")
+        if contents_items:
+            st.caption("Нажмите на строку — документ откроется на этом месте.")
+            for number, piece in enumerate(contents_items, 1):
+                where = ("лист %d" % piece["position"]) if piece["is_page"] else (
+                    "строка %d" % piece["position"])
+                if st.button("%s · %s" % (where, piece["title"][:88]),
+                             key="go_section_%s_%d" % (item["file"], number),
+                             use_container_width=True):
+                    if piece["is_page"]:
+                        st.session_state["law_page"] = piece["position"]
+                    else:
+                        st.session_state["law_anchor"] = piece["position"]
+                    st.rerun()
+        else:
+            st.caption("Заголовки в этом документе не распознались — листайте документ.")
+
+    # 4. печатные формы — если читалка не собралась, показываем здесь
+    if not reader_ready:
+        st.markdown("#### Печатные формы в документе")
+    approved_forms = [] if reader_ready else laws.forms(item["file"])
+    if approved_forms:
+        st.markdown("**Формы, утверждённые документом** (с сайта-источника):")
+        for blank in approved_forms:
+            markdown_line = "* [%s](%s)" % (blank["name"], blank["page"])
+            if blank.get("download"):
+                markdown_line += " · [скачать бланк](%s)" % blank["download"]
+            st.markdown(markdown_line)
+        st.caption("Это отдельные бланки: журналы учёта и заявок. Открываются на сайте-источнике "
+                   "в новой вкладке.")
+    forms_items = [] if reader_ready else laws.printed_forms(item, 16)
+    if forms_items:
+        st.caption("Журналы, акты, паспорта и приложения — нажмите, чтобы открыть нужное место.")
+        for number, piece in enumerate(forms_items, 1):
+            where = ("лист %d" % piece["position"]) if piece["is_page"] else (
+                "строка %d" % piece["position"])
+            if st.button("%s · %s" % (where, piece["title"][:88]),
+                         key="go_form_%s_%d" % (item["file"], number),
+                         use_container_width=True):
+                if piece["is_page"]:
+                    st.session_state["law_page"] = piece["position"]
+                else:
+                    st.session_state["law_anchor"] = piece["position"]
+                st.rerun()
+    elif not reader_ready:
+        st.caption("Печатных форм в комплекте этого документа нет.")
+
+    # 5. техническая часть — в конце, как в справочнике
+    if not reader_ready:
+        st.markdown("#### Реквизиты документа")
+        st.dataframe([{"Показатель": name, "Значение": value} for name, value in model["rows"]],
+                     use_container_width=True, hide_index=True)
+    else:
+        st.markdown("#### Реквизиты документа")
+        st.caption("Показаны в правой колонке читалки: вид, номер, редакция, статус, публикация, "
+                   "актуальность.")
+    sources = [value for name, value in model["rows"] if name == "Источник текста"]
+    if sources and sources[0].startswith("http"):
+        st.markdown("Официальный текст-источник: [%s](%s)" % (sources[0], sources[0]))
+    with st.expander("Скачать файл из комплекта"):
+        if item["exists"]:
+            with open(item["path"], "rb") as handle:
+                payload = handle.read()
+            st.download_button("скачать %s (%s)"
+                               % (item["file"], size_text(len(payload))), payload,
+                               file_name=item["file"],
+                               mime="application/pdf" if item["kind"] == "pdf" else "text/plain")
+        st.caption("Файл лежит рядом с программой: `data/laws/%s`." % item["file"])
+
+
+@st.cache_data(show_spinner=False)
+def law_page_highlights(file_name, number, width, phrase):
+    """Рамки найденных слов на листе скана — чтобы поиск был видно, а не только «найдено»."""
+    if not phrase.strip():
+        return []
+    import pymupdf                            # noqa: PLC0415
+
+    entry = {"file": file_name, "kind": "pdf"}
+    document = pymupdf.open(laws.path_of(entry))
+    try:
+        number = min(max(1, number), document.page_count)
+        sheet = document[number - 1]
+        zoom = width / max(1.0, sheet.rect.width)
+        found = sheet.search_for(phrase)
+        return [[rect.x0 * zoom, rect.y0 * zoom, rect.x1 * zoom, rect.y1 * zoom]
+                for rect in found]
+    except Exception:      # noqa: BLE001
+        return []
+    finally:
+        document.close()
+
+
+def laws_scanned_document(item, phrase=""):
+    """Скан: лист за листом с лупой, подсветкой найденного и скачиванием."""
+    total = laws.page_count(item)
+    page = int(st.session_state.get("law_page", 1))
+    page = min(max(1, page), max(1, total))
+
+    navigation = st.columns([1, 2, 1, 2])
+    with navigation[0]:
+        if st.button("◀ лист назад", use_container_width=True, disabled=page <= 1):
+            st.session_state["law_page"] = page - 1
+            st.rerun()
+    with navigation[1]:
+        chosen = st.number_input("лист", min_value=1, max_value=max(1, total), value=page,
+                                 step=1, label_visibility="collapsed")
+        if int(chosen) != page:
+            st.session_state["law_page"] = int(chosen)
+            st.rerun()
+    with navigation[2]:
+        if st.button("лист вперёд ▶", use_container_width=True, disabled=page >= total):
+            st.session_state["law_page"] = page + 1
+            st.rerun()
+    with navigation[3]:
+        if item["exists"]:
+            with open(item["path"], "rb") as handle:
+                st.download_button("скачать весь документ (PDF)", handle.read(),
+                                   file_name=item["file"], mime="application/pdf",
+                                   use_container_width=True)
+
+    width = 1400
+    payload = law_page_png(item["file"], page, width)
+    if not payload:
+        st.warning("Файл закона не найден рядом с программой: %s" % item["file"])
+        return
+    import cv2                     # noqa: PLC0415
+    import numpy as np             # noqa: PLC0415
+
+    page_image = cv2.imdecode(np.frombuffer(payload, dtype=np.uint8), cv2.IMREAD_COLOR)
+    marks = law_page_highlights(item["file"], page, width, phrase)
+    for left, top, right, bottom in marks:
+        cv2.rectangle(page_image, (int(left), int(top)), (int(right), int(bottom)),
+                      (0, 200, 255), 3)
+    caption = "Лист %d из %d" % (page, total)
+    if phrase.strip():
+        caption += (" · найдено на этом листе: %d" % len(marks)) if marks else \
+                   " · на этом листе совпадений нет"
+    st.caption(caption + " · «Лупа» увеличивает, «Открыть в новой вкладке» — "
+               "отдельная страница со всеми инструментами.")
+    loupe_viewer(page_image, height=760)
+
+
+@st.cache_data(show_spinner=False)
+def base_verification():
+    """Сверка цитат базы с официальными текстами — считается при запуске и запоминается."""
+    try:
+        return check_base.verify()
+    except Exception as problem:      # noqa: BLE001
+        return {"total": 0, "exact": 0, "mismatches": [],
+                "error": "%s: %s" % (type(problem).__name__, problem)}
+
+
+def source_lines():
+    """Две короткие строки о достоверности: сверка цитат и свежесть редакций."""
+    result = base_verification()
+    actuality = laws.actuality_summary()
+    left, right = st.columns(2)
+    with left:
+        if result.get("error"):
+            st.warning("Сверка базы не выполнилась: %s" % result["error"])
+        elif result["total"] and result["exact"] == result["total"]:
+            st.success("База сверена с официальными текстами: все %d цитат дословно."
+                       % result["total"])
+        elif result["total"]:
+            st.error("Сверка базы: дословно %d из %d. Расхождения смотрите ниже."
+                     % (result["exact"], result["total"]))
+        else:
+            st.info("База пуста — сверять нечего.")
+    with right:
+        if actuality["possible"] and actuality["ok"] == actuality["possible"]:
+            st.success("Редакции законов проверены %s: актуальны все %d."
+                       % (actuality["checked"], actuality["possible"]))
+        elif actuality["possible"]:
+            st.warning("Редакции проверены %s: актуальны %d из %d. Проверьте отмеченные."
+                       % (actuality["checked"], actuality["ok"], actuality["possible"]))
+        else:
+            st.info("Свежесть редакций ещё не проверялась: запустите проверку по правовым базам.")
+    if result["mismatches"]:
+        with st.expander("Что не совпало с официальным текстом (%d)"
+                         % len(result["mismatches"])):
+            for item in result["mismatches"]:
+                st.markdown("* **№%d, %s, %s** — %s, сходство %.3f"
+                            % (item["number"], item["document"], item["clause"],
+                               item["reason"], item.get("similarity", 0)))
+                if item.get("in_base"):
+                    st.code("в базе:   " + item["in_base"])
+                    st.code("в законе: " + item.get("in_law", ""))
+
+
 def tab_laws():
     st.subheader("Вопрос по законам")
+    records = core.load_base()
+
+    if current_law() or st.session_state.get("open_law"):
+        laws_document(records)
+        return
+
+    laws_grid(records)
+    st.divider()
+    source_lines()
+    st.divider()
+
     connected = engine_available()
     if not connected:
-        st.info("Локальный движок Ollama на этой машине не отвечает. Покажу найденные пункты базы — "
-                "ответ bigView модели появится, когда движок запущен (на своём компьютере).")
+        st.info("Локальный движок Ollama на этой машине не отвечает. Покажу найденные пункты "
+                "базы — ответ модели появится, когда движок запущен (на своём компьютере).")
     question = st.text_input("Ваш вопрос", value=QUESTION_EXAMPLES[0])
     st.caption("Примеры: " + " · ".join(QUESTION_EXAMPLES[1:4]))
 
     if not st.button("Спросить", type="primary"):
         return
-    records = core.load_base()
     if not connected:
         matches = core.search_base(question, records) if records else []
         for item in matches:
@@ -608,10 +1401,33 @@ def tab_laws():
                                                item["text"][:240]))
 
 
+def abbreviation_counts(entries):
+    """Сколько сокращений кириллицей, сколько латиницей, сколько всего."""
+    import re                        # noqa: PLC0415
+
+    cyrillic = sum(1 for key, _ in entries if re.search(r"[А-Яа-яЁё]", key))
+    return cyrillic, len(entries) - cyrillic, len(entries)
+
+
 def tab_glossary():
-    st.subheader("Библиотека сокращений")
+    try:
+        entries = glossary.list_all()
+    except Exception as problem:      # noqa: BLE001
+        st.subheader("Библиотека сокращений")
+        st.warning("Библиотека сокращений не прочиталась (%s: %s). Файл данных: %s"
+                   % (type(problem).__name__, problem, os.path.basename(glossary.DEFAULT_PATH)))
+        return
+    if not entries:
+        st.subheader("Библиотека сокращений")
+        st.info("Библиотека пуста: файл сокращений не найден рядом с программой.")
+        return
+
+    cyrillic, latin, total = abbreviation_counts(entries)
+    st.subheader("Библиотека сокращений — сейчас %d (кириллицей %d · латиницей %d)"
+                 % (total, cyrillic, latin))
+    st.caption("Всего записей: %d · кириллицей: %d · латиницей: %d · свои значения "
+               "добавляются ниже и не затирают прежние." % (total, cyrillic, latin))
     query = st.text_input("Поиск по сокращению или названию", "")
-    entries = glossary.list_all()
     rows = []
     for key, entry in entries:
         haystack = " ".join([key, entry.get("full", ""), entry.get("note", "")]).lower()
@@ -634,27 +1450,240 @@ def tab_glossary():
             st.success(glossary.add_variant(key, meaning, author))
 
 
+def app_root():
+    """Папка приложения — от неё считаем объём."""
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def size_text(bytes_count):
+    """Байты в читаемую подпись."""
+    if bytes_count >= 1048576:
+        return "%.1f МБ" % (bytes_count / 1048576.0)
+    if bytes_count >= 1024:
+        return "%.0f КБ" % (bytes_count / 1024.0)
+    return "%d байт" % bytes_count
+
+
+def folder_facts():
+    """Файлы, папки и объём приложения — считается при каждом запуске."""
+    facts = {"files": 0, "folders": 1, "bytes": 0, "by_kind": {}}
+    for current, subdirs, names in os.walk(app_root()):
+        subdirs[:] = [name for name in subdirs if name not in ("__pycache__", ".git")]
+        if current != app_root():
+            facts["folders"] += 1
+        for name in names:
+            if name.endswith(".pyc"):
+                continue
+            full = os.path.join(current, name)
+            try:
+                size = os.path.getsize(full)
+            except OSError:
+                continue
+            facts["files"] += 1
+            facts["bytes"] += size
+            kind = name.rsplit(".", 1)[-1].lower() if "." in name else "прочее"
+            facts["by_kind"][kind] = facts["by_kind"].get(kind, 0) + size
+    return facts
+
+
+def code_facts():
+    """Модули, строки, функции — по разбору файлов, без ручных чисел."""
+    import ast                       # noqa: PLC0415
+
+    facts = {"modules": 0, "lines": 0, "functions": 0, "biggest": ("", 0)}
+    for name in sorted(os.listdir(app_root())):
+        if not name.endswith(".py"):
+            continue
+        path = os.path.join(app_root(), name)
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+        facts["modules"] += 1
+        lines = text.count("\n") + 1
+        facts["lines"] += lines
+        try:
+            tree = ast.parse(text)
+            facts["functions"] += sum(1 for node in ast.walk(tree)
+                                      if isinstance(node, ast.FunctionDef))
+        except SyntaxError:
+            pass
+        if lines > facts["biggest"][1]:
+            facts["biggest"] = (name, lines)
+    return facts
+
+
+DISTRIBUTION_NAMES = {"cv2": "opencv-python-headless", "PIL": "pillow", "zxingcpp": "zxing-cpp",
+                      "pymupdf": "pymupdf", "numpy": "numpy", "streamlit": "streamlit"}
+
+
+def version_of(module_name):
+    """Версия пакета или честное «не установлен»."""
+    try:
+        module = importlib.import_module(module_name)
+    except Exception:      # noqa: BLE001
+        return "не установлен"
+    version = getattr(module, "__version__", "")
+    if not version:
+        try:
+            import importlib.metadata as metadata      # noqa: PLC0415
+
+            version = metadata.version(DISTRIBUTION_NAMES.get(module_name, module_name))
+        except Exception:      # noqa: BLE001
+            version = "версия не сообщается"
+    return str(version)
+
+
+def requirements_lines():
+    """Что нужно поставить — читаем из requirements.txt, а не пишем руками."""
+    path = os.path.join(app_root(), "requirements.txt")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return [line.strip() for line in handle if line.strip() and not line.startswith("#")]
+
+
+def runs_in_cloud():
+    """Запущены на чужом сервере (Streamlit Cloud) или у себя дома."""
+    return os.path.isdir("/mount/src") or bool(os.environ.get("STREAMLIT_SHARING_MODE"))
+
+
 def tab_about():
     st.subheader("О приложении")
     st.markdown(
         "**Нейро-сотрудник** — помощник обслуживающей организации (УК, ТСЖ). Читает документы, "
-        "достаёт поля правилами, сверяет сроки и коды с законами и справочниками, собирает проект акта.\n\n"
+        "достаёт поля правилами, сверяет сроки и коды с законами и справочниками, собирает "
+        "проект акта.\n\n"
         "**Как устроено:** модель предлагает — правило решает. Модель читает и формулирует, "
-        "а числа, сроки, проверку чисел и сборку акта делает код.\n\n"
-        "**Модули:** `app.py` — этот экран · `core.py` — база знаний, поиск, ответ, поля, значимость · "
-        "`recognition.py` — текст с фото (Тесеракт) · `codes.py` — QR, штрих-коды, сверка кодов · "
-        "`glossary.py` — библиотека сокращений.\n\n"
-        "**Чего нет:** годовых и месячных отчётов, сводки «что просрочено», распознавания "
-        "рукописного текста, голосового ввода.\n\n"
-        "**Где работает:** локально (движок Ollama, модели qwen2.5:3b и bge-m3, Тесеракт). "
-        "Отправка документов наружу помечается цветом: ПДн, секрет, оплата, API-ключ, идентификатор."
+        "а числа, сроки, проверку чисел и сборку акта делает код."
     )
-    st.caption("Данные: %s · записей в базе: %d · сокращений: %d · кодов ОКУД: %d"
-               % (os.path.basename(core.BASE_PATH), len(core.load_base()),
-                  len(glossary.list_all()), len(codes.okud_codes()[0])))
+    st.caption("Все числа ниже считаются при каждом запуске по самим файлам — после правок "
+               "аннотация меняется сама, вручную ничего не переписываем.")
+
+    folder = folder_facts()
+    program = code_facts()
+    records = core.load_base()
+    try:
+        abbreviation_total = len(glossary.list_all())
+    except Exception:      # noqa: BLE001
+        abbreviation_total = 0
+    catalog_items = laws.catalog(records)
+    law_pages = sum(laws.page_count(item) for item in catalog_items)
+    okud_forms = len(codes.okud_codes()[0])
+
+    st.markdown("### Достоверность базы знаний")
+    verification = base_verification()
+    actuality = laws.actuality_summary()
+    checks = [
+        {"Показатель": "Цитат в базе",
+         "Значение": "%d" % verification.get("total", 0)},
+        {"Показатель": "Совпадает с официальным текстом дословно",
+         "Значение": "%d" % verification.get("exact", 0)},
+        {"Показатель": "Расхождений",
+         "Значение": "%d" % len(verification.get("mismatches", []))},
+        {"Показатель": "Как сверяется",
+         "Значение": "поиск цитаты в официальном тексте закона из комплекта, "
+                     "с приведением типографики (ё, кавычки, «№»)"},
+        {"Показатель": "Свежесть редакций проверена",
+         "Значение": actuality["checked"] or "ещё не проверялась"},
+        {"Показатель": "Редакций актуально",
+         "Значение": "%d из %d" % (actuality["ok"], actuality["possible"])},
+    ]
+    st.dataframe(checks, use_container_width=True, hide_index=True)
+
+    for item in verification.get("mismatches", []):
+        st.error("Расхождение: №%d, %s, %s — %s"
+                 % (item["number"], item["document"], item["clause"], item["reason"]))
+
+    st.markdown("### Объём и состав")
+    rows = [
+        {"Показатель": "Файлов в приложении", "Значение": "%d" % folder["files"]},
+        {"Показатель": "Папок (с корневой)", "Значение": "%d" % folder["folders"]},
+        {"Показатель": "Общий объём на диске", "Значение": size_text(folder["bytes"])},
+        {"Показатель": "Программных модулей (.py)", "Значение": "%d" % program["modules"]},
+        {"Показатель": "Строк кода всего", "Значение": "%d (больше всех — %s, %d)"
+         % (program["lines"], program["biggest"][0], program["biggest"][1])},
+        {"Показатель": "Функций в коде", "Значение": "%d" % program["functions"]},
+        {"Показатель": "Записей в базе знаний", "Значение": "%d из %d законов"
+         % (len(records), len({record["document"] for record in records}))},
+        {"Показатель": "Листов законов в комплекте", "Значение": "%d (у %d законов)"
+         % (law_pages, len(catalog_items))},
+        {"Показатель": "Сокращений в библиотеке", "Значение": "%d" % abbreviation_total},
+        {"Показатель": "Форм ОКУД в справочнике", "Значение": "%d" % okud_forms},
+    ]
+    for kind, size in sorted(folder["by_kind"].items(), key=lambda pair: -pair[1]):
+        rows.append({"Показатель": "Вес файлов .%s" % kind, "Значение": size_text(size)})
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+
+    st.markdown("### Среда на этой машине")
+    tesseract_ready = recognition.has_tesseract()
+    tesseract_place = recognition.tesseract_path()
+    engine_ready = engine_available()
+    environment = [
+        {"Что": "Где запущено", "Значение": "сервер Streamlit Cloud"
+         if runs_in_cloud() else "свой компьютер (локальный запуск)"},
+        {"Что": "Система", "Значение": "%s %s (%s)" % (platform.system(), platform.release(),
+                                                       platform.machine())},
+        {"Что": "Python", "Значение": platform.python_version()},
+        {"Что": "Streamlit", "Значение": version_of("streamlit")},
+        {"Что": "pymupdf (чтение PDF)", "Значение": version_of("pymupdf")},
+        {"Что": "OpenCV (фото, QR)", "Значение": version_of("cv2")},
+        {"Что": "zxing-cpp (QR и штрих-коды)", "Значение": version_of("zxingcpp")},
+        {"Что": "NumPy", "Значение": version_of("numpy")},
+        {"Что": "Pillow (картинки)", "Значение": version_of("PIL")},
+        {"Что": "Тесеракт (текст с фото)",
+         "Значение": ("есть: " + tesseract_place) if tesseract_ready
+         else "нет — фото на этом сервере не читается"},
+        {"Что": "Ollama (ответы по законам)",
+         "Значение": ("отвечает: %s · поиск %s" % (core.TEXT_MODEL, core.VECTOR_MODEL))
+         if engine_ready else "не отвечает — текст базы показывается без ответа модели"},
+    ]
+    st.dataframe(environment, use_container_width=True, hide_index=True)
+
+    st.markdown("### На каких машинах работает и что нужно установить")
+    st.markdown(
+        "* **Системы:** Windows 10/11 и Linux — приложение целиком на Python, ничего "
+        "собирать не нужно.\n"
+        "* **Проверено на:** Windows, Python %s, Streamlit %s — эта же сборка открыта "
+        "на Streamlit Cloud.\n"
+        "* **Пакеты** (ставятся одной командой из `requirements.txt`):\n" % (
+            platform.python_version(), version_of("streamlit")))
+    for line in requirements_lines():
+        st.markdown("    * `%s`" % line)
+    st.markdown(
+        "* **Для текста с фото** нужен Тесеракт 5 с языком `rus`"
+        " (на этом сервере: %s).\n"
+        "* **Для ответов моделью** нужен локальный Ollama с моделями `%s` и `%s`; без него "
+        "поиск по базе работает, ответа модели нет.\n"
+        "* **Чего не нужно:** интернет во время работы, кроме загрузки пакетов и самого Ollama.\n"
+        "* **Место на диске:** сам продукт занимает %s — столько же нужно свободным." % (
+            "есть" if tesseract_ready else "нет", core.TEXT_MODEL, core.VECTOR_MODEL,
+            size_text(folder["bytes"])))
+
+    st.markdown("### Как запустить")
+    st.code("pip install -r requirements.txt\nstreamlit run app.py", language="bash")
+    st.caption("Нужен Python 3.10 или новее. Домашний запуск даёт фото, Тесеракт и ответы модели; "
+               "серверный — только PDF с текстовым слоем и поиск по базе.")
+
+    st.markdown("### Чего пока нет")
+    st.markdown(
+        "* годовых и месячных отчётов, сводки «что просрочено»;\n"
+        "* распознавания рукописного текста и голосового ввода;\n"
+        "* отправки документов наружу — это делается только по вашему слову, а значимые "
+        "значения (ПДн, секрет, оплата, API-ключ, идентификатор) помечаются цветом.")
 
 
 def main():
+    # Если в адресе стоит ?law=…, показываем сразу страницу этого закона:
+    # клик по карточке не должен сначала выбрасывать в «Нейро-сотрудник».
+    if current_law():
+        records = core.load_base()
+        item = next((entry for entry in laws.catalog(records)
+                     if entry["file"] == current_law()), None)
+        if item is not None:
+            if st.button("← Нейро-сотрудник · ко всем законам"):
+                close_law()
+            laws_document(records)
+            return
+
     st.title("Нейро-сотрудник")
     st.caption("Документы жителей, законы и учёт — на одном экране. "
                "Локально: движок Ollama и распознавание работают на этом компьютере.")
