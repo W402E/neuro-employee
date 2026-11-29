@@ -1,18 +1,15 @@
 # -*- coding: utf-8 -*-
-r"""BLANKS — таблицы приложений закона как чистые бланки на листе A4 (29.11.2026).
+r"""BLANKS — приложения закона как чистые бланки на листе A4 + скачивание (29.11.2026).
 
-Слово пользователя: «таблицы, которые есть в приложении, должны выглядеть так же, как печатные
-формы» — то есть лист с рамкой, шапкой и клетками, а не «своеобразная» таблица в тексте.
+Слово пользователя: «таблицы из приложений должны выглядеть как печатные формы» и
+«при скачивании не должно быть фразы "в этом приложении нет таблицы" — только нужный текст».
 
-Откуда данные: только из текста закона (`data/laws/<файл>`). Ничего не выдумываем.
-Где в законе бланк без данных (журнал, паспорт) — дорисовываем **пустые строки для заполнения**
-и помечаем это словом «бланк», чтобы отличить от таблицы с данными.
+Что делает:
+  * разбирает текст закона на приложения (номер, заголовок, таблицы, обычный текст, примечания);
+  * печатает каждое приложение листом A4 (рамка, шапка, тонкие линии);
+  * отдаёт **один** бланк на скачивание: PDF (pymupdf) и HTML — без служебных фраз и панелей.
 
-Правила разбора:
-  * приложение начинается строкой «Приложение N 3» или «ПРИЛОЖЕНИЕ № 1 к Правилам …»;
-  * таблица — между «[таблица]» и «[конец таблицы]», ячейки разделены «|»;
-  * строка с пувой первой клеткой — продолжение предыдущей (склеиваем по колонкам);
-  * две шапки подряд — верхняя получает rowspan/colspan, нижняя даёт подколонки.
+Ничего не выдумывает: только текст закона из `data/laws/<файл>`.
 """
 import html
 import os
@@ -23,25 +20,19 @@ LAWS_DIR = os.path.join(MODULE_DIR, "data", "laws")
 
 НАЧАЛО_ПРИЛОЖЕНИЯ = re.compile(
     r'(?i)^\s*"?\s*приложение\s*(?:N|№)\s*(\d+(?:\(?\d\)?)?)(?:\s+(\d)\b)?')
-
-
-def _appendix_number(match):
-    """«Приложение № 1 1» в тексте — это приложение № 1(1); «№ 3» — просто 3."""
-    номер, добавка = match.group(1), match.group(2)
-    if добавка and not any(sign in номер for sign in "()"):
-        return "%s(%s)" % (номер, добавка)
-    return номер
 ТАБЛИЦА, КОНЕЦ_ТАБЛИЦЫ = "[таблица]", "[конец таблицы]"
-ПРИМЕЧАНИЕ = re.compile(r"(?i)^\s*(примечани|примечания|сведения заполняются)")
+ПРИМЕЧАНИЕ = re.compile(r"(?i)^\s*(примечани|сведения заполняются)")
 ПУСТЫХ_СТРОК = 8            # сколько пустых строк дорисовать бланку без данных
+ПРЕДЕЛ_ТЕКСТА = 160         # сколько строк обычного текста брать из приложения
 
 
+# ------------------------------------------------------------------------------ разбор приложения
 def _escape(text):
     return html.escape(str(text or ""))
 
 
 def read_lines(entry):
-    """Строки текста закона (журнал из pdf не поддерживается — там скан)."""
+    """Строки текста закона (для pdf-сканов приложений нет — там нет текстового слоя)."""
     путь = os.path.join(LAWS_DIR, entry["file"])
     if not os.path.exists(путь):
         return []
@@ -57,9 +48,12 @@ def _is_blank_row(cells):
     return all(not cell for cell in cells)
 
 
-def _cell_text(cells, index):
-    """Текст ячейки по номеру колонки; если такой нет — пусто."""
-    return cells[index] if 0 <= index < len(cells) else ""
+def _appendix_number(match):
+    """«Приложение № 1 1» в тексте — это приложение № 1(1); «№ 3» — просто 3."""
+    номер, добавка = match.group(1), match.group(2)
+    if добавка and not any(sign in номер for sign in "()"):
+        return "%s(%s)" % (номер, добавка)
+    return номер
 
 
 def _join_continuation(rows):
@@ -94,13 +88,104 @@ def _split_header(rows):
     верх = rows[0]
     if len(rows) > 1:
         низ = rows[1]
-        только_цифры = [cell for cell in низ if cell] and all(
-            re.fullmatch(r"\d{1,3}", cell) for cell in низ if cell)
+        непустые = [cell for cell in низ if cell]
+        только_цифры = bool(непустые) and all(re.fullmatch(r"\d{1,3}", cell)
+                                              for cell in непустые)
         if not только_цифры and (any(not cell for cell in низ) or len(низ) > len(верх)):
             return [верх, низ], rows[2:]
     return [верх], rows[1:]
 
 
+def parse_appendices(entry):
+    """Все приложения закона.
+
+    Возвращает список словарей:
+        number, line, heading (строки заголовка), blocks (таблицы и текст по порядку),
+        tables (только таблицы), notes (примечания).
+    """
+    строки = read_lines(entry)
+    приложения = []
+    номер_строки = 0
+    while номер_строки < len(строки):
+        совпало = НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])
+        if not совпало:
+            номер_строки += 1
+            continue
+        начало, номер = номер_строки, _appendix_number(совпало)
+        заголовок = [строки[номер_строки].strip()]
+        номер_строки += 1
+        while (номер_строки < len(строки) and строки[номер_строки].strip() != ТАБЛИЦА
+               and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])
+               and len(заголовок) < 10):
+            строка = строки[номер_строки].strip()
+            if строка:
+                заголовок.append(строка)
+            номер_строки += 1
+        таблицы, блоки, буфер = [], [], []
+        взято_текста = 0
+        while номер_строки < len(строки) and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки]):
+            строка = строки[номер_строки]
+            if строка.strip() == ТАБЛИЦА:
+                if буфер:
+                    блоки.append(("text", list(буфер)))
+                    буфер.clear()
+                номер_строки += 1
+                rows = []
+                while (номер_строки < len(строки)
+                       and строки[номер_строки].strip() != КОНЕЦ_ТАБЛИЦЫ
+                       and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])):
+                    if строки[номер_строки].strip():
+                        rows.append(_cells(строки[номер_строки]))
+                    else:
+                        break
+                    номер_строки += 1
+                if номер_строки < len(строки) and строки[номер_строки].strip() == КОНЕЦ_ТАБЛИЦЫ:
+                    номер_строки += 1
+                if rows:
+                    таблицы.append(rows)
+                    блоки.append(("table", rows))
+                continue
+            строка = строка.strip()
+            if строка:
+                if взято_текста < ПРЕДЕЛ_ТЕКСТА:
+                    буфер.append(строка)
+                    взято_текста += 1
+            elif буфер:
+                блоки.append(("text", list(буфер)))
+                буфер.clear()
+            номер_строки += 1
+        if буфер:
+            блоки.append(("text", list(буфер)))
+        примечания = [строка for вид, часть in блоки if вид == "text" for строка in часть
+                      if ПРИМЕЧАНИЕ.match(строка)][:6]
+        приложения.append({"number": номер, "line": начало + 1, "heading": заголовок,
+                           "blocks": блоки, "tables": таблицы, "notes": примечания})
+    return приложения
+
+
+def appendix_list(entry):
+    """Короткий список приложений для выбора: номер, заголовок, есть ли таблица."""
+    список = []
+    for приложение in parse_appendices(entry):
+        заголовок = [строка for строка in приложение["heading"][1:]
+                     if not строка.lower().startswith("приложение")]
+        название = " ".join(заголовок[:3]).strip() or "без названия"
+        название = re.sub(r"\s+", " ", название)
+        список.append({"number": приложение["number"], "title": название[:110],
+                       "has_table": bool(приложение["tables"]),
+                       "tables": len(приложение["tables"])})
+    return список
+
+
+def find_appendix(entry, number):
+    """Приложение по номеру («3», «1(1)»)."""
+    for приложение in parse_appendices(entry):
+        if приложение["number"] == str(number).strip():
+            return приложение
+    return None
+
+
+# ------------------------------------------------------------------------------ лист A4
 def _header_html(rows):
     """Шапка: одна строка — как есть; две — верхняя «растёт» вправо, нижняя даёт подколонки."""
     if not rows:
@@ -121,17 +206,14 @@ def _header_html(rows):
         if index == len(верх) - 1 and лишние > 0:
             куски.append('<th colspan="%d" rowspan="2">%s</th>'
                          % (лишние + 1, _escape(cell)))
-        elif index < len(верх) - 1:
-            куски.append('<th rowspan="2">%s</th>' % _escape(cell))
         else:
-            куски.append("<th rowspan=\"2\">%s</th>" % _escape(cell))
+            куски.append('<th rowspan="2">%s</th>' % _escape(cell))
     верх_html = "".join(куски)
-    # нижняя строка: ведущие пустые клетки уже накрыты верхней
     непустые = [cell for cell in низ if cell]
     if непустые and len(низ) > len(непустые):
         низ = низ[len(низ) - len(непустые):]
     низ_html = "".join("<th>%s</th>" % _escape(cell) for cell in низ)
-    return ("<thead><tr>%s</tr><tr>%s</tr></thead>" % (верх_html, низ_html))
+    return "<thead><tr>%s</tr><tr>%s</tr></thead>" % (верх_html, низ_html)
 
 
 def _body_html(rows, width):
@@ -144,105 +226,49 @@ def _body_html(rows, width):
     return "<tbody>%s</tbody>" % "".join(куски)
 
 
-def parse_appendices(entry):
-    """Все приложения закона: номер, заголовок, строки таблицы, примечания, строка файла."""
-    строки = read_lines(entry)
-    приложения = []
-    номер_строки = 0
-    while номер_строки < len(строки):
-        совпало = НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])
-        if not совпало:
-            номер_строки += 1
-            continue
-        начало = номер_строки
-        номер = _appendix_number(совпало)
-        заголовок = [строки[номер_строки].strip()]
-        номер_строки += 1
-        # текст до первой таблицы — заголовок приложения
-        while (номер_строки < len(строки) and строки[номер_строки].strip() != ТАБЛИЦА
-               and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])
-               and len(заголовок) < 10):
-            строка = строки[номер_строки].strip()
-            if строка:
-                заголовок.append(строка)
-            номер_строки += 1
-        таблицы, примечания = [], []
-        видел_таблицу = False
-        while номер_строки < len(строки) and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки]):
-            if строки[номер_строки].strip() == ТАБЛИЦА:
-                видел_таблицу = True
-                номер_строки += 1
-                rows = []
-                while (номер_строки < len(строки)
-                       and строки[номер_строки].strip() != КОНЕЦ_ТАБЛИЦЫ
-                       and not НАЧАЛО_ПРИЛОЖЕНИЯ.match(строки[номер_строки])):
-                    строка = строки[номер_строки]
-                    if строка.strip() and not ПРИМЕЧАНИЕ.match(строка):
-                        rows.append(_cells(строка))
-                    else:
-                        break
-                    номер_строки += 1
-                if номер_строки < len(строки) and строки[номер_строки].strip() == КОНЕЦ_ТАБЛИЦЫ:
-                    номер_строки += 1
-                if rows:
-                    таблицы.append(rows)
-                continue
-            строка = строки[номер_строки].strip()
-            if строка:
-                if ПРИМЕЧАНИЕ.match(строка) or видел_таблицу:
-                    # после таблицы любой текст — пояснение, а не заголовок
-                    if len(примечания) < 8:
-                        примечания.append(строка)
-                elif len(заголовок) < 14:
-                    заголовок.append(строка)
-            номер_строки += 1
-        приложения.append({"number": номер, "line": начало + 1, "heading": заголовок,
-                           "tables": таблицы, "notes": примечания})
-    return приложения
-
-
-def _table_html(rows, blank_marker):
+def _table_html(rows, blank_marker="форма"):
     ширина = max((len(row) for row in rows), default=0) or 1
     шапка, данные = _split_header(rows)
     данные = _join_continuation(данные)
     head = _header_html(шапка)
     if данные:
-        body = _body_html(данные, ширина)
-        подпись = ""
+        body, подпись = _body_html(данные, ширина), ""
     else:
-        # данных нет — это бланк: дорисовываем пустые строки для заполнения
         body = "<tbody>%s</tbody>" % "".join(
             "<tr>%s</tr>" % ("<td>&nbsp;</td>" * ширина) for _ in range(ПУСТЫХ_СТРОК))
-        подпись = '<div class="blank-note">бланк: %s — строки пустые для заполнения</div>' % (
-            blank_marker)
+        подпись = ('<p class="blank-note">бланк: %s — строки пустые для заполнения</p>'
+                   % _escape(blank_marker))
     return '<table class="form">%s%s</table>%s' % (head, body, подпись)
 
 
+def _text_html(lines, css_class="text"):
+    return "".join('<p class="%s">%s</p>' % (css_class, _escape(строка)) for строка in lines)
+
+
 def blank_page(entry, appendix):
-    """Один лист A4: номер приложения, заголовок, таблицы, примечания."""
-    заголовок = appendix["heading"]
-    первый = заголовок[0] if заголовок else ""
-    строки_заголовка = [строка for строка in заголовок[1:]
-                        if not строка.lower().startswith("приложение")]
-    шапка = '<div class="appendix">%s</div>' % _escape(первый)
+    """Один лист A4: номер приложения, заголовок, таблицы и текст, примечания."""
+    заголовок = [строка for строка in appendix["heading"]
+                 if not строка.lower().startswith(("приложение", "приложение"))]
     пометка = ""
-    if строки_заголовка and строки_заголовка[0].startswith("("):
-        пометка = '<div class="note-mark">%s</div>' % _escape(строки_заголовка.pop(0))
-    название = "<br>".join(_escape(строка) for строка in строки_заголовка[:4])
-    таблицы = "".join(_table_html(rows, "журнал" if appendix["number"] else "форма")
-                      for rows in appendix["tables"]) or (
-        '<div class="empty">В этом приложении нет таблицы — только текст.</div>')
-    примечания = "".join('<p class="note">%s</p>' % _escape(строка)
-                         for строка in appendix["notes"][:4])
+    if заголовок and заголовок[0].startswith("("):
+        пометка = '<div class="note-mark">%s</div>' % _escape(заголовок.pop(0))
+    название = "<br>".join(_escape(строка) for строка in заголовок[:4])
+    содержимое = []
+    for вид, часть in appendix["blocks"]:
+        if вид == "table":
+            содержимое.append(_table_html(часть, "журнал"))
+        else:
+            содержимое.append(_text_html(часть))
     return ('<div class="sheet">'
-            '<div class="sheet-head">%s%s</div>'
-            '<h2>%s</h2>%s%s'
-            '<div class="sheet-foot">лист «%s», приложение № %s</div>'
+            '<div class="sheet-head"><div class="appendix">Приложение № %s</div>%s</div>'
+            '<h2>%s</h2>%s'
+            '<div class="sheet-foot"><span>%s</span><span>приложение № %s</span></div>'
             '</div>'
-            % (шапка, пометка, название, таблицы, примечания,
+            % (_escape(appendix["number"]), пометка, название, "".join(содержимое),
                _escape(entry.get("short", "")), _escape(appendix["number"])))
 
 
+# ------------------------------------------------------------------------------ оформление
 STYLE = """
 * { box-sizing: border-box; }
 body { margin: 0; background: #eceff3; font-family: "PT Serif", "Times New Roman", serif;
@@ -251,7 +277,8 @@ body { margin: 0; background: #eceff3; font-family: "PT Serif", "Times New Roman
 .sheet { width: 794px; min-height: 1123px; background: #fff; padding: 46px 52px 40px;
          border: 1px solid #c9d2dd; box-shadow: 0 6px 18px rgba(20,40,70,.12);
          position: relative; }
-.sheet-head { display: flex; justify-content: space-between; font-size: 13px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline;
+              font-size: 13px; }
 .appendix { text-align: right; font-weight: 700; }
 .note-mark { color: #57606a; font-style: italic; }
 h2 { font-size: 15px; letter-spacing: .4px; text-align: center; text-transform: uppercase;
@@ -261,9 +288,9 @@ table.form th, table.form td { border: 1px solid #2b3138; padding: 4px 5px; vert
      line-height: 1.3; }
 table.form thead th { background: #eef2f7; font-weight: 700; text-align: center; }
 table.form td:first-child { text-align: left; }
-.blank-note { font-size: 10.5px; color: #57606a; font-style: italic; margin: -6px 0 12px; }
+p.text { font-size: 11.5px; line-height: 1.4; margin: 0 0 5px; text-align: justify; }
+p.blank-note { font-size: 10.5px; color: #57606a; font-style: italic; margin: -6px 0 12px; }
 p.note { font-size: 10.5px; line-height: 1.35; margin: 4px 0; }
-.empty { font-size: 12px; color: #57606a; font-style: italic; }
 .sheet-foot { position: absolute; bottom: 22px; left: 52px; right: 52px; font-size: 10.5px;
               color: #6b7785; border-top: 1px solid #d5dde6; padding-top: 6px; display: flex;
               justify-content: space-between; }
@@ -281,14 +308,29 @@ PAGE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <button onclick="window.print()">Печать</button></div>
 <div class="wrap">__SHEETS__</div></body></html>"""
 
+# Для PDF: только то, что поддерживает сборщик pymupdf (без flex и absolute)
+PRINT_STYLE = """
+@page { size: A4; margin: 16mm 14mm 14mm 14mm; }
+body { font-family: "Times New Roman", serif; font-size: 9.5pt; color: #000; }
+.appendix { text-align: right; font-weight: bold; font-size: 9.5pt; }
+.note-mark { text-align: right; font-style: italic; font-size: 9pt; }
+h2 { text-align: center; font-size: 11pt; text-transform: uppercase; margin: 10pt 0 8pt; }
+table.form { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 8pt; }
+table.form th, table.form td { border: 0.6pt solid #000; padding: 2pt 3pt; vertical-align: top; }
+table.form thead th { background-color: #eeeeee; font-weight: bold; text-align: center; }
+p.text { font-size: 8.5pt; margin: 0 0 3pt; text-align: justify; }
+p.blank-note { font-size: 8pt; font-style: italic; color: #444444; }
+p.note { font-size: 8pt; margin: 2pt 0; }
+"""
+
 
 def blanks_page(entry, limit=20):
-    """HTML со всеми бланками и таблицами приложений закона."""
-    приложения = [item for item in parse_appendices(entry)][:limit]
+    """HTML со всеми приложениями закона (для экрана)."""
+    приложения = parse_appendices(entry)[:limit]
     листы = [blank_page(entry, item) for item in приложения]
     if not листы:
-        листы = ['<div class="sheet"><div class="empty">Приложений с таблицами в этом '
-                 'документе не найдено.</div></div>']
+        листы = ['<div class="sheet"><p class="text">В комплекте этого документа '
+                 'приложений нет — таблицы идут внутри текста.</p></div>']
     return (PAGE.replace("__TITLE__", "%s — бланки и таблицы приложений"
                          % _escape(entry.get("short", "")))
                 .replace("__STYLE__", STYLE)
@@ -296,11 +338,96 @@ def blanks_page(entry, limit=20):
                 .replace("__SHEETS__", "".join(листы)))
 
 
+# ------------------------------------------------------------------------------ скачивание
+def file_name(entry, number, extension="pdf"):
+    """Имя файла без мусора: «Правила 170 — приложение 3 — ЖУРНАЛ ....pdf»."""
+    приложение = find_appendix(entry, number)
+    название = "приложение %s" % number
+    if приложение:
+        строки = [строка for строка in приложение["heading"][1:]
+                  if строка and not строка.startswith("(")]
+        if строки:
+            название += " — " + строки[0]
+    основа = "%s, %s" % (entry.get("short", "документ"), название)
+    безопасно = re.sub(r"[\\/:*?\"<>|\n\r\t]+", " ", основа)
+    безопасно = re.sub(r"\+", " плюс ", безопасно)
+    безопасно = re.sub(r"\s+", " ", безопасно).strip(" .")
+    return "%s.%s" % (безопасно[:120], extension)
+
+
+def _sheet_body(entry, appendix):
+    """Тело листа без внешней рамки — для PDF и для чистого HTML."""
+    заголовок = [строка for строка in appendix["heading"]
+                 if not строка.lower().startswith("приложение")]
+    пометка = ""
+    if заголовок and заголовок[0].startswith("("):
+        пометка = '<div class="note-mark">%s</div>' % _escape(заголовок.pop(0))
+    название = "<br>".join(_escape(строка) for строка in заголовок[:4])
+    содержимое = []
+    for вид, часть in appendix["blocks"]:
+        содержимое.append(_table_html(часть, "журнал") if вид == "table"
+                          else _text_html(часть))
+    return ('<div class="appendix">Приложение № %s</div>%s<h2>%s</h2>%s'
+            % (_escape(appendix["number"]), пометка, название, "".join(содержимое)))
+
+
+def single_html(entry, number):
+    """Чистый HTML одного бланка: без панелей, без служебных фраз — только документ."""
+    приложение = find_appendix(entry, number)
+    if приложение is None:
+        return ""
+    return ('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
+            '<title>%s</title><style>%s</style></head><body>%s</body></html>'
+            % (_escape(file_name(entry, number, "html")), PRINT_STYLE,
+               _sheet_body(entry, приложение)))
+
+
+def single_pdf(entry, number):
+    """PDF одного бланка (сборка pymupdf). Возвращает байты или None, если не вышло."""
+    приложение = find_appendix(entry, number)
+    if приложение is None:
+        return None
+    try:
+        import pymupdf                        # noqa: PLC0415
+    except Exception:      # noqa: BLE001
+        return None
+    разметка = ('<html><head><meta charset="utf-8"><style>%s</style></head><body>%s'
+                '</body></html>' % (PRINT_STYLE, _sheet_body(entry, приложение)))
+    try:
+        история = pymupdf.Story(html=разметка)
+        буфер = pymupdf.io.BytesIO()
+        писатель = pymupdf.DocumentWriter(буфер)
+        лист = pymupdf.paper_rect("a4")
+        место = лист + (20, 20, -20, -20)
+        ещё = 1
+        while ещё:
+            устройство = писатель.begin_page(лист)
+            ещё, _ = история.place(место)
+            история.draw(устройство)
+            писатель.end_page()
+        писатель.close()
+        return буфер.getvalue()
+    except Exception:      # noqa: BLE001 — сборка PDF не удалась: отдадим только HTML
+        return None
+
+
+def all_html(entry):
+    """Все приложения одним чистым HTML — для скачивания «всё сразу»."""
+    приложения = parse_appendices(entry)
+    if not приложения:
+        return ""
+    части = ['<div style="page-break-after: always;">%s</div>'
+             % _sheet_body(entry, приложение) for приложение in приложения]
+    return ('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
+            '<title>%s — приложения</title><style>%s</style></head><body>%s</body></html>'
+            % (_escape(entry.get("short", "")), PRINT_STYLE, "".join(части)))
+
+
 def appendices_count(entry):
     """Сколько приложений и сколько из них с таблицами."""
     приложения = parse_appendices(entry)
-    с_таблицами = [item for item in приложения if item["tables"]]
-    return {"appendix_count": len(приложения), "with_tables": len(с_таблицами)}
+    return {"appendix_count": len(приложения),
+            "with_tables": len([item for item in приложения if item["tables"]])}
 
 
 if __name__ == "__main__":
@@ -315,8 +442,7 @@ if __name__ == "__main__":
               % (entry["label"][:52], len(приложения),
                  len([item for item in приложения if item["tables"]])))
         for приложение in приложения:
-            print("   N %-4s стр.%-5d таблиц %d, строк %s | %s"
+            текста = sum(len(часть) for вид, часть in приложение["blocks"] if вид == "text")
+            print("   N %-5s стр.%-5d таблиц %d, строк текста %-3d | %s"
                   % (приложение["number"], приложение["line"], len(приложение["tables"]),
-                     [len(rows) for rows in приложение["tables"]],
-                     (приложение["heading"][-1] if приложение["heading"] else "")[:40]))
-
+                     текста, " ".join(приложение["heading"][1:3])[:44]))
