@@ -190,6 +190,40 @@ def forms(file_name):
     return requisites(file_name).get("forms", []) or []
 
 
+def document_forms(file_name, limit=8):
+    """Где сам закон требует оформить документ (акт, журнал, уведомление) — из `data/forms.json`.
+
+    Собрано правилом из текста закона (скрипт `_собрать_формы.py`), цитаты дословные.
+    Возвращает список {clause, form, line, quote}.
+    """
+    import json                               # noqa: PLC0415
+
+    if file_name in _FORMS_CACHE:
+        items = _FORMS_CACHE[file_name]
+    else:
+        путь = os.path.join(LAWS_DIR, "..", "forms.json")
+        items = []
+        if os.path.exists(путь):
+            try:
+                with open(путь, encoding="utf-8") as handle:
+                    данные = json.load(handle)
+                items = [item for item in данные.get("items", [])
+                         if item.get("file") == file_name]
+            except Exception:      # noqa: BLE001
+                items = []
+        _FORMS_CACHE[file_name] = items
+    return items[:limit]
+
+
+def document_forms_count(file_name):
+    """Сколько всего мест в законе, где требуется оформить документ."""
+    document_forms(file_name, limit=10**6)
+    return len(_FORMS_CACHE.get(file_name, []))
+
+
+_FORMS_CACHE = {}
+
+
 def actuality():
     """Итоги проверки актуальности редакций: файл рядом с законами."""
     import json                               # noqa: PLC0415
