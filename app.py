@@ -26,6 +26,7 @@ import tempfile
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blanks              # noqa: E402
 import check_base          # noqa: E402
 import codes               # noqa: E402
 import core                # noqa: E402
@@ -1185,35 +1186,22 @@ def laws_document(records):
         else:
             st.caption("Заголовки в этом документе не распознались — листайте документ.")
 
-    # 4. печатные формы — если читалка не собралась, показываем здесь
-    if not reader_ready:
-        st.markdown("#### Печатные формы в документе")
-    approved_forms = [] if reader_ready else laws.forms(item["file"])
-    if approved_forms:
-        st.markdown("**Формы, утверждённые документом** (с сайта-источника):")
-        for blank in approved_forms:
-            markdown_line = "* [%s](%s)" % (blank["name"], blank["page"])
-            if blank.get("download"):
-                markdown_line += " · [скачать бланк](%s)" % blank["download"]
-            st.markdown(markdown_line)
-        st.caption("Это отдельные бланки: журналы учёта и заявок. Открываются на сайте-источнике "
-                   "в новой вкладке.")
-    forms_items = [] if reader_ready else laws.printed_forms(item, 16)
-    if forms_items:
-        st.caption("Журналы, акты, паспорта и приложения — нажмите, чтобы открыть нужное место.")
-        for number, piece in enumerate(forms_items, 1):
-            where = ("лист %d" % piece["position"]) if piece["is_page"] else (
-                "строка %d" % piece["position"])
-            if st.button("%s · %s" % (where, piece["title"][:88]),
-                         key="go_form_%s_%d" % (item["file"], number),
-                         use_container_width=True):
-                if piece["is_page"]:
-                    st.session_state["law_page"] = piece["position"]
-                else:
-                    st.session_state["law_anchor"] = piece["position"]
-                st.rerun()
-    elif not reader_ready:
-        st.caption("Печатных форм в комплекте этого документа нет.")
+    # 4. бланки и таблицы приложений — свои листы A4, без чужих сайтов и рекламы
+    st.markdown("#### Бланки и таблицы приложений")
+    try:
+        статистика = blanks.appendices_count(item)
+    except Exception as problem:      # noqa: BLE001
+        статистика = {"appendix_count": 0, "with_tables": 0}
+        st.warning("Бланки не собрались (%s: %s)." % (type(problem).__name__, problem))
+    st.caption("Приложений: %d · из них с таблицами: %d. Каждое приложение — лист A4 с рамкой, "
+               "шапкой и клетками; вверху листа кнопка «Печать». Пустые строки в журналах "
+               "помечены словом «бланк». Внешних ссылок нет: ничего не открывается наружу."
+               % (статистика["appendix_count"], статистика["with_tables"]))
+    if статистика["appendix_count"]:
+        show_page(blanks.blanks_page(item), height=1180)
+    else:
+        st.info("В комплекте этого документа приложений нет — таблицы идут внутри текста, "
+                "их видно в читалке выше.")
 
     # 5. техническая часть — в конце, как в справочнике
     if not reader_ready:
