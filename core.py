@@ -6,6 +6,7 @@ English identifiers (требование куратора 23.11.2026); русс
 проверка «нет ли чисел вне базы») считает код, а не модель.
 """
 import json
+import math
 import os
 import re
 import sys
@@ -37,6 +38,17 @@ def stem_words(text):
     """Основы слов: «каналов» и «каналы» дают одну основу."""
     words = re.findall(r"[a-zа-яё0-9\-]{3,}", (text or "").lower())
     return {word[:5] if len(word) >= 6 else word for word in words}
+
+
+# Слова, которые есть в любом вопросе и ничего не различают: их не считаем.
+STOP_WORDS = frozenset((
+    "как", "что", "какие", "какой", "какая", "когда", "кто", "где", "чем", "или", "для",
+    "при", "это", "так", "все", "его", "еще", "уже", "быть", "бывает", "нужно", "должен",
+    "можно", "надо", "про", "без", "над", "под", "был", "были", "если", "есть", "нет",
+    "кото", "тот", "этот", "там", "тут", "также", "после", "через", "между", "свой",
+))
+# То же, но в виде основ: «должна» даёт основу «должн», её и отсекаем.
+STOP_STEMS = frozenset(word[:5] if len(word) >= 6 else word for word in STOP_WORDS)
 
 
 def embed(text, model=VECTOR_MODEL, engine=ENGINE_URL):
@@ -76,8 +88,19 @@ def search_base(question, records, limit=4, engine=ENGINE_URL):
 
     Без движка (облачный сервер) поиск идёт по общим словам — экран не падает,
     в каждом найденном пункте поле «how» говорит, чем искали.
+    Редкие слова весят больше: «услуги» есть везде, «начисление» — почти нигде.
     """
-    question_words = stem_words(question)
+    question_words = {word for word in stem_words(question) if word not in STOP_STEMS}
+    if not question_words:
+        question_words = stem_words(question)
+    record_words = [stem_words(record["text"]) for record in records]
+    total = max(1, len(records))
+    weights = {}
+    for word in question_words:
+        in_how_many = sum(1 for words in record_words if word in words) or 1
+        weights[word] = math.log(1.0 + total / in_how_many)
+    weights_sum = sum(weights.values()) or 1.0
+
     question_vector, vectors = None, {}
     if engine_live(engine):
         try:
@@ -94,9 +117,10 @@ def search_base(question, records, limit=4, engine=ENGINE_URL):
             how = "смысл и общие слова"
         else:
             score, how = 0.0, "только общие слова (движка нет)"
-        overlap = (len(question_words & stem_words(record["text"]))
-                   / max(1, len(question_words)))
-        scored.append({"score": score + 0.6 * overlap, "how": how, **record})
+        matched = question_words & record_words[number]
+        overlap = sum(weights[word] for word in matched) / weights_sum
+        scored.append({"score": score + 0.6 * overlap, "how": how,
+                       "overlap": round(overlap, 3), "matched": sorted(matched), **record})
     scored.sort(key=lambda item: -item["score"])
     per_document, chosen = {}, []
     for item in scored:
