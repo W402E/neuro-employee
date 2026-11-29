@@ -130,8 +130,22 @@ def panel_html(model, entry):
                          % (_escape(blank["page"]), _escape(blank["name"]), extra))
         forms_block = ('<div class="block"><div class="block-title">Печатные формы</div>'
                        '<ul class="forms">%s</ul></div>' % "".join(items))
-    return ('<div class="block"><div class="block-title">Реквизиты документа</div>%s</div>%s'
-            % ("".join(rows), forms_block))
+    # Что сам закон требует оформить документом (акт, журнал, уведомление…) — из data/forms.json
+    clauses_block = ""
+    документные = laws.document_forms(entry["file"], limit=6)
+    if документные:
+        пункты = []
+        for пункт in документные:
+            пункты.append('<li><span class="key">%s</span> — %s</li>'
+                          % (_escape(пункт["clause"]), _escape(пункт["form"])))
+        clauses_block = (
+            '<div class="block"><div class="block-title">Где закон требует документ '
+            '(%d)</div><ul class="forms">%s</ul>'
+            '<div class="block-note">Найдено правилом по словам «форма», «образец», '
+            '«по форме». Адрес: пункт и строка.</div></div>'
+            % (laws.document_forms_count(entry["file"]), "".join(пункты)))
+    return ('<div class="block"><div class="block-title">Реквизиты документа</div>%s</div>%s%s'
+            % ("".join(rows), forms_block, clauses_block))
 
 
 PAGE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
@@ -182,6 +196,8 @@ PAGE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
  .row .val { flex: 1; }
  .forms { margin: 0; padding-left: 16px; font-size: 12px; }
  .forms li { margin-bottom: 6px; }
+ .forms .key { color: #6b7785; }
+ .block-note { font-size: 11px; color: #6b7785; margin-top: 6px; line-height: 1.35; }
  .empty { font-size: 13px; color: #6b7785; }
  @media (max-width: 1200px) { .layout { grid-template-columns: 0 minmax(0, 1fr) 0; } aside { display: none; } }
 </style></head><body>
