@@ -1392,10 +1392,16 @@ def tab_laws():
         if not matches:
             st.warning("В базе ничего похожего не нашлось — переформулируйте вопрос своими словами.")
             return
+        if matches[0].get("overlap", 1.0) < 0.35:
+            st.warning("Совпадение слабое: похоже, в базе нет пункта прямо про это. "
+                       "Показываю ближайшее — попробуйте слова из закона "
+                       "(например «начисление», «перерасчёт») или откройте закон целиком ниже.")
         st.markdown("**Найдено в базе** (поиск по словам, без модели):")
         for item in matches:
-            st.markdown("- **%s, %s** — %s" % (item["document"], item["clause"],
-                                               item["text"][:240]))
+            matched = item.get("matched") or []
+            reason = (" · совпало: " + ", ".join(matched)) if matched else " · совпадений нет"
+            st.markdown("- **%s, %s** — %s%s" % (item["document"], item["clause"],
+                                                 item["text"][:240], reason))
         return
     try:
         with st.spinner("Ищу в базе и спрашиваю модель…"):
