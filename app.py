@@ -1387,13 +1387,26 @@ def tab_laws():
     if not st.button("Спросить", type="primary"):
         return
     if not connected:
-        matches = core.search_base(question, records) if records else []
+        with st.spinner("Ищу по базе знаний…"):
+            matches = core.search_base(question, records) if records else []
+        if not matches:
+            st.warning("В базе ничего похожего не нашлось — переформулируйте вопрос своими словами.")
+            return
+        st.markdown("**Найдено в базе** (поиск по словам, без модели):")
         for item in matches:
             st.markdown("- **%s, %s** — %s" % (item["document"], item["clause"],
                                                item["text"][:240]))
         return
-    with st.spinner("Ищу в базе и спрашиваю модель…"):
-        result = core.answer_by_laws(question)
+    try:
+        with st.spinner("Ищу в базе и спрашиваю модель…"):
+            result = core.answer_by_laws(question)
+    except Exception as problem:      # noqa: BLE001 — движок мог отключиться посреди работы
+        st.error("Модель перестала отвечать посреди работы (%s). Показываю найденное "
+                 "в базе — это не потеря работы." % type(problem).__name__)
+        for item in core.search_base(question, records):
+            st.markdown("- **%s, %s** — %s" % (item["document"], item["clause"],
+                                               item["text"][:240]))
+        return
     if result["refusal"]:
         st.warning("В БАЗЕ НЕТ ОТВЕТА — это честный отказ. Система не стала придумывать. "
                    "Что ответила модель: %s" % result["answer"])
