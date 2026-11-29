@@ -33,6 +33,7 @@ import core                # noqa: E402
 import glossary            # noqa: E402
 import laws                # noqa: E402
 import reader                # noqa: E402
+import schema              # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
 
@@ -1113,6 +1114,27 @@ def document_toolbar(item):
     return phrase
 
 
+@st.cache_data(show_spinner=False, max_entries=60)
+def blank_pdf(file_name, number):
+    """PDF одного бланка (сборка запоминается: второй раз не пересобираем)."""
+    entry = next((запись for запись in laws.CATALOG if запись["file"] == file_name), None)
+    return blanks.single_pdf(entry, number) if entry else None
+
+
+@st.cache_data(show_spinner=False, max_entries=60)
+def blank_html(file_name, number):
+    """Чистый HTML одного бланка — без панелей и служебных фраз."""
+    entry = next((запись for запись in laws.CATALOG if запись["file"] == file_name), None)
+    return blanks.single_html(entry, number) if entry else ""
+
+
+@st.cache_data(show_spinner=False, max_entries=20)
+def blank_all_html(file_name):
+    """Все приложения одного закона одним файлом."""
+    entry = next((запись for запись in laws.CATALOG if запись["file"] == file_name), None)
+    return blanks.all_html(entry) if entry else ""
+
+
 def render_law_reader(item, model):
     """Показать закон в читалке: оглавление слева, текст, сведения справа.
 
@@ -1190,14 +1212,47 @@ def laws_document(records):
     st.markdown("#### Бланки и таблицы приложений")
     try:
         статистика = blanks.appendices_count(item)
+        приложения = blanks.appendix_list(item)
     except Exception as problem:      # noqa: BLE001
-        статистика = {"appendix_count": 0, "with_tables": 0}
+        статистика, приложения = {"appendix_count": 0, "with_tables": 0}, []
         st.warning("Бланки не собрались (%s: %s)." % (type(problem).__name__, problem))
     st.caption("Приложений: %d · из них с таблицами: %d. Каждое приложение — лист A4 с рамкой, "
-               "шапкой и клетками; вверху листа кнопка «Печать». Пустые строки в журналах "
-               "помечены словом «бланк». Внешних ссылок нет: ничего не открывается наружу."
+               "шапкой и клетками. Пустые строки в журналах помечены словом «бланк». "
+               "Внешних ссылок нет: ничего не открывается наружу."
                % (статистика["appendix_count"], статистика["with_tables"]))
-    if статистика["appendix_count"]:
+    if приложения:
+        # выбор одного бланка и скачивание: только нужный документ, без служебных фраз
+        подписи = ["№ %s — %s%s" % (запись["number"], запись["title"],
+                                    "" if запись["has_table"] else " (текст)")
+                   for запись in приложения]
+        выбран = st.selectbox("Какой бланк скачать", range(len(приложения)),
+                              format_func=lambda номер: подписи[номер],
+                              key="blank_choose_%s" % item["file"])
+        номер = приложения[выбран]["number"]
+        готовый_pdf = blank_pdf(item["file"], номер)
+        готовый_html = blank_html(item["file"], номер)
+        кнопка1, кнопка2, кнопка3 = st.columns([1, 1, 1])
+        with кнопка1:
+            if готовый_pdf:
+                st.download_button("Скачать бланк (PDF)", готовый_pdf,
+                                   file_name=blanks.file_name(item, номер, "pdf"),
+                                   mime="application/pdf", use_container_width=True,
+                                   key="blank_pdf_%s_%s" % (item["file"], номер))
+            else:
+                st.caption("PDF этого бланка собрать не удалось — скачайте HTML: он так же "
+                           "печатается на A4.")
+        with кнопка2:
+            st.download_button("Скачать бланк (HTML)", готовый_html,
+                               file_name=blanks.file_name(item, номер, "html"),
+                               mime="text/html", use_container_width=True,
+                               key="blank_html_%s_%s" % (item["file"], номер))
+        with кнопка3:
+            st.download_button("Скачать все приложения", blank_all_html(item["file"]),
+                               file_name="%s — приложения.html" % item.get("short", "документ"),
+                               mime="text/html", use_container_width=True,
+                               key="blank_all_%s" % item["file"])
+        st.caption("В скачанном файле только сам бланк: номер приложения, заголовок, таблица и "
+                   "примечания. Никаких служебных фраз и панелей.")
         show_page(blanks.blanks_page(item), height=1180)
     else:
         st.info("В комплекте этого документа приложений нет — таблицы идут внутри текста, "
@@ -1701,6 +1756,13 @@ def main():
     st.title("Нейро-сотрудник")
     st.caption("Документы жителей, законы и учёт — на одном экране. "
                "Локально: движок Ollama и распознавание работают на этом компьютере.")
+    набор = schema.load_schema()
+    if набор.get("имя_набора"):
+        st.caption("Набор данных: **%s** · сектор: %s · версия набора %s · ядро версии %s. "
+                   "Другой сектор — другая папка `data` при том же ядре (библиотека, офис, кадры)."
+                   % (набор.get("имя_набора", "—"), набор.get("сектор", "—"),
+                      набор.get("версия_набора", "—"),
+                      (набор.get("ядро") or {}).get("версия_ядра", "—")))
     document_tab, laws_tab, glossary_tab, about_tab = st.tabs(
         ["Документ", "Вопрос по законам", "Сокращения", "О приложении"])
     with document_tab:
@@ -1714,3 +1776,4 @@ def main():
 
 
 main()
+
