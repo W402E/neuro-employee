@@ -51,17 +51,52 @@ def embed(text, model=VECTOR_MODEL, engine=ENGINE_URL):
     return [value / length for value in vector]
 
 
+def engine_live(engine=ENGINE_URL, timeout=3):
+    """Отвечает ли движок по этому адресу. Короткая проверка, модели не грузит."""
+    try:
+        with urllib.request.urlopen(engine + "/api/tags", timeout=timeout) as response:
+            return response.status == 200
+    except Exception:      # noqa: BLE001 — порт закрыт или движка нет: это не ошибка, это факт
+        return False
+
+
+_VECTORS = {}
+
+
+def vector_of(text, engine=ENGINE_URL):
+    """Вектор текста с запоминанием: один и тот же текст второй раз не считаем."""
+    key = (engine, len(text), text[:120])
+    if key not in _VECTORS:
+        _VECTORS[key] = embed(text, engine=engine)
+    return _VECTORS[key]
+
+
 def search_base(question, records, limit=4, engine=ENGINE_URL):
-    """Поиск: смысл + общие слова. Не больше двух пунктов из одного документа."""
-    question_vector = embed(question, engine=engine)
+    """Поиск: смысл + общие слова. Не больше двух пунктов из одного документа.
+
+    Без движка (облачный сервер) поиск идёт по общим словам — экран не падает,
+    в каждом найденном пункте поле «how» говорит, чем искали.
+    """
     question_words = stem_words(question)
+    question_vector, vectors = None, {}
+    if engine_live(engine):
+        try:
+            question_vector = embed(question, engine=engine)
+            vectors = {number: vector_of(record["text"], engine=engine)
+                       for number, record in enumerate(records)}
+        except Exception:      # noqa: BLE001 — движок пропал посреди работы
+            question_vector, vectors = None, {}
+    by_meaning = question_vector is not None
     scored = []
-    for record in records:
-        meaning = sum(a * b for a, b in zip(embed(record["text"], engine=engine),
-                                            question_vector))
+    for number, record in enumerate(records):
+        if by_meaning:
+            score = sum(a * b for a, b in zip(vectors[number], question_vector))
+            how = "смысл и общие слова"
+        else:
+            score, how = 0.0, "только общие слова (движка нет)"
         overlap = (len(question_words & stem_words(record["text"]))
                    / max(1, len(question_words)))
-        scored.append({"score": meaning + 0.6 * overlap, **record})
+        scored.append({"score": score + 0.6 * overlap, "how": how, **record})
     scored.sort(key=lambda item: -item["score"])
     per_document, chosen = {}, []
     for item in scored:
