@@ -16,6 +16,7 @@ r"""READER — читалка закона в одну страницу: огл�
 import html as html_module
 import re
 
+import blanks
 import laws
 
 
@@ -112,24 +113,26 @@ def sidebar_html(items):
 
 
 def panel_html(model, entry):
-    """Правая колонка: реквизиты и печатные формы."""
+    """Правая колонка: реквизиты, бланки приложений, где закон требует документ."""
     rows = []
     for name, value in model["rows"]:
         if name in ("Объём в комплекте", "Файл в комплекте"):
             continue
         rows.append('<div class="row"><div class="key">%s</div><div class="val">%s</div></div>'
                     % (_escape(name), _escape(value)))
-    blanks = laws.forms(entry["file"])
-    forms_block = ""
-    if blanks:
-        items = []
-        for blank in blanks:
-            extra = (' · <a href="%s" target="_blank">скачать</a>' % _escape(blank["download"])
-                     if blank.get("download") else "")
-            items.append('<li><a href="%s" target="_blank">%s</a>%s</li>'
-                         % (_escape(blank["page"]), _escape(blank["name"]), extra))
-        forms_block = ('<div class="block"><div class="block-title">Печатные формы</div>'
-                       '<ul class="forms">%s</ul></div>' % "".join(items))
+    # Печатные формы и таблицы приложений показываются листами A4 ниже на странице.
+    # Внешних ссылок нет совсем: ни чужих сайтов, ни рекламы.
+    статистика = {"appendix_count": 0, "with_tables": 0}
+    try:
+        статистика = blanks.appendices_count(entry)
+    except Exception:      # noqa: BLE001
+        pass
+    forms_block = (
+        '<div class="block"><div class="block-title">Бланки и таблицы приложений</div>'
+        '<div class="block-note">Приложений: %d, из них с таблицами: %d. '
+        'Показаны ниже на странице листами A4 — с рамкой, шапкой и клетками, '
+        'кнопка «Печать» вверху листа. Внешних ссылок и рекламы нет.</div></div>'
+        % (статистика.get("appendix_count", 0), статистика.get("with_tables", 0)))
     # Что сам закон требует оформить документом (акт, журнал, уведомление…) — из data/forms.json
     clauses_block = ""
     документные = laws.document_forms(entry["file"], limit=6)
