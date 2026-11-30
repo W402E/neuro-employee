@@ -633,7 +633,7 @@ def current_law():
 
 
 def close_law():
-    """Вернуться к списку законов: убрать ?law= из адреса и перерисовать экран."""
+    """Вернуться к списку законов: убрать ?law= и открыть вкладку «Вопрос по законам»."""
     try:
         st.query_params.clear()
     except Exception:      # noqa: BLE001
@@ -641,6 +641,7 @@ def close_law():
     st.session_state["open_law"] = ""
     st.session_state["law_page"] = 1
     st.session_state["law_anchor"] = 0
+    st.session_state["вкладка_законы"] = True      # по возвращении — сразу к списку законов
     st.rerun()
 
 
@@ -1221,39 +1222,47 @@ def laws_document(records):
                "Внешних ссылок нет: ничего не открывается наружу."
                % (статистика["appendix_count"], статистика["with_tables"]))
     if приложения:
-        # выбор одного бланка и скачивание: только нужный документ, без служебных фраз
+        # выбор одного бланка: скачивается ровно то, что выбрано
         подписи = ["№ %s — %s%s" % (запись["number"], запись["title"],
-                                    "" if запись["has_table"] else " (текст)")
+                                    "" if запись["has_table"] else " (текст, без таблицы)")
                    for запись in приложения]
-        выбран = st.selectbox("Какой бланк скачать", range(len(приложения)),
+        выбран = st.selectbox("Какой бланк нужен", range(len(приложения)),
                               format_func=lambda номер: подписи[номер],
                               key="blank_choose_%s" % item["file"])
         номер = приложения[выбран]["number"]
         готовый_pdf = blank_pdf(item["file"], номер)
-        готовый_html = blank_html(item["file"], номер)
-        кнопка1, кнопка2, кнопка3 = st.columns([1, 1, 1])
-        with кнопка1:
-            if готовый_pdf:
-                st.download_button("Скачать бланк (PDF)", готовый_pdf,
-                                   file_name=blanks.file_name(item, номер, "pdf"),
-                                   mime="application/pdf", use_container_width=True,
-                                   key="blank_pdf_%s_%s" % (item["file"], номер))
-            else:
-                st.caption("PDF этого бланка собрать не удалось — скачайте HTML: он так же "
-                           "печатается на A4.")
-        with кнопка2:
-            st.download_button("Скачать бланк (HTML)", готовый_html,
+        if готовый_pdf:
+            st.download_button("Скачать выбранный бланк (PDF) — приложение № %s" % номер,
+                               готовый_pdf,
+                               file_name=blanks.file_name(item, номер, "pdf"),
+                               mime="application/pdf", type="primary",
+                               use_container_width=True,
+                               key="blank_pdf_%s_%s" % (item["file"], номер))
+        else:
+            st.download_button("Скачать выбранный бланк (HTML) — приложение № %s" % номер,
+                               blank_html(item["file"], номер),
                                file_name=blanks.file_name(item, номер, "html"),
-                               mime="text/html", use_container_width=True,
+                               mime="text/html", type="primary", use_container_width=True,
                                key="blank_html_%s_%s" % (item["file"], номер))
-        with кнопка3:
-            st.download_button("Скачать все приложения", blank_all_html(item["file"]),
-                               file_name="%s — приложения.html" % item.get("short", "документ"),
-                               mime="text/html", use_container_width=True,
-                               key="blank_all_%s" % item["file"])
-        st.caption("В скачанном файле только сам бланк: номер приложения, заголовок, таблица и "
-                   "примечания. Никаких служебных фраз и панелей.")
-        show_page(blanks.blanks_page(item), height=1180)
+        with st.expander("Другие варианты скачивания"):
+            st.caption("PDF и HTML — один и тот же лист, на бумаге они не различаются. PDF удобнее: "
+                       "открывается сразу и печатается без браузера. HTML нужен, если PDF почему-то "
+                       "не собрался.")
+            два, три = st.columns(2)
+            with два:
+                st.download_button("Этот же бланк в HTML", blank_html(item["file"], номер),
+                                   file_name=blanks.file_name(item, номер, "html"),
+                                   mime="text/html", use_container_width=True,
+                                   key="blank_html2_%s_%s" % (item["file"], номер))
+            with три:
+                st.download_button("Все %d приложений сразу" % len(приложения),
+                                   blank_all_html(item["file"]),
+                                   file_name="%s — приложения.html" % item.get("short", "документ"),
+                                   mime="text/html", use_container_width=True,
+                                   key="blank_all_%s" % item["file"])
+        st.caption("В скачанном файле только сам бланк: номер приложения, заголовок, таблица, "
+                   "примечания. Служебных фраз и панелей там нет. Ниже — выбранный лист.")
+        show_page(blanks.one_page(item, номер), height=1180)
     else:
         st.info("В комплекте этого документа приложений нет — таблицы идут внутри текста, "
                 "их видно в читалке выше.")
@@ -1748,7 +1757,7 @@ def main():
         item = next((entry for entry in laws.catalog(records)
                      if entry["file"] == current_law()), None)
         if item is not None:
-            if st.button("← Нейро-сотрудник · ко всем законам"):
+            if st.button("← Ко всем законам · к вопросам по закону"):
                 close_law()
             laws_document(records)
             return
@@ -1763,8 +1772,10 @@ def main():
                    % (набор.get("имя_набора", "—"), набор.get("сектор", "—"),
                       набор.get("версия_набора", "—"),
                       (набор.get("ядро") or {}).get("версия_ядра", "—")))
+    # Возврат из закона должен попадать на вкладку «Вопрос по законам», а не на «Документ».
+    вкладка = 1 if st.session_state.pop("вкладка_законы", False) else 0
     document_tab, laws_tab, glossary_tab, about_tab = st.tabs(
-        ["Документ", "Вопрос по законам", "Сокращения", "О приложении"])
+        ["Документ", "Вопрос по законам", "Сокращения", "О приложении"], default=вкладка)
     with document_tab:
         tab_document()
     with laws_tab:
