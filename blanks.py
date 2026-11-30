@@ -324,6 +324,22 @@ p.note { font-size: 8pt; margin: 2pt 0; }
 """
 
 
+PAGE_ONE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>__TITLE__</title><style>__STYLE__</style></head><body>
+<div class="wrap">__SHEETS__</div></body></html>"""
+
+
+def one_page(entry, number):
+    """HTML одного листа для экрана (с рамкой A4), без панели кнопок и без «Печать»."""
+    приложение = find_appendix(entry, number)
+    if приложение is None:
+        return ""
+    return (PAGE_ONE.replace("__TITLE__", "%s — приложение № %s"
+                             % (_escape(entry.get("short", "")), _escape(number)))
+                    .replace("__STYLE__", STYLE)
+                    .replace("__SHEETS__", blank_page(entry, приложение)))
+
+
 def blanks_page(entry, limit=20):
     """HTML со всеми приложениями закона (для экрана)."""
     приложения = parse_appendices(entry)[:limit]
