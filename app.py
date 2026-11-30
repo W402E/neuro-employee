@@ -2005,6 +2005,39 @@ def page_tariffs():
             "и впишу их в программу со ссылками и датами.")
 
 
+def tree_markup(size="tall", title="Дерево сайта"):
+    """Дерево сайта, если модуль свежий; иначе пустая строка (перейдём на кнопки).
+
+    Зачем защита: 30.11.2026 сайт упал с AttributeError — на сервере в памяти осталась
+    старая версия `sitemap.py` без `tree_html`, а новый `app.py` её уже звал. Теперь
+    отсутствие функции не роняет страницу: покажем кнопки и честную подпись.
+    """
+    сборка = getattr(sitemap, "tree_html", None)
+    if not callable(сборка):
+        return ""
+    try:
+        return сборка(size=size, title=title)
+    except TypeError:      # старая сигнатура функции
+        try:
+            return сборка()
+        except Exception:      # noqa: BLE001
+            return ""
+    except Exception:      # noqa: BLE001
+        return ""
+
+
+def show_tree(размер="tall", запасной_префикс="дерево", колонок=1):
+    """Показать дерево; если его нет — кнопки. Возвращает True, если дерево показано."""
+    разметка = tree_markup(size=размер)
+    if разметка:
+        st.markdown(разметка, unsafe_allow_html=True)
+        return True
+    st.caption("Дерево недоступно (модуль карты на сервере старой версии) — "
+               "вот те же страницы кнопками.")
+    map_buttons(columns=колонок, prefix=запасной_префикс)
+    return False
+
+
 def map_buttons(columns=4, prefix="map"):
     """Карта сайта кнопками: работает без рамок и переходов внутри HTML.
 
@@ -2030,10 +2063,11 @@ def page_map():
     st.caption("Дерево от главной вниз. Раскройте узел, нажмите страницу — откроется. "
                "Номер перед названием — номер страницы; УК — управляющая компания, "
                "С — собственник.")
-    st.markdown(sitemap.tree_html(size="tall", title="Нейро-сотрудник"),
-                unsafe_allow_html=True)
+    if not show_tree(размер="tall", запасной_префикс="map_page", колонок=4):
+        st.markdown("**Дерево недоступно — те же страницы кнопками**")
+        return
     st.markdown("**Если ссылки не открываются — те же страницы кнопками**")
-    map_buttons(columns=4, prefix="map_page")
+    map_buttons(columns=4, prefix="map_page_k")
 
 
 def main():
@@ -2083,10 +2117,9 @@ def main():
                           набор.get("версия_набора", "—"),
                           (набор.get("ядро") or {}).get("версия_ядра", "—")))
     with правая:
-        st.markdown(sitemap.tree_html(size="tall", title="Дерево сайта"),
-                    unsafe_allow_html=True)
-        st.caption("Раскройте узел и нажмите страницу — она откроется. "
-                   "Если ссылка не сработает, ниже кнопки.")
+        if show_tree(размер="tall", запасной_префикс="главная", колонок=1):
+            st.caption("Раскройте узел и нажмите страницу — она откроется. "
+                       "Если ссылка не сработает, ниже кнопки.")
     # Возврат из закона должен попадать на вкладку «Вопрос по законам», а не на «Документ».
     # Внимание: у st.tabs параметр default принимает НАЗВАНИЕ вкладки (строка), а не номер —
     # на этом сайте один раз упало с StreamlitValueError. Если версия Streamlit старее и
@@ -2124,6 +2157,7 @@ def main():
 
 
 main()
+
 
 
 
