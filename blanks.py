@@ -389,16 +389,16 @@ body { margin: 0; background: #eceff3; font-family: "PT Serif", "Times New Roman
               font-size: 13px; }
 .appendix { text-align: right; font-weight: 700; }
 .note-mark { color: #57606a; font-style: italic; }
-h2 { font-size: 15px; letter-spacing: .4px; text-align: center; text-transform: uppercase;
+h2 { font-size: 17px; letter-spacing: .4px; text-align: center; text-transform: uppercase;
      margin: 14px 0 18px; line-height: 1.35; }
-table.form { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; }
+table.form { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 12px; }
 table.form th, table.form td { border: 1px solid #2b3138; padding: 4px 5px; vertical-align: top;
      line-height: 1.3; }
 table.form thead th { background: #eef2f7; font-weight: 700; text-align: center; }
 table.form td:first-child { text-align: left; }
-p.text { font-size: 11.5px; line-height: 1.4; margin: 0 0 5px; text-align: justify; }
+p.text { font-size: 13.5px; line-height: 1.4; margin: 0 0 5px; text-align: justify; }
 p.blank-note { font-size: 10.5px; color: #57606a; font-style: italic; margin: -6px 0 12px; }
-p.note { font-size: 10.5px; line-height: 1.35; margin: 4px 0; }
+p.note { font-size: 12.5px; line-height: 1.35; margin: 4px 0; }
 .sheet-foot { position: absolute; bottom: 22px; left: 52px; right: 52px; font-size: 10.5px;
               color: #6b7785; border-top: 1px solid #d5dde6; padding-top: 6px; display: flex;
               justify-content: space-between; }
@@ -419,16 +419,16 @@ PAGE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 # Для PDF: только то, что поддерживает сборщик pymupdf (без flex и absolute)
 PRINT_STYLE = """
 @page { size: A4; margin: 16mm 14mm 14mm 14mm; }
-body { font-family: "Times New Roman", serif; font-size: 9.5pt; color: #000; }
-.appendix { text-align: right; font-weight: bold; font-size: 9.5pt; }
+body { font-family: "Times New Roman", serif; font-size: 11.5pt; color: #000; }
+.appendix { text-align: right; font-weight: bold; font-size: 11.5pt; }
 .note-mark { text-align: right; font-style: italic; font-size: 9pt; }
-h2 { text-align: center; font-size: 11pt; text-transform: uppercase; margin: 10pt 0 8pt; }
-table.form { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 8pt; }
+h2 { text-align: center; font-size: 13pt; text-transform: uppercase; margin: 10pt 0 8pt; }
+table.form { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 8pt; }
 table.form th, table.form td { border: 0.6pt solid #000; padding: 2pt 3pt; vertical-align: top; }
 table.form thead th { background-color: #eeeeee; font-weight: bold; text-align: center; }
-p.text { font-size: 8.5pt; margin: 0 0 3pt; text-align: justify; }
+p.text { font-size: 10.5pt; margin: 0 0 3pt; text-align: justify; }
 p.blank-note { font-size: 8pt; font-style: italic; color: #444444; }
-p.note { font-size: 8pt; margin: 2pt 0; }
+p.note { font-size: 10pt; margin: 2pt 0; }
 """
 
 
@@ -570,4 +570,5 @@ if __name__ == "__main__":
             print("   N %-5s стр.%-5d таблиц %d, строк текста %-3d | %s"
                   % (приложение["number"], приложение["line"], len(приложение["tables"]),
                      текста, " ".join(приложение["heading"][1:3])[:44]))
+
 
