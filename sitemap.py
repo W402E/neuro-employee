@@ -50,6 +50,101 @@ def page_number(key):
     return страница[1] if страница else 0
 
 
+# Дерево сайта: от главной вниз. Каждый узел — группа, каждый лист — страница.
+TREE = [
+    ("Главная", "home", "точка входа: заголовок, разделы, карта справа", [
+        ("Работа с документами", None, "", [
+            ("Документ", "doc", "фото или файл → поля, коды, карточка"),
+            ("Бланки приложений", "blanks", "лист A4 из приложения закона"),
+        ]),
+        ("Законы", None, "", [
+            ("Все законы", "laws", "8 документов: читалка, титул, бланки"),
+            ("Закон целиком", "law", "открывается из карточки"),
+        ]),
+        ("Собственник", "owner", "сколько придёт за месяц", [
+            ("Расчёт за месяц", "calc", "формулы ПП 354 и тарифы"),
+            ("Сверка квитанции", "check", "фото квитанции против расчёта"),
+            ("Заявление", "claim", "бланк по расхождению"),
+        ]),
+        ("Управляющая компания", "uk", "начисления и обращения", []),
+        ("Справочники", None, "", [
+            ("Тарифы и нормативы", "tariffs", "официальные источники"),
+            ("Сокращения", "glossary", "библиотека расшифровок"),
+            ("О приложении", "about", "что умеет и чего не делает"),
+        ]),
+        ("Карта сайта", "map", "это дерево целиком"),
+    ]),
+]
+
+TREE_STYLE = """
+<style>
+.tree-box { border: 1px solid #cfd8e3; border-radius: 12px; background: #fbfcfe;
+            padding: 10px 12px; font-family: "Segoe UI", Arial, sans-serif; font-size: 13px;
+            line-height: 1.35; overflow: auto; }
+.tree-box.tall { height: 780px; }
+.tree-box.middle { height: 520px; }
+.tree-box details { margin: 2px 0 2px 10px; border-left: 1px dashed #cbd5e1; padding-left: 8px; }
+.tree-box summary { cursor: pointer; font-weight: 600; color: #1f3b5a; padding: 2px 0;
+                    list-style: none; }
+.tree-box summary::-webkit-details-marker { display: none; }
+.tree-box summary::before { content: "▸ "; color: #7f8c9b; }
+.tree-box details[open] > summary::before { content: "▾ "; }
+.tree-box .leaf { margin: 1px 0 1px 12px; }
+.tree-box .leaf a { color: #1f5f9e; text-decoration: none; }
+.tree-box .leaf a:hover { text-decoration: underline; }
+.tree-box .num { display: inline-block; min-width: 22px; color: #8a94a0; font-size: 11px; }
+.tree-box .hint { color: #8a94a0; font-size: 11.5px; }
+.tree-box .root { font-weight: 700; color: #16202b; }
+</style>
+"""
+
+
+def _leaf_links(only=None):
+    """Ссылки-листья: чтобы работали из обычной страницы, а не из рамки."""
+    return None
+
+
+def _node_html(узел, открыто, глубина=0, only=None):
+    """Один узел дерева: (имя, ключ, пояснение, дети?) → HTML со вложенностью."""
+    имя, ключ, пояснение = узел[0], узел[1], узел[2] if len(узел) > 2 else ""
+    дети = узел[3] if len(узел) > 3 else []
+    if only and only != "все" and ключ:
+        запись = find_page(ключ)
+        if запись and запись[4] not in (only, "общее"):
+            дети = [дитя for дитя in дети
+                    if (find_page(дитя[1]) or ("", 0, "", "", "общее"))[4] in (only, "общее")]
+            if not дети:
+                return ""
+    номер = page_number(ключ) if ключ else 0
+    подпись = "%s%s" % (("%d " % номер) if номер else "", _escape(имя))
+    if ключ:
+        подпись = '<a href="?page=%s">%s</a>' % (_escape(ключ), подпись)
+    if пояснение:
+        подпись += ' <span class="hint">%s</span>' % _escape(пояснение)
+    отступ = ' style="margin-left:%dpx"' % (глубина * 10) if глубина else ""
+    if not дети:
+        return '<div class="leaf"%s><b>%s</b></div>' % (отступ, подпись)
+    внутренность = "".join(_node_html(дитя, открыто, глубина + 1, only) for дитя in дети)
+    return ("<details%s%s><summary>%s</summary>%s</details>"
+            % (открыто, отступ, подпись, внутренность))
+
+
+def tree_html(only=None, size="middle", open_all=True, title="Дерево сайта"):
+    """Дерево сайта: узлы с раскрытием, листья — ссылки на страницы (?page=…).
+
+    HTML вставляется прямо в страницу (не в рамку), поэтому ссылки открывают нужный
+    раздел — рамка этого не позволяла.
+    """
+    открыто = " open" if open_all else ""
+    куски = [TREE_STYLE, '<div class="tree-box %s">' % size]
+    if title:
+        куски.append('<div class="root">%s</div>' % _escape(title))
+    for верх in TREE:
+        куски.append(_node_html(верх, открыто, 0, only))
+    куски.append("</div>")
+    return "".join(куски)
+
+
 def tiles(only=None, base="?"):
     """Плитки карты: only — фильтр по роли («собственник», «ук», «общее»)."""
     куски = []
