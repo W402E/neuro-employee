@@ -2005,34 +2005,37 @@ def page_tariffs():
             "и впишу их в программу со ссылками и датами.")
 
 
-def tree_markup(size="tall", title="Дерево сайта"):
-    """Дерево сайта, если модуль свежий; иначе пустая строка (перейдём на кнопки).
+def tree_markup(size="tall", title="Схема сайта", big=False):
+    """Схема сайта блоками сверху вниз: главная → ветви → их ветви.
 
     Зачем защита: 30.11.2026 сайт упал с AttributeError — на сервере в памяти осталась
-    старая версия `sitemap.py` без `tree_html`, а новый `app.py` её уже звал. Теперь
+    старая версия `sitemap.py` без нужной функции, а новый `app.py` её уже звал. Теперь
     отсутствие функции не роняет страницу: покажем кнопки и честную подпись.
     """
-    сборка = getattr(sitemap, "tree_html", None)
-    if not callable(сборка):
-        return ""
-    try:
-        return сборка(size=size, title=title)
-    except TypeError:      # старая сигнатура функции
-        try:
-            return сборка()
-        except Exception:      # noqa: BLE001
-            return ""
-    except Exception:      # noqa: BLE001
-        return ""
+    for имя_функции in ("chart_html", "tree_html"):
+        сборка = getattr(sitemap, имя_функции, None)
+        if not callable(сборка):
+            continue
+        попытки = ((dict(size=size, title=title, big=big), dict(size=size, title=title), dict(),
+                    None) if имя_функции == "chart_html"
+                   else (dict(size=size, title=title), dict(), None))
+        for аргументы in попытки:
+            try:
+                return сборка(**аргументы) if аргументы is not None else сборка()
+            except TypeError:
+                continue
+            except Exception:      # noqa: BLE001
+                return ""
+    return ""
 
 
-def show_tree(размер="tall", запасной_префикс="дерево", колонок=1):
-    """Показать дерево; если его нет — кнопки. Возвращает True, если дерево показано."""
-    разметка = tree_markup(size=размер)
+def show_tree(размер="tall", запасной_префикс="дерево", колонок=1, big=False):
+    """Показать схему сайта; если её нет — кнопки. True, если схема показана."""
+    разметка = tree_markup(size=размер, big=big)
     if разметка:
         st.markdown(разметка, unsafe_allow_html=True)
         return True
-    st.caption("Дерево недоступно (модуль карты на сервере старой версии) — "
+    st.caption("Схема недоступна (модуль карты на сервере старой версии) — "
                "вот те же страницы кнопками.")
     map_buttons(columns=колонок, prefix=запасной_префикс)
     return False
@@ -2063,7 +2066,7 @@ def page_map():
     st.caption("Дерево от главной вниз. Раскройте узел, нажмите страницу — откроется. "
                "Номер перед названием — номер страницы; УК — управляющая компания, "
                "С — собственник.")
-    if not show_tree(размер="tall", запасной_префикс="map_page", колонок=4):
+    if not show_tree(размер="tall", запасной_префикс="map_page", колонок=4, big=True):
         st.markdown("**Дерево недоступно — те же страницы кнопками**")
         return
     st.markdown("**Если ссылки не открываются — те же страницы кнопками**")
@@ -2157,6 +2160,7 @@ def main():
 
 
 main()
+
 
 
 
