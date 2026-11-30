@@ -12,7 +12,7 @@ PAGES — единый список страниц. Он же используе
 """
 import html
 
-VERSION = 3
+VERSION = 4
 
 # ключ, номер, название, короткое пояснение, кому (собственник / УК / общее)
 PAGES = [
@@ -104,6 +104,81 @@ TREE_STYLE = """
 def _leaf_links(only=None):
     """Ссылки-листья: чтобы работали из обычной страницы, а не из рамки."""
     return None
+
+
+CHART_STYLE = """
+<style>
+.chart-wrap { border: 1px solid #cfd8e3; border-radius: 12px; background: #fbfcfe;
+              padding: 10px; overflow: auto; }
+.chart-wrap.tall { height: 780px; }
+.chart-wrap.middle { height: 520px; }
+.chart-wrap.compact { height: auto; }
+.chart { display: inline-block; min-width: 100%; font-family: "Segoe UI", Arial, sans-serif; }
+.chart ul { position: relative; padding: 18px 0 0; margin: 0; list-style: none;
+            display: flex; justify-content: center; }
+.chart li { position: relative; padding: 18px 8px 0; text-align: center; }
+.chart li::before, .chart li::after { content: ""; position: absolute; top: 0; right: 50%;
+            border-top: 2px solid #9fb3c8; width: 50%; height: 18px; }
+.chart li::after { right: auto; left: 50%; border-left: 2px solid #9fb3c8; }
+.chart li:only-child::after, .chart li:only-child::before { display: none; }
+.chart li:only-child { padding-top: 0; }
+.chart li:first-child::before, .chart li:last-child::after { border: 0 none; }
+.chart li:last-child::before { border-right: 2px solid #9fb3c8; border-radius: 0 8px 0 0; }
+.chart li:first-child::after { border-radius: 8px 0 0 0; }
+.chart ul ul::before { content: ""; position: absolute; top: 0; left: 50%;
+            border-left: 2px solid #9fb3c8; width: 0; height: 18px; }
+.chart .node { display: inline-block; padding: 6px 10px; border: 1px solid #8fb0d0;
+            border-radius: 10px; background: #ffffff; color: #16202b; text-decoration: none;
+            font-size: 12px; line-height: 1.25; min-width: 96px; }
+.chart .node:hover { background: #eef5fc; border-color: #1f5f9e; }
+.chart .node.root { background: #1f5f9e; color: #ffffff; border-color: #1f5f9e; font-weight: 700;
+            font-size: 13px; }
+.chart .node.group { background: #f2f6fb; border-style: dashed; font-weight: 600; }
+.chart .node .n { display: block; font-size: 10px; color: #8a94a0; }
+.chart .node.root .n { color: #d6e4f2; }
+.chart .node .hint { display: block; font-size: 10px; color: #7d8794; margin-top: 2px; }
+.chart.big .node { font-size: 13.5px; padding: 8px 12px; min-width: 110px; }
+.chart.big .node.root { font-size: 15px; }
+.chart.big .node .hint { font-size: 11px; }
+</style>
+"""
+
+
+def _chart_node(узел, только=None):
+    """Узел схемы: блок сверху, ветви вниз (вложенные списки рисуют линии)."""
+    имя, ключ = узел[0], узел[1]
+    пояснение = узел[2] if len(узел) > 2 else ""
+    дети = узел[3] if len(узел) > 3 else []
+    if только and только != "все" and ключ:
+        запись = find_page(ключ)
+        if запись and запись[4] not in (только, "общее"):
+            return ""
+    номер = page_number(ключ) if ключ else 0
+    класс = "node root" if not дети else ("node" if ключ else "node group")
+    подпись = _escape(имя)
+    хвост = ('<span class="n">%s</span>' % (("страница %d" % номер) if номер else ""))
+    if пояснение:
+        хвост += '<span class="hint">%s</span>' % _escape(пояснение)
+    if ключ:
+        блок = '<a class="%s" href="?page=%s">%s%s</a>' % (класс, _escape(ключ), подпись, хвост)
+    else:
+        блок = '<span class="%s">%s%s</span>' % (класс, подпись, хвост)
+    if not дети:
+        return "<li>%s</li>" % блок
+    внутренность = "".join(_chart_node(дитя, только) for дитя in дети)
+    return "<li>%s<ul>%s</ul></li>" % (блок, внутренность)
+
+
+def chart_html(only=None, size="tall", big=False, title=""):
+    """Схема сайта сверху вниз: главная — блок, от него ветви, у ветвей свои ветви."""
+    куски = [CHART_STYLE, '<div class="chart-wrap %s">' % size,
+             '<div class="%s">' % ("chart big" if big else "chart")]
+    if title:
+        куски.append('<div style="font-weight:700;color:#16202b;margin:0 0 6px 4px">%s</div>'
+                     % _escape(title))
+    куски.append("<ul>%s</ul>" % "".join(_chart_node(верх, only) for верх in TREE))
+    куски.append("</div></div>")
+    return "".join(куски)
 
 
 def _node_html(узел, открыто, глубина=0, only=None):
@@ -214,4 +289,5 @@ if __name__ == "__main__":
         print("   %2d  %-10s %-24s %-12s %s" % (номер, ключ, название, кому, пояснение))
     разметка = map_html()
     print("\nHTML карты:", len(разметка), "знаков, плиток:", разметка.count('class="tile"'))
+
 
