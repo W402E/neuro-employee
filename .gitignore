@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+_*.png
+_резерв/
+_okud_страница.html
+_запуск_*.txt
+_scratch/

@@ -1,0 +1,83 @@
+{
+  "pack_name": "ЖКХ: дома и коммунальные услуги",
+  "sector": "жилищно-коммунальное хозяйство",
+  "pack_version": 3,
+  "updated": "30.11.2026",
+  "description": "Набор данных для платформы «Нейро-сотрудник». Ядро одно, наборы меняются: библиотека, офис, кадры — тот же движок, другие данные.",
+  "core": {
+    "core_version": 2,
+    "files": [
+      "app.py",
+      "core.py",
+      "reader.py",
+      "blanks.py",
+      "title_page.py",
+      "check_base.py",
+      "laws.py",
+      "schema.py",
+      "sitemap.py",
+      "receipt.py"
+    ],
+    "what_it_does": "поиск по базе, ответ модели с цитатой, читалка документа, бланки приложений, сверка цитат",
+    "same_for_all_sectors": true
+  },
+  "required_data": {
+    "data/knowledge_base.json": [
+      "records",
+      "clause_count",
+      "document_count",
+      "verified_with_laws"
+    ],
+    "data/laws/": "папка с текстами документов",
+    "data/forms.json": [
+      "items",
+      "count"
+    ],
+    "data/laws/requisites.json": "реквизиты документов",
+    "data/laws/actuality.json": [
+      "laws",
+      "checked"
+    ]
+  },
+  "optional_data": {
+    "data/laws/*.pdf": "сканы для вида бумажного документа",
+    "data/abbreviations.json": "сокращения и их расшифровки"
+  },
+  "record_rule": {
+    "required_fields": [
+      "document",
+      "clause",
+      "text"
+    ],
+    "rule": "document совпадает с label документа из ядра, text — дословная цитата"
+  },
+  "law_document": {
+    "required_fields": [
+      "label",
+      "file",
+      "kind",
+      "short",
+      "topic"
+    ],
+    "kinds": [
+      "text",
+      "pdf"
+    ]
+  },
+  "blank": {
+    "source": "приложения документа, разбираются blanks.py",
+    "how_detected": "строка «Приложение N …» и блоки [таблица] … [конец таблицы]",
+    "output": [
+      "PDF одним бланком",
+      "HTML одним бланком",
+      "все приложения одним файлом"
+    ]
+  },
+  "what_to_change": [
+    "data/knowledge_base.json — записи с цитатами",
+    "data/laws/ — тексты документов",
+    "data/laws/requisites.json — реквизиты",
+    "data/forms.json — где документ требует оформить бланк",
+    "data/схема.json — название набора и сектор"
+  ]
+}

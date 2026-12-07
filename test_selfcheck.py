@@ -1,0 +1,168 @@
+# -*- coding: utf-8 -*-
+"""Самопроверки проекта «Нейро-сотрудник» — то, что раньше проверялось глазами.
+
+Запуск:  python test_selfcheck.py      (pytest не нужен; код возврата 0 — всё зелёное)
+
+Зачем: после каждого исправления аудита 07.12.2026 прогоняется этот набор, чтобы
+исправленное не сломалось снова. Проверки короткие и не требуют ни движка, ни фото.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:      # noqa: BLE001
+    pass
+
+FAILED = []
+
+
+def check(name, condition, detail=""):
+    """Одна проверка: имя, что должно быть верно, и пояснение при провале."""
+    if condition:
+        print("  ok   %s" % name)
+    else:
+        print("  ПРОВАЛ %s %s" % (name, detail))
+        FAILED.append(name)
+
+
+def test_codes():
+    import codes
+    found = [(item["code"], item["value"]) for item in codes.check_text("ОГРНИП 304770000123456")]
+    check("ОГРНИП не даёт ложной метки ОГРН", [item[0] for item in found] == ["ОГРНИП"], str(found))
+    check("ОГРН 13 цифр распознаётся",
+          [item["code"] for item in codes.check_text("ОГРН 1027700132195")] == ["ОГРН"])
+    check("ИНН: верный и неверный", codes.inn_valid("7707083893") and not codes.inn_valid("7707083894"))
+    parsed = codes.parse_codes([{"format": "QR", "text": "WIFI:T:WPA;S:Сеть;P:па:роль;;"}])
+    password = [item["value"] for item in parsed if item["field"].startswith("пароль")]
+    check("пароль Wi-Fi с двоеточием не обрезается", password == ["па:роль"], str(password))
+
+
+def test_check_base():
+    import check_base
+    result = check_base.verify()
+    check("все цитаты базы дословны", result["exact"] == result["total"] and result["total"] == 19,
+          "%s из %s" % (result["exact"], result["total"]))
+
+
+def test_schema():
+    import schema
+    result = schema.check()
+    check("набор готов, проблем нет", result["ready"] and not result["problems"],
+          str(result["problems"]))
+    check("число кодов ОКУД совпадает с count", result["numbers"].get("okud_codes") == 2034,
+          str(result["numbers"].get("okud_codes")))
+
+
+def test_laws():
+    import laws
+    missing = [entry["file"] for entry in laws.CATALOG if not os.path.exists(laws.path_of(entry))]
+    check("все тексты законов на месте", not missing, str(missing))
+    without_profile = [entry["file"] for entry in laws.CATALOG
+                       if entry["file"] not in laws.PROFILES]
+    check("у каждого закона есть профиль реквизитов", not without_profile, str(without_profile))
+    energy = laws.details(laws.entry_by_file("order_energy_2234_2024.txt"))
+    rows = dict(energy["rows"])
+    check("реквизиты приказа Минэнерго применяются",
+          "80417" in str(rows.get("Зарегистрировано в Минюсте", "")), str(rows))
+    # Метки базы знаний должны совпадать с метками каталога посимвольно: иначе закон
+    # не найдётся и цитата попадёт в «закона нет в комплекте».
+    import check_base
+    labels = {entry["label"] for entry in laws.CATALOG}
+    unknown = {record.get("document") for record in check_base.load_records()} - labels
+    check("метки записей базы совпадают с каталогом", not unknown, str(unknown))
+
+
+RECEIPT_TEXT = """Расчетный период: Ноябрь 2026 г.
+Площадь помещения: 26,7
+Проживающих: 1
+Тепло Гкал 0,134504 5347,41 719,25 719,25
+Тепло Гкал 0,315083 5347,41 1684,88 1684,88
+Вода м3 2,0 45,29 90,58 90,58
+Итого к оплате 2494,71
+Последняя оплата: 01.11.2026
+"""
+
+
+def test_receipt():
+    import receipt
+    parsed = receipt.parse_receipt(RECEIPT_TEXT)
+    check("квитанция: три услуги, все сходятся",
+          len(parsed["services"]) == 3 and all(item["verified"] for item in parsed["services"]),
+          str([(item["unit"], item["verified"]) for item in parsed["services"]]))
+    check("квитанция: итог сходится", parsed["checks"]["total_consistent"] is True)
+    check("квитанция: подпись «последняя оплата» читается",
+          parsed["date_paid"] == "01.11.2026", str(parsed["date_paid"]))
+    small = receipt.parse_receipt("Вода м3 0,01 50,00 0,50 0,50\nИтого к оплате 0,50")
+    check("квитанция: сумма меньше рубля не теряется",
+          small["services"] and small["services"][0]["amount"] == 0.5, str(small["services"]))
+
+
+def test_glossary():
+    import glossary
+    folder = tempfile.mkdtemp(prefix="glossary_")
+    try:
+        copy = os.path.join(folder, "abbreviations.json")
+        shutil.copyfile(glossary.DEFAULT_PATH, copy)
+        message = glossary.add_variant("ТЕСТ-АУДИТ", "проверка", path=copy)
+        check("первое значение не считается вторым", message.endswith("total meanings: 1)"),
+              message)
+        entry = glossary.load_glossary(copy)["ТЕСТ-АУДИТ"]
+        check("дата добавления хранится", bool(entry["variants"][0].get("when")))
+        check("подсказка показывает дату", "ТЕСТ" not in glossary.tooltip("ТЕСТ-АУДИТ", path=copy)
+              or "20" in glossary.tooltip("ТЕСТ-АУДИТ", path=copy))
+        advice = glossary.shooting_advice(10, 1)
+        check("совет по съёмке — по-русски", advice.startswith("Чтобы прочитать"), advice[:30])
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def test_sitemap():
+    import sitemap
+    keys = [page[0] for page in sitemap.PAGES]
+    check("страниц 14 и ключи не повторяются", len(keys) == 14 and len(set(keys)) == 14, str(keys))
+    check("у каждой страницы есть номер и название",
+          all(page[1] and page[2] for page in sitemap.PAGES))
+    check("вкладки приложения покрывают все страницы, кроме главной",
+          all(key in ("home", "law", "blanks", "map", "doc", "laws", "glossary", "about",
+                      "owner", "calc", "check", "claim", "uk", "tariffs") for key in keys))
+
+
+def test_blanks():
+    import blanks
+    import laws
+    entry = laws.entry_by_file("pp_170_2003.txt")
+    appendices = blanks.parse_appendices(entry)
+    check("приложения Правил 170 разбираются", len(appendices) == 11, str(len(appendices)))
+    check("у приложения есть заголовок и блоки",
+          all(item.get("heading") is not None and item.get("blocks") is not None
+              for item in appendices))
+
+
+def test_title_page():
+    import laws
+    import title_page
+    energy = laws.entry_by_file("order_energy_2234_2024.txt")
+    page = title_page.title_page(energy, laws.details(energy))
+    check("приказ Минэнерго: место издания Москва", "Москва" in page)
+
+
+def main():
+    tests = [test_codes, test_check_base, test_schema, test_laws, test_receipt,
+             test_glossary, test_sitemap, test_blanks, test_title_page]
+    for test in tests:
+        print("== %s" % test.__name__)
+        try:
+            test()
+        except Exception as problem:      # noqa: BLE001
+            print("  ПРОВАЛ %s: %s" % (test.__name__, problem))
+            FAILED.append(test.__name__)
+    print("\nвсего проверок провалено: %d" % len(FAILED))
+    return 1 if FAILED else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
