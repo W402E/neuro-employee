@@ -39,6 +39,7 @@ import schema              # noqa: E402
 import sitemap             # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
+import table_grid          # noqa: E402
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
 
@@ -493,6 +494,13 @@ def tab_document():
                 result["fields"] = core.mark_values(result["fields"] + extra)
                 result["codes"] = found
                 result["card"] = core.document_card(result["type"], result["fields"], found)
+            # Фото бланка или журнала: пробуем найти сетку таблицы, пока файл ещё на диске.
+            # Нет сетки — None, и экран работает как раньше.
+            if not name.lower().endswith(".pdf"):
+                try:
+                    result["table"] = table_grid.find_table(path)
+                except Exception:      # noqa: BLE001 — сетка не нашлась: это не ошибка экрана
+                    result["table"] = None
             _drop_temp(path)                      # файл пользователя больше не нужен
             path = None
         if needs_ocr:
@@ -579,6 +587,17 @@ def tab_document():
                     "оригинала нет.")
         else:
             loupe_viewer(image, height=760)
+
+    grid = result.get("table")
+    if grid:
+        st.divider()
+        st.markdown("### Таблица: %d строк × %d столбцов" % (grid["rows"], grid["cols"]))
+        st.caption("Сетка найдена на снимке. Пустые клетки показаны пустыми — так колонки "
+                   "не съезжают. Проверьте числа глазами: распознавание не правило расчёта.")
+        st.table(grid["cells"])
+        st.download_button("Скачать таблицу в CSV (Excel)",
+                           table_grid.as_csv(grid).encode("utf-8-sig"),
+                           file_name="таблица.csv", mime="text/csv")
 
 
 @st.cache_data(show_spinner=False)

@@ -150,9 +150,29 @@ def test_title_page():
     check("приказ Минэнерго: место издания Москва", "Москва" in page)
 
 
+def test_table_grid():
+    """Таблица на картинке: сетка найдена, числа прочитаны, фото без сетки — отказ."""
+    import table_grid
+    folder = tempfile.mkdtemp(prefix="grid_")
+    try:
+        sample_path = os.path.join(folder, "sample.png")
+        expected = table_grid.make_sample(sample_path)
+        found = table_grid.find_table(sample_path)
+        check("таблица на картинке найдена", bool(found) and found["rows"] == 3
+              and found["cols"] == 3, str(found)[:120])
+        matched, details = table_grid.compare((found or {}).get("cells", []), expected)
+        check("клетки таблицы совпали с эталоном", matched == 9, str(details))
+        blank_path = os.path.join(folder, "blank.png")
+        from PIL import Image
+        Image.new("RGB", (600, 400), "white").save(blank_path)
+        check("фото без сетки — отказ, прежняя логика", table_grid.find_table(blank_path) is None)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def main():
     tests = [test_codes, test_check_base, test_schema, test_laws, test_receipt,
-             test_glossary, test_sitemap, test_blanks, test_title_page]
+             test_glossary, test_sitemap, test_blanks, test_title_page, test_table_grid]
     for test in tests:
         print("== %s" % test.__name__)
         try:
