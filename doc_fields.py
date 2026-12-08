@@ -151,6 +151,11 @@ def find_period(text):
                       r"октябр|ноябр|декабр)\w*)\s+(\d{4})", text or "")
     if match:
         return _field("%s %s" % (match.group(1).capitalize(), match.group(2)))
+    # Обратный порядок — «ЗА 2026, Ноябрь»: так печатают на бланках ЕИРЦ.
+    match = re.search(r"(?i)(\d{4})\s*,?\s*((?:январ|феврал|март|апрел|ма[йя]|июн|июл|"
+                      r"август|сентябр|октябр|ноябр|декабр)\w*)", text or "")
+    if match:
+        return _field("%s %s" % (match.group(2).capitalize(), match.group(1)))
     match = re.search(r"\b(\d{2})[.](\d{2})[.](\d{4})\b", text or "")
     if match:
         day, month, year = int(match.group(1)), int(match.group(2)), int(match.group(3))
@@ -222,7 +227,11 @@ def parse_qr(text):
     fields = {}
     for key, (target, _) in mapping.items():
         if key in result and result[key]:
-            fields[target] = result[key]
+            value = result[key]
+            # В стандарте ЖКХ Sum печатают в копейках: «249471» = 2 494,71 ₽.
+            if target == "total" and value.isdigit() and len(value) >= 3:
+                value = "%s.%s" % (value[:-2], value[-2:])
+            fields[target] = value
     return fields
 
 

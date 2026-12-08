@@ -39,6 +39,7 @@ import schema              # noqa: E402
 import sitemap             # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
+import doc_fields          # noqa: E402
 import table_grid          # noqa: E402
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
@@ -95,6 +96,73 @@ def analyse_text(pages, name):
     return {"pages": pages, "text": full_text, "type": doc_type, "fields": fields,
             "card": card, "blank": blank, "checks": checks,
             "abbreviations": abbreviations, "name": name, "codes": []}
+
+
+# Поля, которые ведёт doc_fields: у старого разбора они убираются и заменяются.
+# «код (» — сырой текст QR/штрих-кода: теперь из QR берутся настоящие поля, а строка-дубль
+# с номером счёта в акте не нужна.
+DOC_OVERLAY_KEYS = ("инн", "кпп", "счёт", "счет", "получател", "адрес", "дата",
+                    "сумма", "к оплате", "итого", "период", "код (")
+
+DOC_OVERLAY_NAMES = {"inn": "ИНН", "kpp": "КПП", "account": "расчётный счёт",
+                     "recipient": "получатель", "address": "адрес",
+                     "total": "итого к оплате", "period": "расчётный период"}
+
+RECEIPT_WORDS = ("квитанц", "платёж", "платеж")
+
+
+def _qr_text(found):
+    """Текст QR-кода: он главнее бумажного текста (правило 4 в doc_fields)."""
+    for item in found or []:
+        if "QR" in str(item.get("format", "")).upper():
+            return item.get("text", "")
+    return ""
+
+
+def _money(value):
+    """2494.71 → «2 494,71» — так сумма читается человеком."""
+    return "{:,.2f}".format(float(value)).replace(",", " ").replace(".", ",")
+
+
+def doc_fields_overlay(fields, text, qr_text="", doc_type=""):
+    """Поля акта по новым правилам (09.12.2026).
+
+    Старый core.extract_fields не меняется. Его поля остаются, кроме тех, которые
+    ведёт doc_fields (коды, суммы, получатель, адрес, даты): их место занимает
+    новая логика — без служебных блоков, без «получателя-периода» и без обрезков.
+    Значение None в акт не попадает вовсе.
+    """
+    kept = []
+    for item in fields or []:
+        name = str(item.get("field", "")).lower()
+        if any(key in name for key in DOC_OVERLAY_KEYS):
+            continue
+        kept.append(item)
+    fresh = doc_fields.extract_fields(text or "", qr_text or "")
+    receipt = any(word in str(doc_type or "").lower() for word in RECEIPT_WORDS)
+    for key, title in DOC_OVERLAY_NAMES.items():
+        entry = fresh.get(key) or {}
+        value = entry.get("value")
+        if value is None:
+            continue
+        if key == "total":
+            value = _money(value)
+        if key == "recipient":
+            # Кавычки из QR — прямые; на экране и в акте они ёлочкой.
+            value = str(value)
+            if value.count('"') >= 2:
+                value = value.replace('"', "«", 1).replace('"', "»", 1)
+        if key == "period":
+            # Дата вида 13.11.2026 — это не расчётный период, а дата документа.
+            text_value = str(value)
+            looks_like_date = (len(text_value) == 10 and text_value[2] == "."
+                               and text_value[5] == ".")
+            if looks_like_date or not receipt:
+                title = "дата документа"
+        kept.append({"field": title, "value": str(value), "page": 1, "line": 0,
+                     "how": "из QR-кода" if entry.get("source") == "QR"
+                            else "правило doc_fields: без служебных блоков"})
+    return core.mark_values(kept)
 
 
 def read_document(uploaded):
@@ -489,6 +557,7 @@ def tab_document():
         result = analyse_text(pages, name)
         if path:
             found = codes.find_codes(path)
+            result["qr_text"] = _qr_text(found)
             extra = codes.parse_codes(found)
             if extra:
                 result["fields"] = core.mark_values(result["fields"] + extra)
@@ -513,6 +582,14 @@ def tab_document():
                 result["type"] or "", is_photo=True)
             if advice:
                 st.caption(advice)
+
+    # Поля акта по новым правилам (09.12.2026): служебные блоки, «получатель-период»,
+    # обрезанные адреса. Старый core.extract_fields не меняется — его поля остаются,
+    # но поля, которые ведёт doc_fields, заменяются (см. doc_fields_overlay).
+    result["fields"] = doc_fields_overlay(result["fields"], result["text"],
+                                          result.get("qr_text", ""), result["type"])
+    result["card"] = core.document_card(result["type"], result["fields"],
+                                        result.get("codes") or [])
 
     left, right = st.columns((3, 2))
     fields = result["fields"]
