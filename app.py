@@ -1995,6 +1995,12 @@ def metal_background():
     )
 
 
+def brand_title():
+    """Заголовок титула: «ВеДОМости» — ДОМ крупнее и в тонком неоновом контуре."""
+    st.markdown('<div class="brand-title">Ве<span class="dom">ДОМ</span>ости</div>',
+                unsafe_allow_html=True)
+
+
 def brand_font():
     """Наши шрифты в приложении: «Ведомости» — первый, «Нейросотрудник» — контуром."""
     folder_2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2021,11 +2027,25 @@ def brand_font():
         "  line-height: 1.0 !important;"
         "  color: #7a7f86 !important;"
         "}"
+        ".brand-title {"
+        "  font-family: 'NSRegular';"
+        "  font-size: 160px;"
+        "  line-height: 0.95;"
+        "  color: #7a7f86;"
+        "  margin: 0 0 4px 0;"
+        "}"
+        ".brand-title .dom {"
+        "  font-size: 1.22em;"
+        "  color: transparent;"
+        "  -webkit-text-stroke: 1px #00e0ff;"
+        "  text-shadow: 0 0 6px rgba(0,224,255,.55), 0 0 18px rgba(0,224,255,.35);"
+        "}"
         ".brand-sub {"
         "  font-family: 'NSContour';"
         "  font-size: 40px;"
         "  line-height: 1.15;"
-        "  color: #14202e;"
+        "  color: #00e0ff;"
+        "  text-shadow: 0 0 8px rgba(0,224,255,.45);"
         "  vertical-align: middle;"
         "}"
         ".brand-info {"
@@ -2059,7 +2079,7 @@ def main():
         if render is not None:
             header = st.columns([3, 1])
             with header[0]:
-                st.title("Ведомости")
+                brand_title()
                 st.markdown('<div class="brand-sub">Нейросотрудник</div>',
                             unsafe_allow_html=True)
             with header[1]:
@@ -2085,7 +2105,7 @@ def main():
     pack = schema.load_schema()
     left_col, right_col = st.columns([2.3, 1], gap="medium")
     with left_col:
-        st.title("Ведомости")
+        brand_title()
         st.markdown('<div class="brand-sub">Нейросотрудник</div>',
                     unsafe_allow_html=True)
         st.markdown(
@@ -2103,40 +2123,6 @@ def main():
         if show_tree(size_2="tall", fallback_prefix="главная", columns_2=1):
             st.caption("Раскройте узел и нажмите страницу — она откроется. "
                        "Если ссылка не сработает, ниже кнопки.")
-    # Возврат из закона должен попадать на вкладку «Вопрос по законам», а не на «Документ».
-    # Внимание: у st.tabs параметр default принимает НАЗВАНИЕ вкладки (строка), а не номер —
-    # на этом сайте один раз упало с StreamlitValueError. Если версия Streamlit старее и
-    # параметра нет, просто рисуем вкладки как обычно.
-    title_names = ["Документ", "Вопрос по законам", "Собственник", "Управляющая компания",
-                "Тарифы", "Сокращения", "О приложении", "Карта сайта"]
-    needed = "Вопрос по законам" if st.session_state.pop("вкладка_законы", False) else None
-    containers = None
-    if needed:
-        try:
-            containers = st.tabs(title_names, default=needed)
-        except Exception:      # noqa: BLE001 — старая версия Streamlit: без выбора вкладки
-            containers = None
-    if containers is None:
-        containers = st.tabs(title_names)
-        if needed:
-            st.caption("Кнопка «← Ко всем законам» вернула вас сюда: откройте вкладку "
-                       "**Вопрос по законам** — там список законов.")
-    (document_tab, laws_tab, owner_tab, uk_tab, tariffs_tab, glossary_tab, about_tab,
-     map_tab) = containers
-    with document_tab:
-        tab_document()
-    with laws_tab:
-        tab_laws()
-    with owner_tab:
-        page_owner()
-    with uk_tab:
-        page_uk()
-    with tariffs_tab:
-        page_tariffs()
-    with glossary_tab:
-        tab_glossary()
-    with about_tab:
-        tab_about()
 
 
 main()

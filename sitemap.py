@@ -16,7 +16,7 @@ VERSION = 5
 
 # ключ, номер, название, короткое пояснение, кому (собственник / УК / общее)
 PAGES = [
-    ("home", 1, "Главная", "документы, законы, учёт — один экран", "общее"),
+    ("home", 1, "Титульный лист", "документы, законы, учёт — один экран", "общее"),
     ("doc", 2, "Документ", "фото или файл → поля, проверка кодов, карточка", "общее"),
     ("laws", 3, "Законы", "8 документов: читалка, титул, бланки", "общее"),
     ("law", 4, "Закон целиком", "открывается из карточки закона", "общее"),
@@ -54,7 +54,7 @@ def page_number(key):
 
 # Дерево сайта: от главной вниз. Каждый узел — группа, каждый лист — страница.
 TREE = [
-    ("Главная", "home", "точка входа: заголовок, разделы, карта справа", [
+    ("Титульный лист", "home", "точка входа: заголовок, разделы, карта справа", [
         ("Работа с документами", None, "", [
             ("Документ", "doc", "фото или файл → поля, коды, карточка"),
             ("Бланки приложений", "blanks", "лист A4 из приложения закона"),
@@ -168,23 +168,24 @@ VTREE_STYLE = """
 <style>
 .vtree-box { border: 1px solid #cfd8e3; border-radius: 12px; background: #fbfcfe;
              padding: 10px 12px; overflow: auto; font-family: "Segoe UI", Arial, sans-serif; }
-.vtree-box.tall { height: calc(100vh - 300px); min-height: 700px; width: 300px; margin-left: 25vw; margin-right: 10px; margin-top: 150px; }
+.vtree-box.tall { height: calc(100vh - 300px); min-height: 700px; width: 300px;
+                  margin-left: auto; margin-right: 0; margin-top: 20px; }
 .vtree-box.middle { height: 520px; }
 .vtree-box.compact { height: auto; }
-.vtree { font-size: 14px; line-height: 1.7; }
-.vtree ul { list-style: none; margin: 0; padding-left: 16px; border-left: 1px dashed #9fb3c8; }
+.vtree { font-size: 12px; line-height: 1.45; }
+.vtree ul { list-style: none; margin: 0; padding-left: 12px; border-left: 1px dashed #9fb3c8; }
 .vtree > ul { padding-left: 0; border-left: 0; }
-.vtree li { position: relative; margin: 12px 0; }
-.vtree li::before { content: ""; position: absolute; left: -16px; top: 11px; width: 12px;
+.vtree li { position: relative; margin: 5px 0; }
+.vtree li::before { content: ""; position: absolute; left: -16px; top: 9px; width: 12px;
                     border-top: 1px dashed #9fb3c8; }
 .vtree > ul > li::before { display: none; }
-.vtree .node { display: inline-block; padding: 4px 9px; border: 1px solid #8fb0d0;
-               border-radius: 9px; background: #fff; color: #16202b; text-decoration: none;
-               font-size: 12px; }
+.vtree .node { display: inline-block; padding: 2px 7px; border: 1px solid #8fb0d0;
+               border-radius: 8px; background: #fff; color: #16202b; text-decoration: none;
+               font-size: 11px; }
 .vtree .node:hover { background: #eef5fc; border-color: #1f5f9e; }
 .vtree .node.root { background: #1f5f9e; color: #fff; border-color: #1f5f9e; font-weight: 700; }
 .vtree .node.group { background: #f2f6fb; border-style: dashed; font-weight: 600; }
-.vtree .n { color: #8a94a0; font-size: 10.5px; margin-left: 5px; }
+.vtree .n { color: #8a94a0; font-size: 9.5px; margin-left: 4px; }
 .vtree .node.root .n { color: #d6e4f2; }
 .vtree .hint { display: block; font-size: 10px; color: #7d8794; }
 .vtree.big { font-size: 13px; }
