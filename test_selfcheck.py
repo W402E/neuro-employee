@@ -169,6 +169,23 @@ def test_table_grid():
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
+    # Второй эталон — реальный скриншот таблицы с тонкими светло-серыми линиями.
+    real = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_files",
+                        "table_real.png")
+    found = table_grid.find_table(real)
+    check("тонкие линии реального скриншота находятся",
+          bool(found) and found["rows"] == 4 and found["cols"] >= 5,
+          str(found)[:120] if found else "нет сетки")
+
+    # OpenCV на Windows не открывает путь с кириллицей — читаем байтами. Проверяем.
+    folder = tempfile.mkdtemp(prefix="grid_cyr_")
+    try:
+        cyrillic = os.path.join(folder, "Снимок экрана тест.png")
+        shutil.copyfile(real, cyrillic)
+        check("кириллический путь читается", table_grid.find_table(cyrillic) is not None)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
 
 def test_doc_fields():
     """Извлечение полей: предупреждения не дают полей, QR главнее текста."""

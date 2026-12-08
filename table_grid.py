@@ -47,8 +47,18 @@ except Exception:      # noqa: BLE001
 
 
 def load_image(path, max_side=MAX_SIDE):
-    """Картинка в память, длинная сторона не больше max_side. None — если не читается."""
-    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    """Картинка в память, длинная сторона не больше max_side. None — если не читается.
+
+    Читаем байты через numpy, а не cv2.imread напрямую: OpenCV на Windows не открывает
+    путь с кириллицей («Снимок экрана …png») и молча возвращает None.
+    """
+    try:
+        payload = np.fromfile(str(path), dtype=np.uint8)
+    except (OSError, ValueError):
+        return None
+    if payload.size == 0:
+        return None
+    image = cv2.imdecode(payload, cv2.IMREAD_COLOR)
     if image is None:
         return None
     height, width = image.shape[:2]
