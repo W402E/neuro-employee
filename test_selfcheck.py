@@ -213,10 +213,28 @@ def test_doc_fields():
           str(foreign["address"]))
 
 
+def test_classifier():
+    """Классификатор: таблица услуг — не чек; настоящие документы не сломаны."""
+    import core
+    table = ("Таблица\n\nУслуга Объём Сумма кВт/ч субсидия %\n"
+             "Вода 2,5 112,50 320\nTenno 1,2 340,00 55")
+    check("таблица услуг — не чек",
+          core.document_type(table) == "отчёт или таблица показателей",
+          core.document_type(table))
+    fields = core.extract_fields([{"page": 1, "text": table}], core.document_type(table))
+    check("из таблицы не лезут поля-обрывки", not fields, str(fields)[:120])
+    shop = "ЧЕК № 12345\nКассир Иванова И.\nИтого 500,00"
+    check("чек из магазина остаётся чеком",
+          core.document_type(shop) == "чек или квитанция об оплате", core.document_type(shop))
+    jkh = "Квитанция за ноябрь. Лицевой счёт 080000000126. Оплатить до 10.12.2026"
+    check("ЖКХ-квитанция остаётся квитанцией",
+          core.document_type(jkh) == "квитанция за услуги (ЖКХ)", core.document_type(jkh))
+
+
 def main():
     tests = [test_codes, test_check_base, test_schema, test_laws, test_receipt,
              test_glossary, test_sitemap, test_blanks, test_title_page, test_table_grid,
-             test_doc_fields]
+             test_doc_fields, test_classifier]
     for test in tests:
         print("== %s" % test.__name__)
         try:
