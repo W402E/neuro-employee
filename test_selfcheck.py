@@ -187,6 +187,13 @@ def test_doc_fields():
     check("расчётный период не становится получателем", bad["recipient"]["value"] is None)
     short = doc_fields.extract_fields(doc_fields.TRUNCATED_ADDRESS_TEXT)
     check("обрезанный адрес — None, а не полстроки", short["address"]["value"] is None)
+    second = doc_fields.extract_fields(doc_fields.ADDRESS_SECOND_LINE_TEXT)
+    check("адрес берётся со второй строки",
+          second["address"]["value"] == "ул. Ленина, д. 15, кв. 3, г. Чернь",
+          str(second["address"]))
+    foreign = doc_fields.extract_fields(doc_fields.ADDRESS_THEN_FIELD_TEXT)
+    check("строка другого поля адресом не становится", foreign["address"]["value"] is None,
+          str(foreign["address"]))
 
 
 def main():

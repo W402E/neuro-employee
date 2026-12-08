@@ -165,19 +165,58 @@ def find_period(text):
     return _field(None, note="не найдено")
 
 
-def find_address(text):
-    """Адрес: минимум 5 знаков и хотя бы одно ключевое слово (правило 3)."""
-    match = re.search(r"(?i)адрес(?:\s+[а-яё]+){0,3}\s*:?\s*([^\n]{3,150})", text or "")
-    if not match:
-        return _field(None, note="не найдено")
-    value = match.group(1).strip(" ,.;")
+# Метки другого поля внутри строки: OCR часто склеивает адрес и итог в одну строку.
+# Обрезаем значение там, где начинается чужое поле, — иначе в адрес попадёт сумма.
+FOREIGN_IN_LINE = ("всего начислено", "итого", "к оплате", "начислено", "площадь",
+                   "лицевой счёт", "лицевой счет", "период")
+
+
+def _address_ok(value):
+    """Годится ли значение в адрес: (да/нет, причина отказа)."""
     if len(value) < 5:
-        # Правило 5: короткое значение — не отдаём обрезанное.
-        return _field(None, note="обрезано: короче 5 знаков")
+        return False, "обрезано: короче 5 знаков"
+    if not any(word in value.lower() for word in ADDRESS_WORDS):
+        return False, "обрезано: нет слов адреса (улица, дом, город…)"
+    return True, ""
+
+
+def _cut_foreign(value):
+    """Обрезать строку там, где начинается другое поле (склейка строк на фото)."""
     lowered = value.lower()
-    if not any(word in lowered for word in ADDRESS_WORDS):
-        return _field(None, note="обрезано: нет слов адреса (улица, дом, город…)")
-    return _field(value)
+    cut = len(value)
+    for marker in FOREIGN_IN_LINE:
+        index = lowered.find(marker)
+        if index > 0:
+            cut = min(cut, index)
+    return value[:cut].strip(" ,.;|")
+
+
+def find_address(text):
+    """Адрес: минимум 5 знаков и хотя бы одно ключевое слово (правило 3).
+
+    Если строка «адрес…» обрезана (например, «помещения: п»), адрес часто
+    продолжается на следующей строке — пробуем её ровно один раз.
+    """
+    lines = (text or "").splitlines()
+    for index, line in enumerate(lines):
+        match = re.search(r"(?i)адрес(?:\s+[а-яё]+){0,3}\s*:?\s*(.*)", line)
+        if not match:
+            continue
+        value = _cut_foreign(match.group(1).strip(" ,.;|"))
+        ok, reason = _address_ok(value)
+        if ok:
+            return _field(value)
+        # Правило 32: одна попытка на следующей строке, и только если там не другое поле.
+        if index + 1 < len(lines):
+            following = lines[index + 1].strip()
+            if not any(following.lower().startswith(label) for label in FIELD_LABELS):
+                candidate = _cut_foreign(following)
+                ok_next, reason_next = _address_ok(candidate)
+                if ok_next:
+                    return _field(candidate, note="со второй строки")
+                return _field(None, note=reason_next)
+        return _field(None, note=reason)
+    return _field(None, note="не найдено")
 
 
 def find_recipient(text):
@@ -297,6 +336,21 @@ QR_TEXT = "Квитанция за ноябрь 2026\nПолучатель: За
 QR_PAYLOAD = ("ST00012|Name=ООО УК Скуратово|PayeeINN=7707083893|KPP=773601001|"
               "PersonalAcc=40702810000000012345|Sum=2494.71")
 
+ADDRESS_SECOND_LINE_TEXT = """Получатель: МУП «Теплосеть»
+Адрес: помещения: п
+ул. Ленина, д. 15, кв. 3, г. Чернь
+Итого к оплате: 340.00
+"""
+
+ADDRESS_THEN_FIELD_TEXT = """Адрес: помещения: п
+получатель: ООО «УК Скуратово»
+Итого к оплате: 100.00
+"""
+
+ADDRESS_MERGED_TEXT = """Адрес: помещения: п
+Заводская ул. 3, кв. 24 Всего начислено: 2 494,71
+"""
+
 CASES = [
     ("хороший документ", GOOD_TEXT, None, {
         "recipient": "УК Скуратово", "inn": "7707083893", "kpp": "773601001",
@@ -309,6 +363,12 @@ CASES = [
         "recipient": None, "account": "40702810000000012345", "inn": "7707083893"}),
     ("обрезанный адрес", TRUNCATED_ADDRESS_TEXT, None, {
         "address": None, "recipient": "Теплосеть", "total": 12.5}),
+    ("адрес со второй строки", ADDRESS_SECOND_LINE_TEXT, None, {
+        "address": "ул. Ленина, д. 15, кв. 3, г. Чернь", "recipient": "Теплосеть"}),
+    ("вторая строка — другое поле", ADDRESS_THEN_FIELD_TEXT, None, {
+        "address": None, "recipient": "УК Скуратово"}),
+    ("адрес склеен с суммой", ADDRESS_MERGED_TEXT, None, {
+        "address": "Заводская ул. 3, кв. 24"}),
     ("QR главнее текста", QR_TEXT, QR_PAYLOAD, {
         "recipient": "ООО УК Скуратово", "inn": "7707083893", "kpp": "773601001",
         "account": "40702810000000012345", "total": 2494.71}),

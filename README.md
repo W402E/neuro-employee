@@ -56,7 +56,7 @@ data/            knowledge_base.json · okud_codes.json · abbreviations.json ·
 Самопроверки (pytest не нужен, код возврата 0 — всё зелёное):
 
 ```bash
-python test_selfcheck.py     # 33 проверки: коды, цитаты, набор, законы, квитанция, карта, таблица, поля
+python test_selfcheck.py     # 35 проверок: коды, цитаты, набор, законы, квитанция, карта, таблица, поля
 python codes.py              # контрольные разряды, ОКУД
 python check_base.py         # сверка цитат базы — ожидается «19 из 19»
 python schema.py             # сверка набора с манифестом
