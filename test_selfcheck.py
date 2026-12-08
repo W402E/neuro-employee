@@ -170,9 +170,29 @@ def test_table_grid():
         shutil.rmtree(folder, ignore_errors=True)
 
 
+def test_doc_fields():
+    """Извлечение полей: предупреждения не дают полей, QR главнее текста."""
+    import doc_fields
+    good = doc_fields.extract_fields(doc_fields.GOOD_TEXT)
+    check("поля документа извлекаются", good["inn"]["value"] == "7707083893"
+          and abs(good["total"]["value"] - 2494.71) < 0.005
+          and good["recipient"]["value"] == "УК Скуратово", str(good)[:160])
+    warning = doc_fields.extract_fields(doc_fields.WARNING_TEXT)
+    check("предупреждение не даёт ИНН и суммы", warning["inn"]["value"] is None
+          and warning["total"]["value"] is None, str(warning)[:160])
+    qr = doc_fields.extract_fields(doc_fields.QR_TEXT, doc_fields.QR_PAYLOAD)
+    check("QR главнее текста", qr["account"]["value"] == "40702810000000012345"
+          and qr["inn"]["source"] == "QR")
+    bad = doc_fields.extract_fields(doc_fields.BAD_RECIPIENT_TEXT)
+    check("расчётный период не становится получателем", bad["recipient"]["value"] is None)
+    short = doc_fields.extract_fields(doc_fields.TRUNCATED_ADDRESS_TEXT)
+    check("обрезанный адрес — None, а не полстроки", short["address"]["value"] is None)
+
+
 def main():
     tests = [test_codes, test_check_base, test_schema, test_laws, test_receipt,
-             test_glossary, test_sitemap, test_blanks, test_title_page, test_table_grid]
+             test_glossary, test_sitemap, test_blanks, test_title_page, test_table_grid,
+             test_doc_fields]
     for test in tests:
         print("== %s" % test.__name__)
         try:
