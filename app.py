@@ -1663,9 +1663,15 @@ def current_page():
 
 
 def go_to_page(key):
-    """Перейти на страницу карты сайта без перезагрузки."""
+    """Перейти на страницу карты сайта без перезагрузки.
+
+    Адрес очищается целиком: иначе остаются ?law= или ?page= прошлой страницы,
+    и после клика человек возвращается туда же — кнопка «как будто не работает».
+    """
     try:
-        st.query_params["page"] = key
+        st.query_params.clear()
+        if key != "home":
+            st.query_params["page"] = key
     except Exception:      # noqa: BLE001
         st.session_state["страница"] = key
     st.rerun()
@@ -2041,11 +2047,16 @@ def brand_font():
         "  text-shadow: 0 0 6px rgba(0,224,255,.55), 0 0 18px rgba(0,224,255,.35);"
         "}"
         ".brand-sub {"
+        "  display: inline-block;"
+        "  background: #FFFFFF;"
+        "  border: 1px solid rgba(31,78,95,.35);"
+        "  border-radius: 10px;"
+        "  padding: 2px 14px;"
+        "  margin: 6px 0 0 0;"
         "  font-family: 'NSContour';"
-        "  font-size: 40px;"
+        "  font-size: 27px;"
         "  line-height: 1.15;"
-        "  color: #00e0ff;"
-        "  text-shadow: 0 0 8px rgba(0,224,255,.45);"
+        "  color: #1F4E5F;"
         "  vertical-align: middle;"
         "}"
         ".brand-info {"
@@ -2077,14 +2088,14 @@ def main():
                     "glossary": tab_glossary, "about": tab_about}
         render = pages_2.get(page_2)
         if render is not None:
-            header = st.columns([3, 1])
-            with header[0]:
-                brand_title()
-                st.markdown('<div class="brand-sub">Нейросотрудник</div>',
-                            unsafe_allow_html=True)
-            with header[1]:
-                if st.button("← Карта сайта", use_container_width=True):
-                    go_to_page("home")
+            brand_title()
+            st.markdown('<div class="brand-sub">Нейросотрудник</div>',
+                        unsafe_allow_html=True)
+            # Кнопка возврата — под заголовком, а не в правом верхнем углу:
+            # там она была выше уровня глаз и «не находилась».
+            if st.button("← Карта сайта"):
+                go_to_page("home")
+            st.divider()
             render()
             return
 
