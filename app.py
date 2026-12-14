@@ -2066,6 +2066,35 @@ def brand_font():
         "  vertical-align: middle;"
         "}"
         ".brand-line { margin: 0 0 6px 0; }"
+        # Кнопка «← Карта сайта»: зелёная, рамка 2px, тень, курсив, белым по зелёному.
+        ".st-key-back_map button {"
+        "  width: 220px !important;"
+        "  height: 40px !important;"
+        "  min-height: 40px !important;"
+        "  padding: 0 10px !important;"
+        "  background: #2E9E4F !important;"
+        "  color: #FFFFFF !important;"
+        "  border: 2px solid #000000 !important;"
+        "  border-radius: 8px !important;"
+        "  box-shadow: 0 4px 10px rgba(0,0,0,.35) !important;"
+        "  font-family: 'PT Serif', Georgia, serif !important;"
+        "  font-style: italic !important;"
+        "  font-weight: 700 !important;"
+        "  font-size: 16px !important;"
+        "  letter-spacing: 0.03em !important;"
+        "}"
+        ".st-key-back_map button:hover {"
+        "  background: #268A43 !important;"
+        "  color: #FFFFFF !important;"
+        "  border-color: #000000 !important;"
+        "}"
+        ".st-key-back_map button p {"
+        "  font-family: 'PT Serif', Georgia, serif !important;"
+        "  font-style: italic !important;"
+        "  font-weight: 700 !important;"
+        "  font-size: 16px !important;"
+        "  color: #FFFFFF !important;"
+        "}"
         ".block-container, [data-testid='stMainBlockContainer'] {"
         "  padding-top: 0.5rem !important;"
         "}"
@@ -2091,10 +2120,10 @@ def main():
             brand_title()
             st.markdown('<div class="brand-sub">Нейросотрудник</div>',
                         unsafe_allow_html=True)
-            # Кнопка возврата — под заголовком, а не в правом верхнем углу:
-            # там она была выше уровня глаз и «не находилась».
-            if st.button("← Карта сайта"):
-                go_to_page("home")
+            # Кнопка возврата — под заголовком, зелёная, 220 × 40, со своей рамкой и тенью.
+            with st.container(key="back_map"):
+                if st.button("← Карта сайта", key="back_map_btn"):
+                    go_to_page("home")
             st.divider()
             render()
             return
