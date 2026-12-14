@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ВеДОМости · Нейросотрудник — титульный лист</title>
+<style>
+  /* ============ ПАСПОРТ ВЁРСТКИ: НЕ МЕНЯТЬ ГЕОМЕТРИЮ ============
+     Макет 1348 px. Шапка ровно 630 px. Логотип 55/30, плашка 45/132,
+     описание 55/190 (ширина 810), карта сайта 895/55 (ширина 310).
+     Белая зона: вся ширина 1348, отступ от шапки 60, высота НЕ МЕНЕЕ 1090.
+     Пустые места — ЗАРЕЗЕРВИРОВАНЫ под будущие блоки. Не схлопывать.
+     ================================================================= */
+
+  /* === ШРИФТЫ (base64). ПЛЕЙСХОЛДЕРЫ ЗАМЕНЯЮТСЯ, СТРОКИ НЕ ТРОГАТЬ === */
+  @font-face {
+    font-family: 'NSRegular';
+    src: url('data:font/ttf;base64,ЗАМЕНИ_NSREGULAR_B64') format('truetype');
+    font-weight: normal; font-style: normal;
+  }
+  @font-face {
+    font-family: 'NSContour';
+    src: url('data:font/ttf;base64,ЗАМЕНИ_NSCONTOUR_B64') format('truetype');
+    font-weight: normal; font-style: normal;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    /* === ФОН-ЗАЛИВКА (наша разработка, вся страница) === */
+    background-image: url('data:image/png;base64,ЗАМЕНИ_FON_B64');
+    background-size: 240px 240px;
+    background-repeat: repeat;
+  }
+
+  .page {
+    width: 1348px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ============ ШАПКА: РОВНО 630 px ============ */
+  .header {
+    position: relative;
+    width: 1348px;
+    height: 630px;              /* ЖЁСТКО. Не менять. */
+    overflow: hidden;
+  }
+
+  /* --- Логотип: 55/30 --- */
+  .logo {
+    position: absolute;
+    left: 55px;
+    top: 30px;
+    font-family: 'NSRegular', 'PT Serif', Georgia, serif;
+    font-size: 86px;
+    color: #4A4F55;
+    line-height: 1.0;
+    white-space: nowrap;
+  }
+  /* Слово ДОМ — картинка (гладкий вариант, ручная обводка). */
+  .logo img.dom-img {
+    height: 96px;               /* подгонка под соседние буквы */
+    vertical-align: baseline;
+    margin: 0 1px;
+    mix-blend-mode: multiply;   /* белый фон дом.png растворяется в паттерне */
+    /* НИКАКИХ обводок, теней и свечения — контур уже в файле */
+  }
+
+  /* --- Плашка «Нейросотрудник»: 45/132 --- */
+  .badge {
+    position: absolute;
+    left: 45px;
+    top: 132px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    background: #FFFFFF;
+    border-radius: 10px;                 /* скругление обязательно */
+    padding: 0 14px;
+    font-family: 'NSContour', 'PT Serif', Georgia, serif;
+    font-size: 30px;
+    color: #1F4E5F;                      /* без неона и свечения */
+    letter-spacing: 2px;
+    line-height: 44px;
+    white-space: nowrap;
+  }
+
+  /* --- Описание: 55/190, ширина 810 --- */
+  .desc {
+    position: absolute;
+    left: 55px;
+    top: 190px;
+    width: 810px;
+    font-family: 'PT Serif', Georgia, serif;
+    font-size: 11.5px;
+    color: #6B7280;
+    line-height: 1.55;
+  }
+
+  /* --- Карточка «Схема сайта»: 895/55, 310 x ~545 --- */
+  .sitemap-card {
+    position: absolute;
+    left: 895px;
+    top: 55px;
+    width: 310px;
+    min-height: 545px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    padding: 14px;
+  }
+  .sitemap-card h3 {
+    font-family: 'PT Serif', Georgia, serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: #1F2937;
+    margin-bottom: 4px;
+  }
+  .sitemap-card .sub {
+    font-size: 10px;
+    color: #999999;
+    margin-bottom: 10px;
+  }
+
+  /* Дерево разделов: пунктирные линии, уровни по 24 px */
+  .tree { list-style: none; }
+  .tree li {
+    margin: 0 0 6px 0;
+  }
+  .tree ul {
+    list-style: none;
+    margin: 6px 0 0 24px;
+    padding-left: 12px;
+    border-left: 1px dashed #A9B4C0;   /* пунктирная соединительная линия */
+  }
+  .pill {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .pill.parent {
+    background: #FFFFFF;
+    border: 1px dashed #A9B4C0;
+    border-radius: 8px;
+    padding: 4px 12px;
+    color: #1F2937;
+  }
+  .pill.child {
+    background: #FFFFFF;
+    border: 1px solid #B9C9DD;
+    border-radius: 12px;
+    padding: 4px 12px;
+    color: #1F2937;
+  }
+  .pill.active {
+    background: #2A5CAA;
+    border: 1px solid #2A5CAA;
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 4px 12px;
+  }
+  .pill .num {
+    font-size: 11px;
+    opacity: .75;
+    margin-left: 4px;
+  }
+
+  /* --- ЗАРЕЗЕРВИРОВАННОЕ МЕСТО в шапке: от ~270 px до 630 px.
+       НЕ ЗАПОЛНЯТЬ. Туда позже встанут блоки приложения. --- */
+
+  /* ============ БЕЛАЯ ЗОНА: вся ширина, отступ 60, высота не менее 1090 ============ */
+  .white-zone {
+    margin-top: 60px;
+    width: 1348px;              /* ВОЮ ШИРИНУ макета — не узкий блок по центру */
+    min-height: 1090px;         /* ЗАРЕЗЕРВИРОВАНО: место заполняется позже */
+    background: #FFFFFF;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 60px 145px 0 55px; /* слева контент от 55, справа прижат с отступом 145 */
+  }
+
+  .col-left { width: 700px; }
+  .col-right { width: 480px; padding-top: 8px; }
+
+  .col-left h2 {
+    font-family: 'NSRegular', 'PT Serif', Georgia, serif;
+    font-size: 26px;
+    color: #1F4E5F;
+    margin-bottom: 22px;
+  }
+  .col-left p.lead {
+    font-family: 'PT Serif', Georgia, serif;
+    font-size: 15px;
+    color: #444444;
+    line-height: 1.6;
+    margin-bottom: 34px;
+  }
+
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: 'PT Serif', Georgia, serif;
+    font-size: 14px;
+    margin-right: 14px;
+  }
+  .btn-primary {
+    background: #2A5CAA;
+    color: #FFFFFF;
+  }
+  .btn-outline {
+    background: #FFFFFF;
+    border: 1px solid #2A5CAA;
+    color: #2A5CAA;
+  }
+
+  /* --- Блок превью: заглушка --- */
+  .preview {
+    height: 320px;
+    background: #F4F6F8;
+    border: 2px dashed #A9B4C0;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .preview .t1 { font-size: 16px; font-weight: bold; color: #666666; }
+  .preview .t2 { font-size: 13px; color: #999999; }
+
+  /* --- ЗАРЕЗЕРВИРОВАННОЕ МЕСТО в белой зоне: ниже контента до 1090 px.
+       НЕ ЗАПОЛНЯТЬ, НЕ СДВИГАТЬ, НЕ СХЛОПЫВАТЬ. --- */
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ШАПКА 1348 x 630 -->
+  <div class="header">
+    <div class="logo">Ве<img class="dom-img" src="data:image/png;base64,ЗАМЕНИ_DOM_B64" alt="ДОМ">ости</div>
+    <div class="badge">Нейросотрудник</div>
+    <div class="desc">Документация (ЖКХ), законы, тарифы, сверка счетов — в одном приложении. Локально: движок Ollama и система распознавания работают на этом компьютере. Набор данных: ЖКХ: дома и коммунальные услуги - сектор: жилищно-коммунальное хозяйство - версия набора 3: ядро версии 2. Сборка 30.11.2026, сборка 4 · схема сайта блоками · модуль карты версии 5</div>
+
+    <div class="sitemap-card">
+      <h3>Схема сайта</h3>
+      <div class="sub">точки входа: заголовок, разделы, карта справа</div>
+      <ul class="tree">
+        <li><a class="pill parent" href="#">Работа с документацией</a>
+          <ul>
+            <li><a class="pill child" href="#">Документ <span class="num">2</span></a></li>
+            <li><a class="pill child" href="#">Бланки приложений <span class="num">5</span></a></li>
+          </ul>
+        </li>
+        <li><a class="pill parent" href="#">Законы</a>
+          <ul>
+            <li><a class="pill child" href="#">Все законы <span class="num">3</span></a>
+                <a class="pill child" href="#">Закон- целиком <span class="num">4</span></a></li>
+          </ul>
+        </li>
+        <li><a class="pill parent" href="#">Собственник <span class="num">6</span></a>
+          <ul>
+            <li><a class="pill child" href="#">Расчет за месяц <span class="num">7</span></a></li>
+            <li><a class="pill child" href="#">Сверка квитанции <span class="num">8</span></a>
+                <a class="pill child" href="#">Заявление <span class="num">9</span></a></li>
+          </ul>
+        </li>
+        <li><a class="pill parent" href="#">Управляющая компания <span class="num">10</span></a></li>
+        <li><a class="pill parent" href="#">Справочники</a>
+          <ul>
+            <li><a class="pill child" href="#">Тарифы и нормативы <span class="num">11</span></a></li>
+            <li><a class="pill child" href="#">Соглашения <span class="num">12</span></a>
+                <a class="pill child" href="#">О приложении <span class="num">13</span></a></li>
+          </ul>
+        </li>
+        <li><a class="pill parent" href="#">Карта сайта <span class="num">14</span></a></li>
+      </ul>
+    </div>
+
+    <!-- ЗАРЕЗЕРВИРОВАНО: место в шапке до 630 px -->
+  </div>
+
+  <!-- БЕЛАЯ ЗОНА: 1348 во всю ширину, минимум 1090 -->
+  <div class="white-zone">
+    <div class="col-left">
+      <h2>Нейросотрудник — что это такое</h2>
+      <p class="lead">Нейросотрудник — локальное приложение, которое читает документы с фотографий и сканов: накладные, приёмо-сдаточные акты, путевые листы. Само извлекает реквизиты, строит таблицы, собирает реестр и отчёты. Всё распознавание и все данные остаются на этом компьютере: наружу не уходит ничего</p>
+      <a class="btn btn-primary" href="#">Презентация: испытания Егеря (PPTX)</a>
+      <a class="btn btn-outline" href="#">Схема работы приложения (HTML)</a>
+    </div>
+    <div class="col-right">
+      <div class="preview">
+        <div class="t1">Превью нейросотрудника</div>
+        <div class="t2">появится позже</div>
+      </div>
+    </div>
+    <!-- ЗАРЕЗЕРВИРОВАНО: место в белой зоне до 1090 px -->
+  </div>
+
+</div>
+</body>
+</html>
