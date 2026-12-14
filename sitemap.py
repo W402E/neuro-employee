@@ -245,6 +245,180 @@ def chart_html(only=None, size="tall", big=False, title=""):
     return "".join(pieces)
 
 
+WIDE_STYLE = """
+<style>
+.wmap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100vh - 470px);
+  min-height: 500px;
+  padding: 4px 0 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #16202b;
+}
+.wmap *, .wmap *::before, .wmap *::after { box-sizing: border-box; }
+.wmap-root {
+  position: relative;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  padding: .32em .95em;
+  background: #1f5f9e;
+  border: 2px solid #1f5f9e;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(20,40,70,.18);
+  color: #ffffff;
+  font-size: clamp(30px, 2.25vw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wmap-root:hover { background: #174c80; border-color: #174c80; color: #ffffff; }
+.wmap-root::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -27px;
+  height: 27px;
+  border-left: 3px solid #93a4b8;
+}
+.wmap-branches {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(__COLS__, minmax(0, 1fr));
+  gap: clamp(10px, 1.1vw, 20px);
+  align-items: stretch;
+  margin-top: 27px;
+  padding-top: 27px;
+}
+.wmap-branches::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: __SIDE__%;
+  right: __SIDE__%;
+  border-top: 3px solid #93a4b8;
+}
+.wmap-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  padding: clamp(12px, 1.15vw, 22px);
+  background: #ffffff;
+  border: 2px solid #cfd8e3;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(20,40,70,.08);
+  text-align: center;
+  overflow: hidden;
+}
+.wmap-card::before {
+  content: "";
+  position: absolute;
+  top: -29px;
+  left: 50%;
+  height: 29px;
+  border-left: 3px solid #93a4b8;
+}
+.wmap-card.solo .wmap-head { font-size: clamp(26px, 2.1vw, 38px); }
+.wmap-head {
+  font-size: clamp(22px, 1.75vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1f3b5a;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.wmap-head:hover { color: #1f5f9e; text-decoration: underline; }
+.wmap-links {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: .55em;
+}
+.wmap-links a, .wmap-leaf {
+  display: block;
+  padding: .32em .45em;
+  background: #fbfcfe;
+  border: 1px solid #b9c9dd;
+  border-radius: 10px;
+  color: #16202b;
+  font-size: clamp(20px, 1.45vw, 27px);
+  line-height: 1.15;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.wmap-links a:hover { background: #eaf1f9; border-color: #5a6b7f; }
+.wmap .num {
+  font-size: .78em;
+  font-weight: 600;
+  opacity: .72;
+  margin: 0 .16em;
+}
+</style>
+"""
+
+
+def _wide_card(node):
+    """Одна ветвь большой карты: заголовок и её страницы."""
+    name, key_2 = node[0], node[1]
+    children = node[3] if len(node) > 3 else []
+    number = page_number(key_2) if key_2 else 0
+    tail = ('<span class="num">%d</span>' % number) if number else ""
+    if key_2:
+        head = '<a class="wmap-head" href="?page=%s" target="_self">%s %s</a>' % (
+            _escape(key_2), _escape(name), tail)
+    else:
+        head = '<span class="wmap-head">%s %s</span>' % (_escape(name), tail)
+    if not children:
+        return '<div class="wmap-card solo">%s</div>' % head
+    links = []
+    for child in children:
+        child_name, child_key = child[0], child[1]
+        child_number = page_number(child_key) if child_key else 0
+        child_tail = ('<span class="num">%d</span>' % child_number) if child_number else ""
+        if child_key:
+            links.append('<a href="?page=%s" target="_self">%s %s</a>' % (
+                _escape(child_key), child_tail, _escape(child_name)))
+        else:
+            links.append('<span class="wmap-leaf">%s %s</span>' % (
+                child_tail, _escape(child_name)))
+    return ('<div class="wmap-card">%s<div class="wmap-links">%s</div></div>'
+            % (head, "".join(links)))
+
+
+def wide_map():
+    """Большая карта сайта: главная сверху, шесть ветвей в один горизонтальный ряд.
+
+    Занимает всю оставшуюся высоту страницы «Карта сайта». Каждый блок — ссылка
+    `?page=…`; подписи крупные, поэтому карта читается с расстояния.
+    """
+    root = TREE[0]
+    branches = root[3] if len(root) > 3 else []
+    count = max(1, len(branches))
+    style = (WIDE_STYLE
+             .replace("__COLS__", str(count))
+             .replace("__SIDE__", "%.4f" % (50.0 / count)))
+    root_number = page_number(root[1]) if len(root) > 1 and root[1] else 0
+    body = "".join(_wide_card(node) for node in branches)
+    return (style
+            + '<nav class="wmap" aria-label="Карта сайта">'
+            + '<a class="wmap-root" href="?page=home" target="_self">%s %s</a>'
+            % (_escape(root[0]),
+               ('<span class="num">%d</span>' % root_number) if root_number else "")
+            + '<div class="wmap-branches">%s</div>' % body
+            + '</nav>')
+
+
 def _node_html(node, open_nodes, depth=0, only=None):
     """Один узел дерева: (имя, ключ, пояснение, дети?) → HTML со вложенностью."""
     name, key_2, hint = node[0], node[1], node[2] if len(node) > 2 else ""

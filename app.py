@@ -1966,16 +1966,19 @@ def map_buttons(columns=4, prefix="map"):
 
 
 def page_map():
-    """Карта сайта: большое дерево и кнопки перехода (запасной путь)."""
-    st.subheader("Карта сайта — дерево")
-    st.caption("Дерево от главной вниз. Раскройте узел, нажмите страницу — откроется. "
-               "Номер перед названием — номер страницы; УК — управляющая компания, "
-               "С — собственник.")
-    # Просьба пользователя 05.12.2026: схема — узкой полосой на всю высоту страницы,
-    # расстояния между ветвями больше, сам блок выше.
-    # Размер схемы задан в sitemap.py: .vtree-box.tall = 300 × 900 (просьба 05.12.2026).
+    """Карта сайта: большая горизонтальная карта в нижней части страницы."""
+    st.subheader("Карта сайта — 14 страниц")
+    st.caption("Нажмите любой блок — нужная страница откроется. Номер — номер страницы.")
+    build = getattr(sitemap, "wide_map", None)
+    if callable(build):
+        try:
+            st.markdown(build(), unsafe_allow_html=True)
+            return
+        except Exception:      # noqa: BLE001 — модуль карты старой версии
+            pass
+    # Запасной путь для старого модуля карты: дерево и кнопки.
     if not show_tree(size_2="tall", fallback_prefix="map_page", columns_2=4, big=True):
-        st.markdown("**Дерево недоступно — те же страницы кнопками**")
+        st.markdown("**Карта недоступна — те же страницы кнопками**")
         return
     st.markdown("**Если ссылки не открываются — те же страницы кнопками**")
     map_buttons(columns=4, prefix="map_page_k")
@@ -2005,6 +2008,11 @@ def brand_title():
     """Заголовок титула: «ВеДОМости» — ДОМ крупнее и в тонком неоновом контуре."""
     st.markdown('<div class="brand-title">Ве<span class="dom">ДОМ</span>ости</div>',
                 unsafe_allow_html=True)
+
+
+def brand_plaque():
+    """Плашка «Нейросотрудник» с заставки — на всех страницах, чуть меньше."""
+    st.markdown('<div class="brand-sub">Нейросотрудник</div>', unsafe_allow_html=True)
 
 
 def brand_splash():
@@ -2064,17 +2072,20 @@ def brand_font():
         "  text-shadow: 0 0 6px rgba(0,224,255,.55), 0 0 18px rgba(0,224,255,.35);"
         "}"
         ".brand-sub {"
-        "  display: inline-block;"
+        "  display: inline-flex;"
+        "  align-items: center;"
         "  background: #FFFFFF;"
-        "  border: 1px solid rgba(31,78,95,.35);"
-        "  border-radius: 10px;"
-        "  padding: 2px 14px;"
+        "  border: 2px solid rgba(31,78,95,.6);"
+        "  border-radius: 13px;"
+        "  box-shadow: 0 4px 10px rgba(0,0,0,.6);"
+        "  padding: 4px 18px 6px;"
         "  margin: 6px 0 0 0;"
         "  font-family: 'NSContour';"
-        "  font-size: 27px;"
-        "  line-height: 1.15;"
+        "  font-size: clamp(24px, 1.9vw, 32px);"
+        "  line-height: 1.05;"
+        "  letter-spacing: 0.06em;"
         "  color: #1F4E5F;"
-        "  vertical-align: middle;"
+        "  white-space: nowrap;"
         "}"
         ".brand-info {"
         "  font-size: 14px;"
@@ -2135,8 +2146,7 @@ def main():
         render = pages_2.get(page_2)
         if render is not None:
             brand_title()
-            st.markdown('<div class="brand-sub">Нейросотрудник</div>',
-                        unsafe_allow_html=True)
+            brand_plaque()
             # Кнопка возврата — под заголовком, зелёная, 220 × 40, со своей рамкой и тенью.
             with st.container(key="back_map"):
                 if st.button("← Карта сайта", key="back_map_btn"):
@@ -2152,6 +2162,8 @@ def main():
         item = next((entry for entry in laws.catalog(records)
                      if entry["file"] == current_law()), None)
         if item is not None:
+            brand_title()
+            brand_plaque()
             if st.button("← Ко всем законам · к вопросам по закону"):
                 close_law()
             laws_document(records)
@@ -2166,8 +2178,7 @@ def main():
     left_col, right_col = st.columns([2.3, 1], gap="medium")
     with left_col:
         brand_title()
-        st.markdown('<div class="brand-sub">Нейросотрудник</div>',
-                    unsafe_allow_html=True)
+        brand_plaque()
         st.markdown(
             '<div class="brand-line">'
             '<span class="brand-info">Документация (ЖКХ), законы, тарифы, сверка счетов — '
