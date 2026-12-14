@@ -2007,6 +2007,23 @@ def brand_title():
                 unsafe_allow_html=True)
 
 
+def brand_splash():
+    """Титульный лист — наша заставка из design/ (один файл, всё внутри).
+
+    Если файла нет — возвращаем False, и главная собирается по-старому.
+    """
+    import streamlit.components.v1 as components      # noqa: PLC0415
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "design", "титул-заставка-2.html")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as handle:
+        markup = handle.read()
+    components.html(markup, height=1000, scrolling=False)
+    return True
+
+
 def brand_font():
     """Наши шрифты в приложении: «Ведомости» — первый, «Нейросотрудник» — контуром."""
     folder_2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2142,6 +2159,9 @@ def main():
 
     # Слева — заголовок и разделы, справа — дерево сайта (просьба пользователя: справа на главной,
     # примерно 500 × 800 точек, отдельно от левой части).
+    if brand_splash():
+        return
+
     pack = schema.load_schema()
     left_col, right_col = st.columns([2.3, 1], gap="medium")
     with left_col:
