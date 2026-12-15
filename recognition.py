@@ -108,6 +108,22 @@ def read_page_best(path, page=1, pixels=TARGET_PIXELS, mode="3"):
     return best_text, best_angle
 
 
+def orientation_angle_image(payload):
+    """Угол текста по байтам картинки. Временный файл удаляется сразу."""
+    handle, path = tempfile.mkstemp(suffix=".png")
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(payload)
+        return orientation_angle(path)
+    except Exception:      # noqa: BLE001 — ориентация не должна ронять показ
+        return 0
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
 def orientation_angle(png_path):
     """Насколько текст повёрнут: 0, 90, 180 или 270 (проверка ориентации Тесеракта)."""
     binary = tesseract_path()

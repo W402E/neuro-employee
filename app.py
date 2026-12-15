@@ -208,14 +208,6 @@ def _drop_temp(path):
         pass
 
 
-def _png_on_disk(payload):
-    """Сохранить байты картинки во временный файл — нужен для определения поворота."""
-    handle, path = tempfile.mkstemp(suffix=".png")
-    with os.fdopen(handle, "wb") as file_handle:
-        file_handle.write(payload)
-    return path
-
-
 def document_image(path, scale=1.0, shift_x=0.5, shift_y=0.5):
     """Картинка документа для показа.
 
@@ -275,7 +267,7 @@ def document_image(path, scale=1.0, shift_x=0.5, shift_y=0.5):
                                                  int(picture.shape[0] * ratio)))
 
         try:                                  # определение rotate90а не должно гасить показ
-            angle = recognition.orientation_angle(_png_on_disk(blob))
+            angle = recognition.orientation_angle_image(blob)
             if angle in (90, 180, 270):
                 rotation_by_angle = {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180,
                             270: cv2.ROTATE_90_COUNTERCLOCKWISE}
