@@ -5,6 +5,7 @@ _*.png
 _резерв/
 _okud_страница.html
 _запуск_*.txt
+_cmd_*.txt
 _scratch/
 .venv/
 .pytest_cache/
