@@ -43,6 +43,7 @@ import doc_fields          # noqa: E402
 import document_io         # noqa: E402
 import table_grid          # noqa: E402
 import settings            # noqa: E402
+import logging_utils       # noqa: E402
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
 
@@ -2080,6 +2081,7 @@ def main():
                        "Если ссылка не сработает, ниже кнопки.")
 
 
+logging_utils.configure_logging()
 main()
 
 
