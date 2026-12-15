@@ -2010,8 +2010,8 @@ def brand_font():
         # Кнопка «← Карта сайта»: зелёная, рамка 2px, тень, курсив, белым по зелёному.
         ".st-key-brand_row button {"
         "  width: 100% !important;"
-        "  height: 100% !important;"
-        "  min-height: 46px !important;"
+        "  height: calc(clamp(24px, 1.9vw, 32px) * 1.05 + 14px) !important;"
+        "  min-height: 0 !important;"
         "  padding: 0 10px !important;"
         "  background: #2E9E4F !important;"
         "  color: #FFFFFF !important;"
