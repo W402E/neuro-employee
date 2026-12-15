@@ -44,8 +44,14 @@ recognition.py   текст с фото и скана (Tesseract, 4 поворо
 codes.py         QR, штрих-коды, сверка кодов по классификаторам
 glossary.py      библиотека сокращений с вариантами значений
 layout_editor.py редактор раскладки
+settings.py      настройки из окружения (OLLAMA_URL, DATA_DIR, TEMP_DIR и др.)
+limits.py        лимиты обработки: страницы, DPI, таймаут OCR
+document_io.py   чтение загрузки: тип по сигнатуре, размер, временный файл
+logging_utils.py журнал без содержимого документов
 data/            knowledge_base.json · okud_codes.json · abbreviations.json ·
                  forms.json · schema.json · laws/
+tests/           pytest-проверки (config, env, коды, поиск, цитаты, ПДн, сеть, файлы)
+tools/           check_all.py и одноразовые скрипты (oneoff/)
 ```
 
 Правило дома: **модель предлагает — правило решает**. Модель читает и формулирует,
