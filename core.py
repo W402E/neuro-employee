@@ -95,6 +95,8 @@ def search_base(question, records, limit=4, engine=ENGINE_URL):
     question_words = {word for word in stem_words(question) if word not in STOP_STEMS}
     if not question_words:
         question_words = stem_words(question)
+    if not question_words:
+        return []
     record_words = [stem_words(record["text"]) for record in records]
     total = max(1, len(records))
     weights = {}
