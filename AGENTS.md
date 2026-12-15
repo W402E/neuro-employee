@@ -57,7 +57,7 @@ python -m pytest -q
 
 Готово, когда все команды возвращают 0, `check_base.py` — 19 из 19, `test_selfcheck.py` —
 «провалено: 0», `pytest` зелёный. Для браузерной проверки страниц без браузера:
-`python _прогон_страниц.py` (ожидается 14 из 14 без ошибок).
+`python tools\run_oneoff.py _прогон_страниц.py` (ожидается 14 из 14 без ошибок).
 
 Установка — только в `venv` внутри проекта: `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`.
 
