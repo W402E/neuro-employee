@@ -1,0 +1,14 @@
+server.address = None
+server.headless = False
+server.fileWatcherType = 'auto'
+server.maxUploadSize = 25
+browser.gatherUsageStats = True
+logger.level = 'info'
+client.showErrorDetails = 'full'
+client.toolbarMode = 'auto'
+client.disableDataExport = False
+theme.base = 'light'
+theme.primaryColor = None
+theme.backgroundColor = None
+theme.secondaryBackgroundColor = None
+theme.textColor = None
