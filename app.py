@@ -1890,9 +1890,19 @@ def metal_background():
 
 
 def brand_title():
-    """Заголовок титула: «ВеДОМости» — ДОМ крупнее и в тонком неоновом контуре."""
-    st.markdown('<div class="brand-title">Ве<span class="dom">ДОМ</span>ости</div>',
-                unsafe_allow_html=True)
+    """Заголовок титула: оригинальное «ВеДОМости» с титульного листа."""
+    logo = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "design", "logo-dom.png")
+    if os.path.exists(logo):
+        with open(logo, "rb") as handle:
+            encoded = base64.b64encode(handle.read()).decode("ascii")
+        st.markdown(
+            '<div class="brand-title"><span class="lit">Ве</span>'
+            '<img class="dom-img" alt="ДОМ" src="data:image/png;base64,%s">'
+            '<span class="lit">ости</span></div>' % encoded,
+            unsafe_allow_html=True)
+        return
+    st.markdown('<div class="brand-title">ВеДОМости</div>', unsafe_allow_html=True)
 
 
 def brand_plaque():
@@ -1947,14 +1957,9 @@ def brand_font():
         "  font-family: 'NSRegular';"
         "  font-size: 160px;"
         "  line-height: 0.95;"
-        "  color: #7a7f86;"
+        "  height: 185px;"
+        "  color: #4A4F55;"
         "  margin: 0 0 4px 0;"
-        "}"
-        ".brand-title .dom {"
-        "  font-size: 1.22em;"
-        "  color: transparent;"
-        "  -webkit-text-stroke: 1px #00e0ff;"
-        "  text-shadow: 0 0 6px rgba(0,224,255,.55), 0 0 18px rgba(0,224,255,.35);"
         "}"
         ".brand-sub {"
         "  display: inline-flex;"
@@ -1979,11 +1984,34 @@ def brand_font():
         "  vertical-align: middle;"
         "}"
         ".brand-line { margin: 0 0 6px 0; }"
+        ".st-key-brand_row {"
+        "  display: grid !important;"
+        "  grid-auto-flow: column;"
+        "  grid-auto-columns: 1fr;"
+        "  gap: 10px !important;"
+        "  align-items: stretch !important;"
+        "  width: max-content !important;"
+        "  margin: 6px 0 0 0 !important;"
+        "  padding: 0 !important;"
+        "}"
+        ".st-key-brand_row > div {"
+        "  width: 100% !important;"
+        "}"
+        ".st-key-brand_row .brand-sub {"
+        "  width: 100% !important;"
+        "  margin: 0 !important;"
+        "  box-sizing: border-box;"
+        "  justify-content: center;"
+        "}"
+        ".st-key-brand_row .stButton {"
+        "  width: 100% !important;"
+        "  height: 100% !important;"
+        "}"
         # Кнопка «← Карта сайта»: зелёная, рамка 2px, тень, курсив, белым по зелёному.
-        ".st-key-back_map button {"
-        "  width: 220px !important;"
-        "  height: 40px !important;"
-        "  min-height: 40px !important;"
+        ".st-key-brand_row button {"
+        "  width: 100% !important;"
+        "  height: 100% !important;"
+        "  min-height: 46px !important;"
         "  padding: 0 10px !important;"
         "  background: #2E9E4F !important;"
         "  color: #FFFFFF !important;"
@@ -1996,12 +2024,12 @@ def brand_font():
         "  font-size: 16px !important;"
         "  letter-spacing: 0.03em !important;"
         "}"
-        ".st-key-back_map button:hover {"
+        ".st-key-brand_row button:hover {"
         "  background: #268A43 !important;"
         "  color: #FFFFFF !important;"
         "  border-color: #000000 !important;"
         "}"
-        ".st-key-back_map button p {"
+        ".st-key-brand_row button p {"
         "  font-family: 'PT Serif', Georgia, serif !important;"
         "  font-style: italic !important;"
         "  font-weight: 700 !important;"
@@ -2013,6 +2041,25 @@ def brand_font():
         "}"
         "h1 { margin-top: 0 !important; }"
     )
+    pieces.append(r'''
+.brand-title .lit {
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.7));
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4OCcgaGVpZ2h0PSc1Nic+PGRlZnM+PGZpbHRlciBpZD0nZycgeD0nLTYwJScgeT0nLTYwJScgd2lkdGg9JzIyMCUnIGhlaWdodD0nMjIwJSc+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0nMS40Jy8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbGw9JyNmZmZmZmYnPjxyZWN0IHg9JzQnIHk9JzQnIHdpZHRoPScxMicgaGVpZ2h0PScxOScgcng9JzEnLz48cmVjdCB4PSc2NCcgeT0nNCcgd2lkdGg9JzEyJyBoZWlnaHQ9JzE5JyByeD0nMScvPjxyZWN0IHg9JzM0JyB5PSczNCcgd2lkdGg9JzEyJyBoZWlnaHQ9JzE5JyByeD0nMScvPjxyZWN0IHg9JzY0JyB5PSczNCcgd2lkdGg9JzEyJyBoZWlnaHQ9JzE5JyByeD0nMScvPjwvZz48ZyBmaWxsPScjYmRhNzVlJyBvcGFjaXR5PScuOCc+PHJlY3QgeD0nNScgeT0nNScgd2lkdGg9JzEwJyBoZWlnaHQ9JzE3JyByeD0nMScvPjxyZWN0IHg9JzY1JyB5PSc1JyB3aWR0aD0nMTAnIGhlaWdodD0nMTcnIHJ4PScxJy8+PHJlY3QgeD0nMzUnIHk9JzM1JyB3aWR0aD0nMTAnIGhlaWdodD0nMTcnIHJ4PScxJy8+PHJlY3QgeD0nNjUnIHk9JzM1JyB3aWR0aD0nMTAnIGhlaWdodD0nMTcnIHJ4PScxJy8+PC9nPjwvc3ZnPg=="), linear-gradient(#4A4F55, #4A4F55);
+  background-size: 0.367em 0.233em, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,.9);
+}
+.brand-title .dom-img {
+  height: 0.583em;
+  vertical-align: -0.038em;
+  margin: 0 0.012em;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.7));
+}
+''')
     st.html("<style>" + "".join(pieces) + "</style>")
 
 
@@ -2031,9 +2078,9 @@ def main():
         render = pages_2.get(page_2)
         if render is not None:
             brand_title()
-            brand_plaque()
-            # Кнопка возврата — под заголовком, зелёная, 220 × 40, со своей рамкой и тенью.
-            with st.container(key="back_map"):
+            # Плашка и кнопка возврата — в один ряд, одинаковые, зазор 10px.
+            with st.container(key="brand_row"):
+                brand_plaque()
                 if st.button("← Карта сайта", key="back_map_btn"):
                     go_to_page("home")
             st.divider()
