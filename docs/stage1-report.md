@@ -32,7 +32,9 @@
 - `stage1-ruff-2026-12-15.txt` — `ruff check .`: **All checks passed!**;
 - `stage1-cmd-log-2026-12-15.txt` — запуск через `ЗАПУСТИТЬ У СЕБЯ.cmd`: проверки OK, Ollama отвечает,
   Streamlit открыт на `http://127.0.0.1:8501`;
-- `pages-2026-12-15.txt` — 14 из 14 страниц без ошибок, без предупреждения `use_container_width`.
+- `pages-2026-12-15.txt` — 14 из 14 страниц без ошибок, без предупреждения `use_container_width`;
+- `cyrillic-path-pytest-2026-12-15.txt` — тесты из папки с русским именем (как CI-задача
+  `russian-path`): **54 passed** за 8,52 с.
 
 После запуска через cmd: слушает только `127.0.0.1:8501`, `/_stcore/health` → `ok`.
 
