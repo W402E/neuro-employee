@@ -1,0 +1,12 @@
+{
+  "doc_id": "damaged_02",
+  "type": "damaged",
+  "group": "damaged",
+  "pages": 1,
+  "fields": {},
+  "codes": [],
+  "expected_citations": [],
+  "expected_outcome": "reject",
+  "expected_error": "unsupported_type",
+  "notes": "неподдерживаемый файл: ожидается отказ unsupported_type"
+}

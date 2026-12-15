@@ -7,6 +7,7 @@ _okud_страница.html
 _запуск_*.txt
 _cmd_*.txt
 _scratch/
+tests/corpus_local/
 .venv/
 .pytest_cache/
 .ruff_cache/

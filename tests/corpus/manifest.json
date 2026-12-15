@@ -1,0 +1,254 @@
+{
+  "seed": 20261215,
+  "description": "Синтетический корпус ЖКХ-документов; без реальных персональных данных",
+  "counts": {
+    "pdf_text": 10,
+    "scan": 8,
+    "photo": 6,
+    "qr": 3,
+    "incomplete": 3,
+    "damaged": 2,
+    "wrong_type": 2,
+    "total": 34
+  },
+  "documents": [
+    {
+      "doc_id": "pdf_text_01",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_01.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_02",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_02.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_03",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_03.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_04",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_04.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_05",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_05.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_06",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_06.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_07",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_07.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_08",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_08.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_09",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_09.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "pdf_text_10",
+      "category": "pdf_text",
+      "group": "text",
+      "file": "pdf_text/pdf_text_10.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_300_01",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_300_01_clean.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_300_02",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_300_02_noisy.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_300_03",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_300_03_clean.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_300_04",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_300_04_noisy.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_150_05",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_150_05_clean.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_150_06",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_150_06_noisy.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_150_07",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_150_07_clean.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "scan_150_08",
+      "category": "scan",
+      "group": "scan",
+      "file": "scans/scan_150_08_noisy.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_01",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_01.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_02",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_02.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_03",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_03.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_04",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_04.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_05",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_05.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "photo_06",
+      "category": "photo",
+      "group": "photo",
+      "file": "photos/photo_06.jpg",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "qr_01",
+      "category": "qr",
+      "group": "text",
+      "file": "qr/qr_01.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "qr_02",
+      "category": "qr",
+      "group": "text",
+      "file": "qr/qr_02.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "qr_03",
+      "category": "qr",
+      "group": "text",
+      "file": "qr/qr_03.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "incomplete_01",
+      "category": "incomplete",
+      "group": "text",
+      "file": "incomplete/incomplete_01.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "incomplete_02",
+      "category": "incomplete",
+      "group": "text",
+      "file": "incomplete/incomplete_02.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "incomplete_03",
+      "category": "incomplete",
+      "group": "text",
+      "file": "incomplete/incomplete_03.pdf",
+      "outcome": "ok"
+    },
+    {
+      "doc_id": "damaged_01",
+      "category": "damaged",
+      "group": "damaged",
+      "file": "damaged/damaged_01.pdf",
+      "outcome": "reject"
+    },
+    {
+      "doc_id": "damaged_02",
+      "category": "damaged",
+      "group": "damaged",
+      "file": "damaged/damaged_02.bin",
+      "outcome": "reject"
+    },
+    {
+      "doc_id": "wrong_type_01",
+      "category": "wrong_type",
+      "group": "wrong_type",
+      "file": "wrong_type/wrong_01.txt",
+      "outcome": "reject"
+    },
+    {
+      "doc_id": "wrong_type_02",
+      "category": "wrong_type",
+      "group": "wrong_type",
+      "file": "wrong_type/wrong_02.csv",
+      "outcome": "reject"
+    }
+  ]
+}

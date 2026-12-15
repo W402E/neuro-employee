@@ -1,0 +1,12 @@
+{
+  "doc_id": "wrong_type_01",
+  "type": "wrong_type",
+  "group": "wrong_type",
+  "pages": 1,
+  "fields": {},
+  "codes": [],
+  "expected_citations": [],
+  "expected_outcome": "reject",
+  "expected_error": "unsupported_type",
+  "notes": "текст вместо документа: ожидается отказ unsupported_type"
+}

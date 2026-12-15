@@ -1,0 +1,59 @@
+{
+  "doc_id": "incomplete_02",
+  "type": "incomplete",
+  "group": "text",
+  "pages": 1,
+  "fields": {
+    "inn": {
+      "value": "0000000000",
+      "page": 1,
+      "bbox": null
+    },
+    "kpp": {
+      "value": "000001001",
+      "page": 1,
+      "bbox": null
+    },
+    "total": {
+      "value": "555,55",
+      "page": 1,
+      "bbox": null
+    },
+    "period": {
+      "value": "Июль 2026",
+      "page": 1,
+      "bbox": null
+    },
+    "address": {
+      "value": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+      "page": 1,
+      "bbox": null
+    }
+  },
+  "codes": [
+    {
+      "code": "ИНН",
+      "value": "0000000000",
+      "valid": true
+    },
+    {
+      "code": "КПП",
+      "value": "000001001",
+      "valid": true
+    },
+    {
+      "code": "БИК",
+      "value": "040000000",
+      "valid": true
+    },
+    {
+      "code": "ОГРН",
+      "value": "0000000000000",
+      "valid": true
+    }
+  ],
+  "expected_citations": [],
+  "expected_outcome": "ok",
+  "expected_error": null,
+  "notes": "неполный документ; нет полей: recipient, account"
+}

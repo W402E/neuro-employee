@@ -1,0 +1,69 @@
+{
+  "doc_id": "scan_150_08",
+  "type": "scan",
+  "group": "scan",
+  "pages": 1,
+  "fields": {
+    "recipient": {
+      "value": "ООО «Демо-Сервис»",
+      "page": 1,
+      "bbox": null
+    },
+    "inn": {
+      "value": "0000000000",
+      "page": 1,
+      "bbox": null
+    },
+    "kpp": {
+      "value": "000001001",
+      "page": 1,
+      "bbox": null
+    },
+    "account": {
+      "value": "40702810000000000000",
+      "page": 1,
+      "bbox": null
+    },
+    "total": {
+      "value": "1 234,56",
+      "page": 1,
+      "bbox": null
+    },
+    "period": {
+      "value": "Январь 2026",
+      "page": 1,
+      "bbox": null
+    },
+    "address": {
+      "value": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+      "page": 1,
+      "bbox": null
+    }
+  },
+  "codes": [
+    {
+      "code": "ИНН",
+      "value": "0000000000",
+      "valid": true
+    },
+    {
+      "code": "КПП",
+      "value": "000001001",
+      "valid": true
+    },
+    {
+      "code": "БИК",
+      "value": "040000000",
+      "valid": true
+    },
+    {
+      "code": "ОГРН",
+      "value": "0000000000000",
+      "valid": true
+    }
+  ],
+  "expected_citations": [],
+  "expected_outcome": "ok",
+  "expected_error": null,
+  "notes": "скан 150 dpi, с шумом"
+}

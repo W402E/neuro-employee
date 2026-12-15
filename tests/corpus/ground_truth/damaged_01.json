@@ -1,0 +1,12 @@
+{
+  "doc_id": "damaged_01",
+  "type": "damaged",
+  "group": "damaged",
+  "pages": 1,
+  "fields": {},
+  "codes": [],
+  "expected_citations": [],
+  "expected_outcome": "reject",
+  "expected_error": "empty_pdf",
+  "notes": "пустой/неполный PDF без страниц: ожидается отказ empty_pdf"
+}

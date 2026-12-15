@@ -1,0 +1,54 @@
+{
+  "doc_id": "incomplete_03",
+  "type": "incomplete",
+  "group": "text",
+  "pages": 1,
+  "fields": {
+    "recipient": {
+      "value": "ТСЖ «Тестовый двор»",
+      "page": 1,
+      "bbox": null
+    },
+    "kpp": {
+      "value": "000001001",
+      "page": 1,
+      "bbox": null
+    },
+    "account": {
+      "value": "40702810000000000000",
+      "page": 1,
+      "bbox": null
+    },
+    "total": {
+      "value": "899,90",
+      "page": 1,
+      "bbox": null
+    },
+    "period": {
+      "value": "Август 2026",
+      "page": 1,
+      "bbox": null
+    }
+  },
+  "codes": [
+    {
+      "code": "КПП",
+      "value": "000001001",
+      "valid": true
+    },
+    {
+      "code": "БИК",
+      "value": "040000000",
+      "valid": true
+    },
+    {
+      "code": "ОГРН",
+      "value": "0000000000000",
+      "valid": true
+    }
+  ],
+  "expected_citations": [],
+  "expected_outcome": "ok",
+  "expected_error": null,
+  "notes": "неполный документ; нет полей: address, inn"
+}
