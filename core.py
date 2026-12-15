@@ -12,16 +12,18 @@ import re
 import sys
 import urllib.request
 
+import settings
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:      # noqa: BLE001
     pass
 
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-BASE_PATH = os.path.join(MODULE_DIR, "data", "knowledge_base.json")
-ENGINE_URL = "http://127.0.0.1:11434"
-TEXT_MODEL = "qwen2.5:3b"
-VECTOR_MODEL = "bge-m3"
+BASE_PATH = os.path.join(settings.data_dir(), "knowledge_base.json")
+ENGINE_URL = settings.ollama_url()
+TEXT_MODEL = settings.ollama_text_model()
+VECTOR_MODEL = settings.ollama_vector_model()
 
 
 # ---------------------------------------------------------------------------------- база знаний

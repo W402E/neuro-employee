@@ -17,9 +17,11 @@ import json
 import os
 import sys
 
+import settings
+
 MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-SCHEMA_PATH = os.path.join(MODULE_DIR, "data", "schema.json")
-DATA_DIR = os.path.join(MODULE_DIR, "data")
+SCHEMA_PATH = os.path.join(settings.data_dir(), "schema.json")
+DATA_DIR = settings.data_dir()
 
 REQUIRED_RECORD_FIELDS = ("document", "clause", "text")
 REQUIRED_DOC_FIELDS = ("label", "file", "kind", "short", "topic")

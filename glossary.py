@@ -24,13 +24,14 @@ import re
 import sys
 import time
 
+import settings
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:      # noqa: BLE001
     pass
 
-MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_PATH = os.path.join(MODULE_DIR, "data", "abbreviations.json")
+DEFAULT_PATH = os.path.join(settings.data_dir(), "abbreviations.json")
 
 
 _GLOSSARY_CACHE = {}

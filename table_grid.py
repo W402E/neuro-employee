@@ -32,6 +32,7 @@ import cv2
 import numpy as np
 
 import recognition
+import settings
 
 MAX_SIDE = 2000          # длинная сторона рабочей копии, px
 MIN_LINES = 3            # меньше трёх линий по любой оси — не таблица (нужно ≥ 2 строк)
@@ -159,7 +160,7 @@ def find_table(path, max_cells=MAX_CELLS):
     if row_count * column_count > max_cells:
         return None
     cells = []
-    work_dir = tempfile.mkdtemp(prefix="grid_")
+    work_dir = tempfile.mkdtemp(prefix="grid_", dir=settings.temp_dir())
     number = 0
     try:
         for row in range(row_count):
@@ -281,7 +282,7 @@ def compare(recognized, expected, threshold=0.7):
 
 
 if __name__ == "__main__":
-    folder = tempfile.mkdtemp(prefix="grid_test_")
+    folder = tempfile.mkdtemp(prefix="grid_test_", dir=settings.temp_dir())
     sample_path = os.path.join(folder, "sample.png")
     expected = make_sample(sample_path)
     print("тестовая таблица: %d × %d, файл %s" % (len(expected), len(expected[0]), sample_path))

@@ -13,13 +13,14 @@ import os
 import re
 import sys
 
+import settings
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:      # noqa: BLE001
     pass
 
-MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-OKUD_PATH = os.path.join(MODULE_DIR, "data", "okud_codes.json")
+OKUD_PATH = os.path.join(settings.data_dir(), "okud_codes.json")
 
 # Сколько цифр в коде и что это за код.
 FORMATS = {

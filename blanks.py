@@ -15,8 +15,9 @@ import html
 import os
 import re
 
-MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-LAWS_DIR = os.path.join(MODULE_DIR, "data", "laws")
+import settings
+
+LAWS_DIR = os.path.join(settings.data_dir(), "laws")
 
 APPENDIX_START = re.compile(
     r'(?i)^\s*"?\s*приложение\s*(?:N|№)\s*(\d+(?:\(?\d\)?)?)(?:\s+(\d)\b)?')

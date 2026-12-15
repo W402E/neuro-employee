@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+import settings
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:      # noqa: BLE001
@@ -26,9 +28,10 @@ ROTATIONS = (0, 90, 180, 270)
 
 
 def tesseract_path():
-    """Где лежит Тесеракт: сначала обычный путь установки, потом PATH."""
-    for candidate in TESSERACT_CANDIDATES:
-        if os.path.exists(candidate):
+    """Где лежит Тесеракт: сначала путь из окружения, потом обычные варианты."""
+    candidates = (settings.tesseract_path(),) + TESSERACT_CANDIDATES
+    for candidate in candidates:
+        if candidate and os.path.exists(candidate):
             return candidate
     return None
 
@@ -55,7 +58,7 @@ def _ocr_once(path, page, pixels, mode, angle):
     binary = tesseract_path()
     if not binary:
         return ""
-    work_dir = tempfile.mkdtemp(prefix="ocr_")
+    work_dir = tempfile.mkdtemp(prefix="ocr_", dir=settings.temp_dir())
     image_path = os.path.join(work_dir, "page.png")
     base_path = os.path.join(work_dir, "text")
     try:
@@ -110,7 +113,7 @@ def read_page_best(path, page=1, pixels=TARGET_PIXELS, mode="3"):
 
 def orientation_angle_image(payload):
     """Угол текста по байтам картинки. Временный файл удаляется сразу."""
-    handle, path = tempfile.mkstemp(suffix=".png")
+    handle, path = tempfile.mkstemp(suffix=".png", dir=settings.temp_dir())
     try:
         with os.fdopen(handle, "wb") as stream:
             stream.write(payload)

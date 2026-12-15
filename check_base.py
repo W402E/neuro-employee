@@ -18,9 +18,9 @@ import os
 import re
 
 import laws
+import settings
 
-MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-BASE_PATH = os.path.join(MODULE_DIR, "data", "knowledge_base.json")
+BASE_PATH = os.path.join(settings.data_dir(), "knowledge_base.json")
 
 TYPOGRAPHY = {
     "ё": "е", "Ё": "Е",

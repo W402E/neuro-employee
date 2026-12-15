@@ -41,6 +41,7 @@ import title_page            # noqa: E402
 import recognition         # noqa: E402
 import doc_fields          # noqa: E402
 import table_grid          # noqa: E402
+import settings            # noqa: E402
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
 
@@ -171,7 +172,7 @@ def read_document(uploaded):
     pages = [{"page": 1, "text": "…"}] — так же, как в остальных модулях.
     """
     suffix = os.path.splitext(uploaded.name)[1].lower()
-    handle, path = tempfile.mkstemp(suffix=suffix)
+    handle, path = tempfile.mkstemp(suffix=suffix, dir=settings.temp_dir())
     with os.fdopen(handle, "wb") as file_handle:
         file_handle.write(uploaded.getvalue())
 
@@ -1742,7 +1743,8 @@ def parse_receipt_ui(content, name_2):
     import tempfile                           # noqa: PLC0415
 
     suffix_2 = ".pdf" if str(name_2).lower().endswith(".pdf") else ".jpg"
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix_2)
+    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix_2,
+                                            dir=settings.temp_dir())
     try:
         temp_file.write(content)
         temp_file.close()

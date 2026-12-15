@@ -18,8 +18,9 @@ r"""LAWS — законы, по которым идёт поиск: карточ
 import os
 import re
 
-MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
-LAWS_DIR = os.path.join(MODULE_DIR, "data", "laws")
+import settings
+
+LAWS_DIR = os.path.join(settings.data_dir(), "laws")
 
 # Порядок карточек на экране: сначала жилищные правила, потом персональные данные.
 CATALOG = [
