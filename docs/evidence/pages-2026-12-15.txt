@@ -1,40 +1,40 @@
-2026-12-15 12:42:17.296 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:18.238 Please replace `st.components.v1.html` with `st.iframe`.
+2026-12-15 12:47:55.720 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:56.612 Please replace `st.components.v1.html` with `st.iframe`.
 
 `st.components.v1.html` will be removed after 2026-06-01.
-2026-12-15 12:42:18.240 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:18.683 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:19.409 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:19.993 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:20.559 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:20.954 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:21.349 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:21.767 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:22.163 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:22.587 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:22.996 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:23.451 Please replace `use_container_width` with `width`.
+2026-12-15 12:47:56.612 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:57.022 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:57.722 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:58.267 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:58.803 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:59.185 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:47:59.596 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:00.032 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:00.455 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:00.859 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:01.279 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:01.716 Please replace `use_container_width` with `width`.
 
 `use_container_width` will be removed after 2025-12-31.
 
 For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
-2026-12-15 12:42:23.956 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-15 12:42:24.490 Please replace `use_container_width` with `width`.
+2026-12-15 12:48:02.199 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:02.746 Please replace `use_container_width` with `width`.
 
 `use_container_width` will be removed after 2025-12-31.
 
 For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
-2026-12-15 12:42:24.493 Please replace `use_container_width` with `width`.
+2026-12-15 12:48:02.748 Please replace `use_container_width` with `width`.
 
 `use_container_width` will be removed after 2025-12-31.
 
 For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
-2026-12-15 12:42:25.440 Please replace `use_container_width` with `width`.
+2026-12-15 12:48:03.735 Please replace `use_container_width` with `width`.
 
 `use_container_width` will be removed after 2025-12-31.
 
 For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
-2026-12-15 12:42:25.446 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-15 12:48:03.743 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
 home       ошибок 0 | кнопок  0 | вкладок 0 | полей ввода  0 | загрузок 0
 doc        ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
 laws       ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0

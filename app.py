@@ -40,6 +40,7 @@ import sitemap             # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
 import doc_fields          # noqa: E402
+import document_io         # noqa: E402
 import table_grid          # noqa: E402
 import settings            # noqa: E402
 
@@ -164,49 +165,6 @@ def doc_fields_overlay(fields, text, qr_text="", doc_type=""):
                      "how": "из QR-кода" if entry.get("source") == "QR"
                             else "правило doc_fields: без служебных блоков"})
     return core.mark_values(kept)
-
-
-def read_document(uploaded):
-    """Прочитать загруженный файл: (pages, document_name, needs_ocr, temp_path).
-
-    pages = [{"page": 1, "text": "…"}] — так же, как в остальных модулях.
-    """
-    suffix = os.path.splitext(uploaded.name)[1].lower()
-    handle, path = tempfile.mkstemp(suffix=suffix, dir=settings.temp_dir())
-    with os.fdopen(handle, "wb") as file_handle:
-        file_handle.write(uploaded.getvalue())
-
-    pages, needs_ocr = [], False
-    if suffix == ".pdf":
-        try:
-            import pymupdf
-            document = pymupdf.open(path)
-            try:
-                for number, sheet in enumerate(document, 1):
-                    text = (sheet.get_text() or "").strip()
-                    pages.append({"page": number, "text": text})
-            finally:
-                document.close()
-            needs_ocr = sum(len(page["text"]) for page in pages) < 40
-        except Exception:      # noqa: BLE001
-            pages, needs_ocr = [], True
-    else:
-        pages, needs_ocr = [], True
-
-    if needs_ocr:
-        text, _ = recognition.read_page_best(path, 1)
-        pages = [{"page": 1, "text": text}]
-        needs_ocr = not text.strip()
-    return pages, uploaded.name, needs_ocr, path
-
-
-def _drop_temp(path):
-    """Удалить временный файл пользователя сразу после чтения: личные данные не храним."""
-    try:
-        if path and os.path.exists(path):
-            os.unlink(path)
-    except OSError:
-        pass
 
 
 def document_image(path, scale=1.0, shift_x=0.5, shift_y=0.5):
@@ -519,7 +477,11 @@ def tab_document():
                        "локальном запуске, где установлен Тесеракт.")
             return
         with st.spinner("Читаю документ…"):
-            pages, name, needs_ocr, path = read_document(uploaded)
+            try:
+                pages, name, needs_ocr, path = document_io.read_document(uploaded)
+            except document_io.DocumentError as problem:
+                st.error(problem.user_text())
+                return
         image = document_image(path) if path else None     # снимок — до удаления файла
     elif source == "Вставить текст":
         pasted = st.text_area("Текст документа", height=220,
@@ -543,7 +505,7 @@ def tab_document():
         image = document_image(path) if path and image is None else image
         if image is not None:
             st.image(image, caption="Загруженный снимок: сверьте глазами", use_container_width=True)
-        _drop_temp(path)
+        document_io.drop_temp(path)
         return
 
     with st.spinner("Разбираю документ…"):
@@ -563,7 +525,7 @@ def tab_document():
                     result["table"] = table_grid.find_table(path)
                 except Exception:      # noqa: BLE001 — сетка не нашлась: это не ошибка экрана
                     result["table"] = None
-            _drop_temp(path)                      # файл пользователя больше не нужен
+            document_io.drop_temp(path)           # файл пользователя больше не нужен
             path = None
         if needs_ocr:
             st.warning("В файле нет текстового слоя — читал распознаванием, качество зависит "

@@ -13,7 +13,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
+import limits
 import settings
 
 try:
@@ -51,7 +53,7 @@ def quality(text):
     return words * 2 + digits
 
 
-def _ocr_once(path, page, pixels, mode, angle):
+def _ocr_once(path, page, pixels, mode, angle, timeout=limits.OCR_TIMEOUT_SECONDS):
     """Одна страница (или картинка) в одном повороте. Пустая строка — если не вышло."""
     import pymupdf
 
@@ -66,7 +68,7 @@ def _ocr_once(path, page, pixels, mode, angle):
         try:
             sheet = document[page - 1]
             longest = max(sheet.rect.width, sheet.rect.height) or 1
-            factor = min(3.0, pixels / longest)
+            factor = limits.render_factor(longest, pixels)
             matrix = pymupdf.Matrix(factor, factor)
             if angle:
                 matrix = matrix.prerotate(angle)
@@ -74,7 +76,7 @@ def _ocr_once(path, page, pixels, mode, angle):
         finally:
             document.close()
         subprocess.run([binary, image_path, base_path, "-l", LANGUAGES, "--psm", mode],
-                       check=False, timeout=300,
+                       check=False, timeout=timeout,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         result_path = base_path + ".txt"
         if not os.path.exists(result_path):
@@ -103,8 +105,12 @@ def read_page(path, page=1, pixels=TARGET_PIXELS, mode="3"):
 def read_page_best(path, page=1, pixels=TARGET_PIXELS, mode="3"):
     """Текст страницы с выбором лучшего поворота. Возвращает (text, angle)."""
     best_text, best_angle, best_score = "", 0, -1
+    deadline = time.monotonic() + limits.OCR_TIMEOUT_SECONDS
     for angle in ROTATIONS:
-        text = _ocr_once(path, page, pixels, mode, angle)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        text = _ocr_once(path, page, pixels, mode, angle, timeout=remaining)
         score = quality(text)
         if score > best_score:
             best_text, best_angle, best_score = text, angle, score
