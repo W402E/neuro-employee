@@ -6,3 +6,6 @@ _резерв/
 _okud_страница.html
 _запуск_*.txt
 _scratch/
+.venv/
+.pytest_cache/
+.ruff_cache/
