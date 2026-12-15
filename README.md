@@ -53,7 +53,7 @@ data/            knowledge_base.json · okud_codes.json · abbreviations.json ·
 
 ## Проверка
 
-Самопроверки (pytest не нужен, код возврата 0 — всё зелёное):
+Самопроверки (код возврата 0 — всё зелёное):
 
 ```bash
 python test_selfcheck.py     # 41 проверка: коды, цитаты, набор, законы, квитанция, карта, таблица (в т.ч. реальный скриншот), поля, классификатор
@@ -63,21 +63,45 @@ python schema.py             # сверка набора с манифестом
 python laws.py               # каталог: файлы на месте, объёмы
 python blanks.py             # приложения по 8 документам
 python receipt.py "путь\к\квитанции.jpg"   # разбор квитанции
+python -m pytest -q          # тесты папки tests/ (нужен pytest из requirements-dev.txt)
 ```
 
-## Запуск локально
+## Запуск на Windows
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
+Нужен Python 3.10+. Всё ставится в отдельное окружение `venv` внутри папки проекта,
+глобальные пакеты не меняются.
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Для ответов большой модели нужен локальный движок **Ollama** (`http://127.0.0.1:11434`)
-с моделями `qwen2.5:3b` и `bge-m3`. Без движка приложение работает: читает документы, ищет
-по базе, показывает найденные пункты — только формулировку ответа не даёт.
+Приложение откроется на `http://127.0.0.1:8501`. Интерфейс и настройки — только на этом
+компьютере (см. `.streamlit/config.toml`).
 
-Для чтения фото нужен **Tesseract 5** (Windows: `C:\Program Files\Tesseract-OCR\tesseract.exe`).
-В облаке его нет — там работает текстовый слой PDF.
+**Ollama (локальные модели), по желанию.** Установите Ollama и скачайте модели один раз:
+
+```bat
+ollama pull qwen2.5:3b
+ollama pull bge-m3
+```
+
+Движок должен отвечать на `http://127.0.0.1:11434`. Без Ollama приложение работает:
+поля, поиск по базе, коды, бланки, расчёт — всё на месте; формулировку ответа модели
+заменяет понятное сообщение.
+
+**Tesseract 5 (распознавание фото), по желанию.** Установите в
+`C:\Program Files\Tesseract-OCR\tesseract.exe` или задайте `TESSERACT_PATH`.
+Без Tesseract читаются PDF с текстовым слоем и вставленный вручную текст; фото и сканы
+показывают понятное сообщение, а не падают.
+
+**Настройки.** Переменные окружения описаны в `.env.example`: `OLLAMA_URL`,
+`OLLAMA_TEXT_MODEL`, `OLLAMA_VECTOR_MODEL`, `TESSERACT_PATH`, `MAX_UPLOAD_MB`,
+`DATA_DIR`, `TEMP_DIR`, `LOG_LEVEL`. Приоритет: переменная окружения → значение по умолчанию.
+Сам файл `.env` приложение не читает — задавайте переменные в Windows/PowerShell или
+скопируйте значения оттуда вручную. На точные версии окружения есть `requirements.lock`
+(собран на Python 3.12.5 / Windows 15.12.2026).
 
 ## Чего в этой версии нет
 
