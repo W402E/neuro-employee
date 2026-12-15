@@ -505,7 +505,7 @@ def tab_document():
         )
         image = document_image(path) if path and image is None else image
         if image is not None:
-            st.image(image, caption="Загруженный снимок: сверьте глазами", use_container_width=True)
+            st.image(image, caption="Загруженный снимок: сверьте глазами", width="stretch")
         document_io.drop_temp(path)
         return
 
@@ -581,7 +581,7 @@ def tab_document():
                     "Где": "стр. %s, строка %s" % (item.get("page"), item.get("line")),
                     "Как найдено": item.get("how", ""),
                 })
-            st.dataframe(table, use_container_width=True, hide_index=True)
+            st.dataframe(table, width="stretch", hide_index=True)
             counts = core.sensitivity_summary(fields)
             if counts:
                 summary = " · ".join("%s: %d" % (core.SENSITIVITY[kind]["label"], count)
@@ -597,7 +597,7 @@ def tab_document():
                            "Проверка": item["verdict"],
                            "Как проверено": "арифметика" if item["reliable"] else "формат",
                            "Смысл": item["meaning"]} for item in result["checks"]],
-                         use_container_width=True, hide_index=True)
+                         width="stretch", hide_index=True)
 
         if result["abbreviations"]:
             st.markdown("### Сокращения в документе")
@@ -953,7 +953,7 @@ def laws_document(records):
         st.caption("Пункты в базе: %s · файл: %s"
                    % (laws.clauses_text(item, records) or "нет", item["file"]))
     with head_right:
-        if st.button("← Ко всем законам", use_container_width=True):
+        if st.button("← Ко всем законам", width="stretch"):
             close_law()
 
     # 1. титульный лист
@@ -985,7 +985,7 @@ def laws_document(records):
                     "строка %d" % piece["position"])
                 if st.button("%s · %s" % (where, piece["title"][:88]),
                              key="go_section_%s_%d" % (item["file"], number),
-                             use_container_width=True):
+                             width="stretch"):
                     if piece["is_page"]:
                         st.session_state["law_page"] = piece["position"]
                     else:
@@ -1021,13 +1021,13 @@ def laws_document(records):
                                ready_pdf,
                                file_name=blanks.file_name(item, number_2, "pdf"),
                                mime="application/pdf", type="primary",
-                               use_container_width=True,
+                               width="stretch",
                                key="blank_pdf_%s_%s" % (item["file"], number_2))
         else:
             st.download_button("Скачать выбранный бланк (HTML) — приложение № %s" % number_2,
                                blank_html(item["file"], number_2),
                                file_name=blanks.file_name(item, number_2, "html"),
-                               mime="text/html", type="primary", use_container_width=True,
+                               mime="text/html", type="primary", width="stretch",
                                key="blank_html_%s_%s" % (item["file"], number_2))
         with st.expander("Другие варианты скачивания"):
             st.caption("PDF и HTML — один и тот же лист, на бумаге они не различаются. PDF удобнее: "
@@ -1037,13 +1037,13 @@ def laws_document(records):
             with two:
                 st.download_button("Этот же бланк в HTML", blank_html(item["file"], number_2),
                                    file_name=blanks.file_name(item, number_2, "html"),
-                                   mime="text/html", use_container_width=True,
+                                   mime="text/html", width="stretch",
                                    key="blank_html2_%s_%s" % (item["file"], number_2))
             with three:
                 st.download_button("Все %d приложений сразу" % len(appendices),
                                    blank_all_html(item["file"]),
                                    file_name="%s — приложения.html" % item.get("short", "документ"),
-                                   mime="text/html", use_container_width=True,
+                                   mime="text/html", width="stretch",
                                    key="blank_all_%s" % item["file"])
         st.caption("В скачанном файле только сам бланк: номер приложения, заголовок, таблица, "
                    "примечания. Служебных фраз и панелей там нет. Ниже — выбранный лист.")
@@ -1056,7 +1056,7 @@ def laws_document(records):
     if not reader_ready:
         st.markdown("#### Реквизиты документа")
         st.dataframe([{"Показатель": name, "Значение": value} for name, value in model["rows"]],
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
     else:
         st.markdown("#### Реквизиты документа")
         st.caption("Показаны в правой колонке читалки: вид, номер, редакция, статус, публикация, "
@@ -1105,7 +1105,7 @@ def laws_scanned_document(item, phrase=""):
 
     navigation = st.columns([1, 2, 1, 2])
     with navigation[0]:
-        if st.button("◀ лист назад", use_container_width=True, disabled=page <= 1):
+        if st.button("◀ лист назад", width="stretch", disabled=page <= 1):
             st.session_state["law_page"] = page - 1
             st.rerun()
     with navigation[1]:
@@ -1115,7 +1115,7 @@ def laws_scanned_document(item, phrase=""):
             st.session_state["law_page"] = int(chosen)
             st.rerun()
     with navigation[2]:
-        if st.button("лист вперёд ▶", use_container_width=True, disabled=page >= total):
+        if st.button("лист вперёд ▶", width="stretch", disabled=page >= total):
             st.session_state["law_page"] = page + 1
             st.rerun()
     with navigation[3]:
@@ -1123,7 +1123,7 @@ def laws_scanned_document(item, phrase=""):
             with open(item["path"], "rb") as handle:
                 st.download_button("скачать весь документ (PDF)", handle.read(),
                                    file_name=item["file"], mime="application/pdf",
-                                   use_container_width=True)
+                                   width="stretch")
 
     width = 1400
     payload = law_page_png(item["file"], page, width)
@@ -1302,7 +1302,7 @@ def tab_glossary():
                      "Свои значения": "; ".join(item.get("meaning", "")
                                                 for item in entry.get("variants", [])) or "—",
                      "Источник": entry.get("source", "")})
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
     with st.form("add_abbreviation"):
         st.markdown("**Добавить своё значение** (прежние не затираются)")
@@ -1450,7 +1450,7 @@ def tab_about():
         {"Показатель": "Редакций актуально",
          "Значение": "%d из %d" % (actuality["ok"], actuality["possible"])},
     ]
-    st.dataframe(checks, use_container_width=True, hide_index=True)
+    st.dataframe(checks, width="stretch", hide_index=True)
 
     for item in verification.get("mismatches", []):
         st.error("Расхождение: №%d, %s, %s — %s"
@@ -1474,7 +1474,7 @@ def tab_about():
     ]
     for kind, size in sorted(folder["by_kind"].items(), key=lambda pair: -pair[1]):
         rows.append({"Показатель": "Вес файлов .%s" % kind, "Значение": size_text(size)})
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
     st.markdown("### Среда на этой машине")
     tesseract_ready = recognition.has_tesseract()
@@ -1499,7 +1499,7 @@ def tab_about():
          "Значение": ("отвечает: %s · поиск %s" % (core.TEXT_MODEL, core.VECTOR_MODEL))
          if engine_ready else "не отвечает — текст базы показывается без ответа модели"},
     ]
-    st.dataframe(environment, use_container_width=True, hide_index=True)
+    st.dataframe(environment, width="stretch", hide_index=True)
 
     st.markdown("### На каких машинах работает и что нужно установить")
     st.markdown(
@@ -1696,7 +1696,7 @@ def page_check():
         st.markdown("**Услуги и проверка**")
         table_2 = receipt.services_table(field)
         if table_2:
-            st.dataframe(table_2, use_container_width=True, hide_index=True)
+            st.dataframe(table_2, width="stretch", hide_index=True)
         else:
             st.caption("Строки услуг не распознались — покажите документ в разделе «Документ».")
     checks_2 = field.get("checks") or {}
@@ -1845,7 +1845,7 @@ def map_buttons(columns=4, prefix="map"):
                 label = "%d · %s (УК)" % (number_2, title_name)
             elif audience == "собственник":
                 label = "%d · %s (С)" % (number_2, title_name)
-            if st.button(label, key="%s_%s" % (prefix, key_2), use_container_width=True,
+            if st.button(label, key="%s_%s" % (prefix, key_2), width="stretch",
                          help=hint):
                 go_to_page(key_2)
 
