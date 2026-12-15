@@ -59,6 +59,10 @@ python -m pytest -q
 «провалено: 0», `pytest` зелёный. Для браузерной проверки страниц без браузера:
 `python tools\run_oneoff.py _прогон_страниц.py` (ожидается 14 из 14 без ошибок).
 
+Корпус этапа 2: `python tools\check_corpus.py` (состав и ПДн-проверка),
+`python tools\metrics.py` (метрики и отчёт в `docs/metrics/`). Реальные документы
+в `tests/corpus_local/` (вне git); синтетика — `tests/corpus/`.
+
 Установка — только в `venv` внутри проекта: `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`.
 
 ## Настройки
