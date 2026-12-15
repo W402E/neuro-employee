@@ -45,7 +45,9 @@ powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://127.0.
 
 echo.
 echo Открываю приложение в браузере: http://127.0.0.1:8501
-start "" "http://127.0.0.1:8501"
+if not defined NEURO_NO_BROWSER (
+  start "" "http://127.0.0.1:8501"
+)
 echo.
 echo Чтобы остановить — закройте это окно или нажмите Ctrl+C.
 echo.
