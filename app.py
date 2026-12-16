@@ -39,11 +39,17 @@ import schema              # noqa: E402
 import sitemap             # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
-import doc_fields          # noqa: E402
 import document_io         # noqa: E402
 import table_grid          # noqa: E402
 import settings            # noqa: E402
 import logging_utils       # noqa: E402
+from services import act_service  # noqa: E402
+from services.document_service import (  # noqa: E402
+    analyse_text as _analyse_text,
+    doc_fields_overlay,
+    qr_text,
+    trace_rows,
+)
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
 
@@ -85,88 +91,8 @@ def engine_available():
 
 @st.cache_data(show_spinner=False, max_entries=8)
 def analyse_text(pages, name):
-    """Разбор готового текста: вид, поля, коды, карточка, значимость."""
-    full_text = "\n".join(page["text"] for page in pages)
-    doc_type = core.document_type(full_text)
-    fields = core.extract_fields(pages, doc_type)
-    if len(fields) < 6:          # догадки — только когда правилами нашлось мало
-        fields += core.guess_fields(pages, fields, limit=6)
-    fields = core.mark_values(fields)
-    card = core.document_card(doc_type, fields, [])
-    blank = core.empty_form(full_text, fields)
-    checks = codes.check_text(full_text)
-    abbreviations = glossary.find_in_text(full_text)
-    return {"pages": pages, "text": full_text, "type": doc_type, "fields": fields,
-            "card": card, "blank": blank, "checks": checks,
-            "abbreviations": abbreviations, "name": name, "codes": []}
-
-
-# Поля, которые ведёт doc_fields: у старого разбора они убираются и заменяются.
-# «код (» — сырой текст QR/штрих-кода: теперь из QR берутся настоящие поля, а строка-дубль
-# с номером счёта в акте не нужна.
-DOC_OVERLAY_KEYS = ("инн", "кпп", "счёт", "счет", "получател", "адрес", "дата",
-                    "сумма", "к оплате", "итого", "период", "код (")
-
-DOC_OVERLAY_NAMES = {"inn": "ИНН", "kpp": "КПП", "account": "расчётный счёт",
-                     "recipient": "получатель", "address": "адрес",
-                     "total": "итого к оплате", "period": "расчётный период"}
-
-RECEIPT_WORDS = ("квитанц", "платёж", "платеж")
-
-
-def _qr_text(found):
-    """Текст QR-кода: он главнее бумажного текста (правило 4 в doc_fields)."""
-    for item in found or []:
-        if "QR" in str(item.get("format", "")).upper():
-            return item.get("text", "")
-    return ""
-
-
-def _money(value):
-    """2494.71 → «2 494,71» — так сумма читается человеком."""
-    return "{:,.2f}".format(float(value)).replace(",", " ").replace(".", ",")
-
-
-def doc_fields_overlay(fields, text, qr_text="", doc_type=""):
-    """Поля акта по новым правилам (08.12.2026).
-
-    Старый core.extract_fields не меняется. Его поля остаются, кроме тех, которые
-    ведёт doc_fields (коды, суммы, получатель, адрес, даты): их место занимает
-    новая логика — без служебных блоков, без «получателя-периода» и без обрезков.
-    Значение None в акт не попадает вовсе.
-    """
-    kept = []
-    for item in fields or []:
-        name = str(item.get("field", "")).lower()
-        if any(key in name for key in DOC_OVERLAY_KEYS):
-            continue
-        kept.append(item)
-    fresh = doc_fields.extract_fields(text or "", qr_text or "")
-    receipt = any(word in str(doc_type or "").lower() for word in RECEIPT_WORDS)
-    for key, title in DOC_OVERLAY_NAMES.items():
-        entry = fresh.get(key) or {}
-        value = entry.get("value")
-        if value is None:
-            continue
-        if key == "total":
-            value = _money(value)
-        if key == "recipient":
-            # Кавычки из QR — прямые; на экране и в акте они ёлочкой.
-            value = str(value)
-            if value.count('"') >= 2:
-                value = value.replace('"', "«", 1).replace('"', "»", 1)
-        if key == "period":
-            # Дата вида 13.11.2026 — это не расчётный период, а дата документа.
-            text_value = str(value)
-            looks_like_date = (len(text_value) == 10 and text_value[2] == "."
-                               and text_value[5] == ".")
-            if looks_like_date or not receipt:
-                title = "дата документа"
-        kept.append({"field": title, "value": str(value), "page": 1, "line": 0,
-                     "how": "из QR-кода" if entry.get("source") == "QR"
-                            else "правило doc_fields: без служебных блоков"})
-    return core.mark_values(kept)
-
+    """Кэш разбора; логика — в services.document_service."""
+    return _analyse_text(pages, name)
 
 def document_image(path, scale=1.0, shift_x=0.5, shift_y=0.5):
     """Картинка документа для показа.
@@ -513,7 +439,7 @@ def tab_document():
         result = analyse_text(pages, name)
         if path:
             found = codes.find_codes(path)
-            result["qr_text"] = _qr_text(found)
+            result["qr_text"] = qr_text(found)
             extra = codes.parse_codes(found)
             if extra:
                 result["fields"] = core.mark_values(result["fields"] + extra)
@@ -547,6 +473,7 @@ def tab_document():
     result["card"] = core.document_card(result["type"], result["fields"],
                                         result.get("codes") or [])
 
+    st.caption("**Черновик. Требует проверки сотрудником.**")
     left, right = st.columns((3, 2))
     fields = result["fields"]
     card = result["card"]
@@ -582,6 +509,9 @@ def tab_document():
                     "Как найдено": item.get("how", ""),
                 })
             st.dataframe(table, width="stretch", hide_index=True)
+            with st.expander("Трассировка: откуда взято каждое поле"):
+                st.dataframe(trace_rows(fields, result.get("checks")),
+                             width="stretch", hide_index=True)
             counts = core.sensitivity_summary(fields)
             if counts:
                 summary = " · ".join("%s: %d" % (core.SENSITIVITY[kind]["label"], count)
@@ -609,7 +539,7 @@ def tab_document():
                             sum(1 for symbol in result["text"] if symbol.isdigit()))):
             st.code(result["text"][:4000] or "текст не распознан")
 
-        act = core.build_act_text(fields, name, masks)
+        act = act_service.build_act(fields, name, masks)
         st.download_button("Скачать черновик акта (TXT)", act,
                            file_name="act.txt", mime="text/plain")
 
@@ -1250,6 +1180,7 @@ def tab_laws():
             st.markdown("- **%s, %s** — %s" % (item["document"], item["clause"],
                                                item["text"][:240]))
         return
+    st.caption("**Черновик. Требует проверки сотрудником.**")
     if result["refusal"]:
         st.warning("В БАЗЕ НЕТ ОТВЕТА — это честный отказ. Система не стала придумывать. "
                    "Что ответила модель: %s" % result["answer"])
