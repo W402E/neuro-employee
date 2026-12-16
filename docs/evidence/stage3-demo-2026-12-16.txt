@@ -1,7 +1,6 @@
-2026-12-16 18:43:22.967 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 21:17:31.693 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
 exceptions: []
 radios: ['Показать пример']
 selectboxes: ['Демо-документ']
-Поля документа -> True
-Черновик. Требует проверки сотрудником -> True
-Трассировка -> False
+expanders: ['Трассировка: откуда взято каждое поле', 'Что прочитано с документа (230 знаков, 73 цифр)']
+draft_captions: 1

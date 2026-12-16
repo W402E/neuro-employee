@@ -40,3 +40,16 @@ def test_app_page_document_without_ollama_and_tesseract(monkeypatch):
     test.query_params["page"] = "doc"
     test.run()
     assert not test.exception, [str(item) for item in test.exception]
+
+
+def test_demo_mode_uses_corpus_and_shows_trace(monkeypatch):
+    monkeypatch.setenv("NEURO_DEMO", "1")
+    test = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
+    test.query_params["page"] = "doc"
+    test.run()
+    assert not test.exception, [str(item) for item in test.exception]
+    assert any(item.label == "Демо-документ" for item in test.selectbox)
+    labels = [getattr(item, "label", "") for item in test.expander]
+    assert any("Трассировка" in label for label in labels)
+    assert any("Черновик. Требует проверки сотрудником" in caption.value
+               for caption in test.caption)

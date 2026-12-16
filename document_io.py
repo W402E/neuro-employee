@@ -11,6 +11,10 @@ import settings
 
 LOGGER = logging_utils.get_logger("document")
 
+# Временная папка документа живёт до drop_temp: так путь можно показать, а потом
+# удалить и файл, и папку. Ошибка удаления не роняет приложение.
+_TEMP_DIRS = {}
+
 
 class DocumentError(Exception):
     """Понятная ошибка чтения документа: код, текст для человека и совет."""
@@ -49,12 +53,18 @@ def _suffix(kind):
 
 
 def drop_temp(path):
-    """Удалить временный файл документа; ошибка удаления не роняет приложение."""
+    """Удалить временный файл и его папку; ошибка удаления не роняет приложение."""
     try:
         if path and os.path.exists(path):
             os.unlink(path)
     except OSError:
         pass
+    holder = _TEMP_DIRS.pop(path, None)
+    if holder is not None:
+        try:
+            holder.cleanup()
+        except OSError:
+            pass
 
 
 def _elapsed_ms(started):
@@ -85,9 +95,11 @@ def read_document(uploaded):
                 "Файл не похож на PDF или картинку (JPG, PNG, TIFF, WEBP).",
                 "Проверьте тип файла и загрузите PDF или снимок документа.")
 
-        handle, path = tempfile.mkstemp(suffix=_suffix(kind), dir=settings.temp_dir())
+        temp_dir = tempfile.TemporaryDirectory(prefix="neuro_", dir=settings.temp_dir())
+        path = os.path.join(temp_dir.name, "document" + _suffix(kind))
+        _TEMP_DIRS[path] = temp_dir
         try:
-            with os.fdopen(handle, "wb") as file_handle:
+            with open(path, "wb") as file_handle:
                 file_handle.write(data)
 
             pages, needs_ocr = [], False
