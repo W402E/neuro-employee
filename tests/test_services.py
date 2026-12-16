@@ -23,9 +23,11 @@ def test_trace_rows_include_fields_and_codes():
           "how": "правило"}],
         [{"code": "ИНН", "value": "0000000000", "verdict": "контрольный разряд верный",
           "reliable": True}],
+        pages=[{"page": 1, "text": "Квитанция\nИНН 0000000000"}],
     )
     assert len(rows) == 2
     assert rows[0]["Поле"] == "ИНН"
+    assert rows[0]["Фрагмент"] == "ИНН 0000000000"
     assert rows[0]["Правило"] == "правило"
     assert rows[1]["Итог"] == "контрольный разряд верный"
 

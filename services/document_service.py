@@ -84,8 +84,11 @@ def doc_fields_overlay(fields, text, qr_text="", doc_type=""):
     return core.mark_values(kept)
 
 
-def trace_rows(fields, checks=()):
-    """Трассировка: что найдено, где, каким правилом и с каким итогом."""
+def trace_rows(fields, checks=(), pages=None):
+    """Трассировка: что найдено, где (страница и фрагмент), правилом и с итогом."""
+    page_lines = {}
+    for page in pages or []:
+        page_lines[page.get("page")] = (page.get("text") or "").splitlines()
     rows = []
     for item in fields or []:
         model = DocumentField(
@@ -95,8 +98,13 @@ def trace_rows(fields, checks=()):
             kind=str(item.get("kind", "")), how=str(item.get("how", "")),
             label=str(item.get("label", "")),
         )
+        fragment = ""
+        lines = page_lines.get(model.page) or []
+        if model.line and 1 <= model.line <= len(lines):
+            fragment = lines[model.line - 1].strip()[:160]
         rows.append({"Поле": model.name, "Значение": model.value,
                      "Место": "стр. %s, строка %s" % (model.page, model.line),
+                     "Фрагмент": fragment,
                      "Правило": model.how, "Итог": "найдено"})
     for item in checks or []:
         verdict = str(item.get("verdict", ""))

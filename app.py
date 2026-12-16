@@ -534,7 +534,7 @@ def tab_document():
                 })
             st.dataframe(table, width="stretch", hide_index=True)
             with st.expander("Трассировка: откуда взято каждое поле"):
-                st.dataframe(trace_rows(fields, result.get("checks")),
+                st.dataframe(trace_rows(fields, result.get("checks"), result.get("pages")),
                              width="stretch", hide_index=True)
             counts = core.sensitivity_summary(fields)
             if counts:
