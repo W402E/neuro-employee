@@ -19,6 +19,7 @@ r"""NEURO-EMPLOYEE — фронтенд на Streamlit (English identifiers, 23.
 """
 import base64
 import importlib
+import io
 import os
 import platform
 import sys
@@ -393,6 +394,7 @@ def tab_document():
 
     source = st.radio("Откуда берём документ",
                       options=["Файл", "Вставить текст", "Показать пример"],
+                      index=2 if os.environ.get("NEURO_DEMO") == "1" else 0,
                       horizontal=True)
 
     pages, name, needs_ocr, path, image = [], "", False, None, None
@@ -418,9 +420,31 @@ def tab_document():
             return
         pages, name = [{"page": 1, "text": pasted}], "текст, вставленный вручную"
     else:
-        st.caption("Это встроенный пример акта проверки вентиляционных каналов — чтобы увидеть, "
-                   "как работает разбор, без подготовки файла.")
-        pages, name = [{"page": 1, "text": DEMO_DOCUMENT}], "пример: акт проверки вентканалов"
+        if os.environ.get("NEURO_DEMO") == "1":
+            demo_files = {
+                "Квитанция с текстом": "pdf_text/pdf_text_01.pdf",
+                "Квитанция с QR": "qr/qr_01.pdf",
+                "Квитанция с ошибкой ИНН": "pdf_text/pdf_text_04.pdf",
+            }
+            demo_choice = st.selectbox("Демо-документ", list(demo_files))
+            demo_path = os.path.join(app_root(), "tests", "corpus", demo_files[demo_choice])
+            if not os.path.exists(demo_path):
+                st.error("Демо-документ не найден: " + demo_path)
+                return
+            with open(demo_path, "rb") as handle:
+                demo_upload = io.BytesIO(handle.read())
+            demo_upload.name = os.path.basename(demo_path)
+            with st.spinner("Читаю демо-документ…"):
+                try:
+                    pages, name, needs_ocr, path = document_io.read_document(demo_upload)
+                except document_io.DocumentError as problem:
+                    st.error(problem.user_text())
+                    return
+            image = document_image(path) if path else None
+        else:
+            st.caption("Это встроенный пример акта проверки вентиляционных каналов — чтобы увидеть, "
+                       "как работает разбор, без подготовки файла.")
+            pages, name = [{"page": 1, "text": DEMO_DOCUMENT}], "пример: акт проверки вентканалов"
 
     if not any(page["text"].strip() for page in pages):
         st.error(
@@ -1553,6 +1577,7 @@ def page_calc(short=False, prefix="calc"):
                "газ и содержание жилья — с тарифами из официальных актов.")
     if not short:
         st.caption("Адрес: карта сайта → «Расчёт за месяц».")
+    st.caption("**Черновик. Требует проверки сотрудником.**")
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -1561,26 +1586,20 @@ def parse_receipt_ui(content, name_2):
 
     Личные данные не сохраняются программой: файл живёт только на время чтения.
     """
-    import pathlib                            # noqa: PLC0415
     import tempfile                           # noqa: PLC0415
 
     suffix_2 = ".pdf" if str(name_2).lower().endswith(".pdf") else ".jpg"
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix_2,
-                                            dir=settings.temp_dir())
-    try:
-        temp_file.write(content)
-        temp_file.close()
-        text_2, _angle = recognition.read_page_best(temp_file.name)
-        if not text_2 or len(text_2.strip()) < 40:
-            return None
-        return receipt.parse_receipt(text_2)
-    except Exception:      # noqa: BLE001 — файл не прочитался: покажем понятный отказ
-        return None
-    finally:
+    with tempfile.TemporaryDirectory(prefix="neuro_receipt_", dir=settings.temp_dir()) as folder:
+        temp_path = os.path.join(folder, "receipt" + suffix_2)
         try:
-            os.unlink(temp_file.name)
-        except OSError:
-            pass
+            with open(temp_path, "wb") as handle:
+                handle.write(content)
+            text_2, _angle = recognition.read_page_best(temp_path)
+            if not text_2 or len(text_2.strip()) < 40:
+                return None
+            return receipt.parse_receipt(text_2)
+        except Exception:      # noqa: BLE001 — файл не прочитался: покажем понятный отказ
+            return None
 
 
 def page_check():
@@ -1652,6 +1671,7 @@ def page_check():
                    checks_2.get("services_found", 0)))
     st.caption("Дальше: сверить эти числа с расчётом (раздел «Расчёт за месяц») и, если "
                "расхождение есть, открыть «Заявление».")
+    st.caption("**Черновик. Требует проверки сотрудником.**")
 
 
 def page_claim():
@@ -1663,6 +1683,7 @@ def page_claim():
                 "3. Числа из расчёта подставим в поля — это следующий шаг, после сверки квитанции.")
     if st.button("Открыть список законов"):
         go_to_page("laws")
+    st.caption("**Черновик. Требует проверки сотрудником.**")
 
 
 def page_uk():
