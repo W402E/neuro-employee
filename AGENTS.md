@@ -35,7 +35,7 @@
 | Что | Путь |
 |---|---|
 | Код | `C:\Users\w4000\EIW_ЛАБ\english` |
-| Данные | `data/` (`knowledge_base.json`, `okud_codes.json`, `abbreviations.json`, `laws/`) |
+| Данные | `data/` (`knowledge_base.json`, `okud_codes.json`, `abbreviations.json`, `laws/`, `templates/`, `journal/`) |
 | Документы темы | `C:\EIW_OS\ПРОЕКТЫ\Диплом — нейро-сотрудник` |
 | Аудит и база этапа 0 | `docs/audit-baseline.md`, `docs/evidence/baseline-2026-12-15.txt` |
 | Ветка работы | `diploma/hardening`; точка отката — тег `pre-diploma` |

@@ -1,0 +1,30 @@
+{
+  "id": "order",
+  "title": "ПРЕДПИСАНИЕ",
+  "short": "предписание",
+  "number_prefix": "ПР",
+  "created": "2026-12-17",
+  "source": "рабочий шаблон проекта; не заменяет официальную форму; подписывает человек",
+  "description": "Предписание об устранении выявленных нарушений.",
+  "fields": [
+    {"key": "number", "label": "Номер", "auto": "number"},
+    {"key": "date", "label": "Дата", "auto": "date"},
+    {"key": "addressee", "label": "Кому адресовано", "from_document": ["организация", "получатель", "заказчик", "адресат"]},
+    {"key": "address", "label": "Адрес объекта", "from_document": ["адрес", "объект"]},
+    {"key": "basis", "label": "Основание", "from_document": ["основание", "нарушение", "договор"]},
+    {"key": "demand", "label": "Требование", "from_document": ["требование", "предписание", "устранить"]},
+    {"key": "deadline", "label": "Срок устранения", "from_document": ["срок", "дата"]},
+    {"key": "additional_total", "label": "Дополнительные услуги по расчёту, ₽", "from_calculation": "additional_total"},
+    {"key": "total", "label": "Всего по расчёту, ₽", "from_calculation": "total"}
+  ],
+  "paragraphs": [
+    "ПРЕДПИСАНИЕ № {number} от {date}",
+    "Кому: {addressee}",
+    "Адрес объекта: {address}",
+    "Основание: {basis}",
+    "Требование: {demand}",
+    "Срок устранения: {deadline}",
+    "Дополнительные услуги по расчёту: {additional_total} ₽; всего: {total} ₽.",
+    "Проект документа. Подписывает человек."
+  ]
+}

@@ -53,3 +53,4 @@ def test_demo_mode_uses_corpus_and_shows_trace(monkeypatch):
     assert any("Трассировка" in label for label in labels)
     assert any("Черновик. Требует проверки сотрудником" in caption.value
                for caption in test.caption)
+    assert test.session_state["last_document"]["fields"]

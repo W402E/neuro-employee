@@ -32,6 +32,15 @@ def test_trace_rows_include_fields_and_codes():
     assert rows[1]["Итог"] == "контрольный разряд верный"
 
 
+def test_additional_total_ignores_empty_names():
+    rows = [
+        {"Наименование": "Интернет", "Сумма, ₽": 500},
+        {"Наименование": "", "Сумма, ₽": 999},
+        {"Наименование": "Антенна", "Сумма, ₽": "120,5"},
+    ]
+    assert rules_service.additional_total(rows) == 620.5
+
+
 def test_act_service_returns_text():
     text = act_service.build_act(
         [{"field": "ИНН", "value": "0000000000", "page": 1, "line": 1}],

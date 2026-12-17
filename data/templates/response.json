@@ -1,0 +1,29 @@
+{
+  "id": "response",
+  "title": "ОТВЕТ НА ОБРАЩЕНИЕ",
+  "short": "ответ на обращение",
+  "number_prefix": "ОО",
+  "created": "2026-12-17",
+  "source": "рабочий шаблон проекта; не заменяет официальную форму; подписывает человек",
+  "description": "Ответ заявителю на обращение или жалобу.",
+  "fields": [
+    {"key": "number", "label": "Номер", "auto": "number"},
+    {"key": "date", "label": "Дата", "auto": "date"},
+    {"key": "applicant", "label": "Заявитель", "from_document": ["заявитель", "фио", "получатель", "организация"]},
+    {"key": "address", "label": "Адрес", "from_document": ["адрес", "объект"]},
+    {"key": "question", "label": "Вопрос", "from_document": ["обращение", "вопрос", "текст"]},
+    {"key": "answer", "label": "Ответ", "from_document": ["ответ", "результат", "заключение"]},
+    {"key": "utilities_total", "label": "Коммунальные услуги по расчёту, ₽", "from_calculation": "utilities_total"},
+    {"key": "additional_total", "label": "Дополнительные услуги по расчёту, ₽", "from_calculation": "additional_total"},
+    {"key": "total", "label": "Всего по расчёту, ₽", "from_calculation": "total"}
+  ],
+  "paragraphs": [
+    "ОТВЕТ НА ОБРАЩЕНИЕ № {number} от {date}",
+    "Заявитель: {applicant}",
+    "Адрес: {address}",
+    "Вопрос: {question}",
+    "Ответ: {answer}",
+    "По расчёту: коммунальные услуги {utilities_total} ₽, дополнительные {additional_total} ₽, всего {total} ₽.",
+    "Проект документа. Подписывает человек."
+  ]
+}

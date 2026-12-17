@@ -1,0 +1,30 @@
+{
+  "id": "inspection_act",
+  "title": "АКТ осмотра",
+  "short": "акт осмотра",
+  "number_prefix": "АО",
+  "created": "2026-12-17",
+  "source": "рабочий шаблон проекта; не заменяет официальную форму; подписывает человек",
+  "description": "Акт осмотра объекта по обращению или проверке.",
+  "fields": [
+    {"key": "number", "label": "Номер", "auto": "number"},
+    {"key": "date", "label": "Дата", "auto": "date"},
+    {"key": "address", "label": "Адрес объекта", "from_document": ["адрес", "объект"]},
+    {"key": "contractor", "label": "Исполнитель / организация", "from_document": ["организация", "исполнитель", "получатель"]},
+    {"key": "basis", "label": "Основание", "from_document": ["основание", "договор"]},
+    {"key": "violations", "label": "Выявленные нарушения", "from_document": ["нарушение", "замечание", "результат"]},
+    {"key": "conclusion", "label": "Заключение", "from_document": ["заключение", "вывод", "результат"]},
+    {"key": "volume", "label": "Объём по расчёту, м³", "from_calculation": "volume"},
+    {"key": "total", "label": "Всего по расчёту, ₽", "from_calculation": "total"}
+  ],
+  "paragraphs": [
+    "АКТ осмотра № {number} от {date}",
+    "Адрес объекта: {address}",
+    "Исполнитель: {contractor}",
+    "Основание: {basis}",
+    "Выявлено: {violations}",
+    "Заключение: {conclusion}",
+    "По расчёту: объём {volume} м³, всего {total} ₽.",
+    "Проект документа. Подписывает человек."
+  ]
+}

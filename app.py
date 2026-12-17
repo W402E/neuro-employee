@@ -25,6 +25,7 @@ import platform
 import sys
 import tempfile
 
+import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +45,7 @@ import document_io         # noqa: E402
 import table_grid          # noqa: E402
 import settings            # noqa: E402
 import logging_utils       # noqa: E402
-from services import act_service  # noqa: E402
+from services import act_service, docgen, rules_service  # noqa: E402
 from services.document_service import (  # noqa: E402
     analyse_text as _analyse_text,
     doc_fields_overlay,
@@ -496,8 +497,15 @@ def tab_document():
                                           result.get("qr_text", ""), result["type"])
     result["card"] = core.document_card(result["type"], result["fields"],
                                         result.get("codes") or [])
+    st.session_state["last_document"] = {
+        "name": name,
+        "type": result["type"],
+        "fields": result["fields"],
+    }
 
     st.caption("**Черновик. Требует проверки сотрудником.**")
+    if st.button("Собрать документ из этого разбора", key="to_docgen"):
+        go_to_page("claim")
     left, right = st.columns((3, 2))
     fields = result["fields"]
     card = result["card"]
@@ -1521,7 +1529,7 @@ def page_owner():
     st.subheader("Собственник: сколько обходится жильё")
     st.caption("Считает код, формулы — из ПП 354, приложение № 2. Тарифы берутся только из "
                "официальных таблиц (раздел «Тарифы и нормативы»), не из чужих сайтов.")
-    tabs_2 = st.tabs(["Расчёт за месяц", "Сверка квитанции", "Заявление", "Что будет дальше"])
+    tabs_2 = st.tabs(["Расчёт за месяц", "Сверка квитанции", "Заявление"])
     with tabs_2[0]:
         page_calc(short=True, prefix="owner")
     with tabs_2[1]:
@@ -1533,11 +1541,8 @@ def page_owner():
         st.info("Пока квитанции нет, раздел ждёт образца. Словами его не заполнить — "
                 "нужен настоящий файл или фото.")
     with tabs_2[2]:
-        st.markdown("**Заявление** — готовый бланк по расхождению.")
-        st.markdown("Бланки приложений уже собираются: откройте раздел **Бланки приложений** "
-                    "на странице закона и скачайте нужный лист (PDF).")
-        st.caption("Подстановка чисел из расчёта в бланк — следующий шаг, после сверки.")
-    with tabs_2[3]:
+        page_claim()
+    with st.expander("План развития"):
         st.markdown("* читать квитанцию и сверять её с расчётом;\n"
                     "* подставлять расхождение в заявление и печатать;\n"
                     "* считать перерасчёт за некачественную услугу по приложению № 1 "
@@ -1562,19 +1567,37 @@ def page_calc(short=False, prefix="calc"):
                 "**Тарифы и нормативы**. Придумывать тариф нельзя: это деньги.")
     st.markdown("### 2. Дополнительные услуги помещения — отдельный блок")
     st.caption("Это не коммунальные услуги: интернет, антенна, домофон, охрана, парковка. "
-               "Блок выделен отдельно и пока не считается — по слову пользователя: "
-               "«сейчас ими не занимаемся, сделай заглушку».")
-    st.info("**Заглушка.** Здесь появится таблица своих услуг: наименование, сумма, период. "
-            "Считать их будем отдельным столбцом, чтобы коммунальные и дополнительные "
-            "не смешивались. Пока суммы не вводятся и в итог не входят.")
+               "Коммунальные и дополнительные считаются отдельно и не смешиваются.")
+    default_extra = pd.DataFrame([{"Наименование": "", "Сумма, ₽": 0.0, "Период": ""}])
+    extra = st.data_editor(
+        default_extra,
+        num_rows="dynamic",
+        width="stretch",
+        key=prefix + "_extra",
+        column_config={"Сумма, ₽": st.column_config.NumberColumn(format="%.2f")},
+    )
+    additional_total = rules_service.additional_total(
+        extra.to_dict("records") if len(extra) else [])
     utilities = volume * tariff
+    total = utilities + additional_total
+    st.markdown("### 3. Итог")
     one, two, three = st.columns(3)
-    one.metric("Коммунальная услуга", "%.2f ₽" % utilities)
-    two.metric("Дополнительные услуги", "не считаются (заглушка)")
-    three.metric("Итого по коммунальной услуге", "%.2f ₽" % utilities)
+    one.metric("Коммунальные услуги", "%.2f ₽" % utilities)
+    two.metric("Дополнительные услуги", "%.2f ₽" % additional_total)
+    three.metric("Всего за месяц", "%.2f ₽" % total)
+    st.dataframe([{"Коммунальные услуги, ₽": round(utilities, 2),
+                   "Дополнительные услуги, ₽": round(additional_total, 2),
+                   "Всего за месяц, ₽": round(total, 2)}],
+                 width="stretch", hide_index=True)
+    st.session_state["last_calculation"] = {
+        "volume": round(volume, 2),
+        "tariff": round(tariff, 2),
+        "utilities_total": round(utilities, 2),
+        "additional_total": round(additional_total, 2),
+        "total": round(total, 2),
+    }
     st.caption("Числа складывает код, а не модель: что ввели — то и посчитано. "
-               "Полная сумма за месяц появится, когда в расчёт войдут вода, тепло, свет, "
-               "газ и содержание жилья — с тарифами из официальных актов.")
+               "Коммунальные и дополнительные услуги идут отдельными столбцами.")
     if not short:
         st.caption("Адрес: карта сайта → «Расчёт за месяц».")
     st.caption("**Черновик. Требует проверки сотрудником.**")
@@ -1675,22 +1698,90 @@ def page_check():
 
 
 def page_claim():
-    st.subheader("Заявление")
-    st.markdown("Заявление пишется по бланку из закона: номер бланка, шапка, поля — всё "
-                "берётся из приложений документа.")
-    st.markdown("1. Откройте **Законы** → нужный документ → **Бланки и таблицы приложений**.\n"
-                "2. Выберите бланк и скачайте PDF.\n"
-                "3. Числа из расчёта подставим в поля — это следующий шаг, после сверки квитанции.")
-    if st.button("Открыть список законов"):
-        go_to_page("laws")
-    st.caption("**Черновик. Требует проверки сотрудником.**")
+    """Заявление — вход в конструктор: шаблон, поля, сборка DOCX/PDF и журнал."""
+    st.subheader("Заявление · конструктор документов")
+    st.info("**Проект документа, подписывает человек.**")
+    try:
+        templates = docgen.load_templates()
+    except docgen.DocgenError as problem:
+        st.error(problem.user_text())
+        return
+    if not templates:
+        st.error("Шаблоны документов не найдены. Проверьте data/templates.")
+        return
+
+    st.markdown("### Шаг 1. Шаблон")
+    by_id = {item["id"]: item for item in templates}
+    template_id = st.selectbox("Какой документ собираем", list(by_id),
+                               format_func=lambda key: by_id[key]["title"],
+                               key="docgen_template")
+    document = st.session_state.get("last_document") or {}
+    calculation = st.session_state.get("last_calculation") or {}
+    if document:
+        st.caption("Разобранный документ: %s · %s." % (document.get("name", ""),
+                                                         document.get("type", "")))
+    else:
+        st.info("Разобранного документа пока нет. Откройте раздел «Документ» и разберите акт — "
+                "поля подставятся сюда. Пока доступны только номер, дата и расчёт.")
+    if calculation:
+        st.caption("Последний расчёт: коммунальные %.2f ₽, дополнительные %.2f ₽, всего %.2f ₽."
+                   % (float(calculation.get("utilities_total", 0)),
+                      float(calculation.get("additional_total", 0)),
+                      float(calculation.get("total", 0))))
+    else:
+        st.caption("Расчёта пока нет: откройте «Расчёт за месяц», и суммы подставятся сюда.")
+
+    try:
+        view = docgen.preview(template_id, document.get("fields", []), calculation)
+    except docgen.DocgenError as problem:
+        st.error(problem.user_text())
+        return
+
+    st.markdown("### Шаг 2. Поля документа")
+    rows = [{"Поле": item["label"], "Значение": item["value"] or "—",
+             "Статус": "заполнено" if item["filled"] else "не заполнено",
+             "Откуда": item["source"]} for item in view["fields"]]
+
+    def mark_missing(row):
+        colour = "background-color: #ffe5e5" if row["Статус"] == "не заполнено" else ""
+        return [colour] * len(row)
+
+    st.dataframe(pd.DataFrame(rows).style.apply(mark_missing, axis=1),
+                 width="stretch", hide_index=True)
+    if view["missing"]:
+        st.warning("Не заполнено: %s. Поля подсвечены; их подписывает или дополняет сотрудник."
+                   % ", ".join(view["missing"]))
+    st.caption("Номер и дата будут присвоены при сборке: %s от %s." % (view["number"], view["date"]))
+
+    st.markdown("### Шаг 3. Сборка и выгрузка")
+    if st.button("Собрать документ", key="docgen_generate"):
+        try:
+            result = docgen.generate(template_id, document.get("fields", []), calculation)
+        except docgen.DocgenError as problem:
+            st.error(problem.user_text())
+        else:
+            st.session_state["docgen_result"] = result
+
+    result = st.session_state.get("docgen_result")
+    if result and result["template"]["id"] == template_id:
+        st.success("Документ собран: %s № %s от %s."
+                   % (result["template"]["title"], result["number"], result["date"]))
+        st.caption("**Черновик. Требует проверки сотрудником.**")
+        left_2, right_2 = st.columns(2)
+        left_2.download_button("Скачать DOCX", result["docx_bytes"],
+                               file_name=result["docx_name"],
+                               mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        right_2.download_button("Скачать PDF", result["pdf_bytes"],
+                                file_name=result["pdf_name"], mime="application/pdf")
+        with st.expander("Журнал: что записано"):
+            st.json(result["journal"])
 
 
 def page_uk():
     """Управляющая компания: начисления, квитанции, обращения."""
     st.subheader("Управляющая компания")
     st.caption("Тот же движок, обратный ход: посчитать, напечатать, разобрать обращение.")
-    tabs_2 = st.tabs(["Начисления", "Квитанции и бланки", "Обращения", "Что будет дальше"])
+    tabs_2 = st.tabs(["Начисления", "Квитанции и бланки", "Обращения"])
     with tabs_2[0]:
         st.markdown("**Начисления** — расчёт по формулам ПП 354 и тарифам региона.")
         page_calc(short=True, prefix="uk")
@@ -1707,7 +1798,7 @@ def page_uk():
         st.caption("Распознавание уже работает в разделе «Документ».")
         if st.button("Открыть раздел «Документ»"):
             go_to_page("doc")
-    with tabs_2[3]:
+    with st.expander("План развития"):
         st.markdown("* печать квитанции по расчёту;\n"
                     "* сверка «начислено против оплачено»;\n"
                     "* журнал обращений со сроками ответа;")
