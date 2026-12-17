@@ -63,7 +63,7 @@ git log --oneline -15
 | `tools/check_all.py` | код 0 | `docs/evidence/stage5-checkall-2026-12-17.txt` |
 | `pytest -q` | зелёный, без пропусков | тот же файл |
 | `ruff check .` | `All checks passed!` | отдельный файл или лог |
-| `git log --oneline` | последний коммит этапа 5 | `docs/evidence/stage5-git-2026-12-17.txt` |
+| `git log --oneline` | последний коммит этапа 5 | не сохранялся; смотреть командой |
 | Страницы | 14 из 14 | `docs/evidence/stage4-pages-2026-12-17.txt` (на этапе 5 код не менялся) |
 
 ## 4. Открытые разрывы и что с ними делать
