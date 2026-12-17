@@ -156,6 +156,55 @@ def _numbers(text):
     return {value.rstrip(".,") for value in re.findall(r"\d+(?:[.,]\d+)*", text or "")}
 
 
+TITLE_SYSTEM = (
+    "Ты — редактор. Сформулируй короткий заголовок к вопросу (3–7 слов). "
+    "Не оценивай, не добавляй чисел. Ответь только заголовком, без слова «Заголовок»."
+)
+KEYWORDS_SYSTEM = (
+    "Ты — редактор. Выпиши 3–5 ключевых слов вопроса для поиска по законам. "
+    "Без чисел, без пояснений, через запятую."
+)
+
+
+def _wording_call(system, request, engine, allowed_numbers, limit=120):
+    """Дополнительный вызов только для формулировки; новые числа не допускаются."""
+    try:
+        text = ask_model(system, request, engine=engine, limit=limit).strip()
+    except Exception:      # noqa: BLE001 — дополнительный вызов не должен ронять основной ответ
+        return {"text": "", "error": "Дополнительный вызов модели не удался."}
+    if not text:
+        return {"text": "", "error": "Модель вернула пустой ответ."}
+    extra = sorted(_numbers(text) - allowed_numbers)
+    if extra:
+        return {"text": "", "error": "В ответе модели появились новые числа — показ отключён."}
+    return {"text": text, "error": ""}
+
+
+def _clean_title(text):
+    """Убрать служебное «Заголовок:», если модель его всё же написала."""
+    return re.sub(r"^\s*(?:заголовок|тема)\s*:\s*", "", text or "",
+                  flags=re.IGNORECASE).strip()
+
+
+_HOMOGLYPHS = str.maketrans({
+    "a": "а", "c": "с", "e": "е", "k": "к", "m": "м", "o": "о", "p": "р",
+    "r": "р", "t": "т", "u": "у", "x": "х", "y": "у",
+    "A": "А", "C": "С", "E": "Е", "K": "К", "M": "М", "O": "О", "P": "Р",
+    "T": "Т", "X": "Х",
+})
+
+
+def _fix_mixed_script(text):
+    """В словах, где смешаны кириллица и латиница, заменить латинские двойники."""
+    def fix(match):
+        token = match.group(0)
+        if re.search(r"[А-Яа-яЁё]", token) and re.search(r"[A-Za-z]", token):
+            return token.translate(_HOMOGLYPHS)
+        return token
+
+    return re.sub(r"[A-Za-zА-Яа-яЁё]+", fix, text or "")
+
+
 def answer_by_laws(question, base_path=BASE_PATH, engine=ENGINE_URL):
     """Ответ по базе законов + проверка правилом. Возвращает словарь для интерфейса."""
     records = load_base(base_path)
@@ -183,9 +232,26 @@ def answer_by_laws(question, base_path=BASE_PATH, engine=ENGINE_URL):
     outside = sorted(_numbers(answer) - _numbers(question) - numbers_base)
     refusal = bool(re.search(r"(нет ответа|не соответствует|в базе нет|нет сведений)",
                              answer, re.IGNORECASE))
+    title = {"text": "", "error": ""}
+    keywords = {"text": "", "error": ""}
+    if answer and not refusal:
+        allowed_numbers = _numbers(question)
+        title = _wording_call(TITLE_SYSTEM, "Вопрос: %s" % question,
+                              engine, allowed_numbers, limit=60)
+        if title["text"]:
+            title["text"] = _fix_mixed_script(_clean_title(title["text"]))
+            if not title["text"]:
+                title = {"text": "", "error": "Модель вернула пустой заголовок."}
+        keywords_request = ("Вопрос: %s\nЗаголовок: %s"
+                            % (question, title["text"] or question))
+        keywords = _wording_call(KEYWORDS_SYSTEM, keywords_request,
+                                 engine, allowed_numbers, limit=60)
+        if keywords["text"]:
+            keywords["text"] = _fix_mixed_script(keywords["text"])
     return {"question": question, "answer": answer, "source": source,
             "source_ok": bool(re.search(r"п\.\s?\d|ст\.\s?\d", source)),
-            "refusal": refusal, "numbers_outside": outside, "matches": matches}
+            "refusal": refusal, "numbers_outside": outside, "matches": matches,
+            "short_title": title, "keywords": keywords}
 
 
 # ---------------------------------------------------------------------------------- вид документа

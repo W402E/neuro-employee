@@ -1221,6 +1221,16 @@ def tab_laws():
         st.markdown("**Источник:** %s" % (result["source"] or "(модель не назвала пункт)"))
     st.markdown("**Проверка кодом:** ссылка на пункт — %s · чисел вне базы — %d"
                 % ("да" if result["source_ok"] else "НЕТ", len(result["numbers_outside"])))
+    if not result["refusal"]:
+        for label, key in (("Короткий заголовок", "short_title"),
+                           ("Ключевые слова", "keywords")):
+            item = result.get(key) or {}
+            if item.get("text"):
+                st.markdown("**%s:** %s" % (label, item["text"]))
+            elif item.get("error"):
+                st.caption("%s: %s" % (label, item["error"]))
+        st.caption("Дополнительные вызовы модели — только формулировки; "
+                   "новые числа и ссылку проверяет код.")
     with st.expander("Что найдено в базе"):
         for item in result["matches"]:
             st.markdown("- **%s, %s** — %s" % (item["document"], item["clause"],
