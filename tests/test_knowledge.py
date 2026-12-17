@@ -78,6 +78,15 @@ def test_mixed_script_title_is_repaired(monkeypatch):
     assert result["short_title"]["text"] == "Минимальная температура в квартире"
 
 
+def test_negative_title_is_hidden(monkeypatch):
+    monkeypatch.setattr(core, "engine_live", lambda *args, **kwargs: False)
+    _calls, fake = _fake_answer("Некорректная информация в ответе", "температура, квартира")
+    monkeypatch.setattr(core, "ask_model", fake)
+    result = core.answer_by_laws("Какая минимальная температура воздуха должна быть в квартире?")
+    assert result["short_title"]["text"] == ""
+    assert "оценку" in result["short_title"]["error"]
+
+
 def test_law_page_shows_both_formulations(monkeypatch):
     monkeypatch.setattr(core, "engine_live", lambda *args, **kwargs: True)
     monkeypatch.setattr(core, "search_base", lambda *args, **kwargs: [{

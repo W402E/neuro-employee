@@ -157,8 +157,9 @@ def _numbers(text):
 
 
 TITLE_SYSTEM = (
-    "Ты — редактор. Сформулируй короткий заголовок к вопросу (3–7 слов). "
-    "Не оценивай, не добавляй чисел. Ответь только заголовком, без слова «Заголовок»."
+    "Ты — редактор. Сформулируй короткий заголовок к ответу (3–7 слов). "
+    "Это тема ответа, а не оценка. Не пиши «некорректно», «ошибка», «риск». "
+    "Не добавляй новых чисел. Ответь только заголовком, без слова «Заголовок»."
 )
 KEYWORDS_SYSTEM = (
     "Ты — редактор. Выпиши 3–5 ключевых слов вопроса для поиска по законам. "
@@ -235,13 +236,17 @@ def answer_by_laws(question, base_path=BASE_PATH, engine=ENGINE_URL):
     title = {"text": "", "error": ""}
     keywords = {"text": "", "error": ""}
     if answer and not refusal:
-        allowed_numbers = _numbers(question)
-        title = _wording_call(TITLE_SYSTEM, "Вопрос: %s" % question,
+        allowed_numbers = _numbers(question) | _numbers(answer)
+        title_request = ("Вопрос: %s\n\nГотовый ответ: %s"
+                         % (question, answer))
+        title = _wording_call(TITLE_SYSTEM, title_request,
                               engine, allowed_numbers, limit=60)
         if title["text"]:
             title["text"] = _fix_mixed_script(_clean_title(title["text"]))
             if not title["text"]:
                 title = {"text": "", "error": "Модель вернула пустой заголовок."}
+            elif re.search(r"некоррект|ошибк|риск|неверн|опасн", title["text"], re.IGNORECASE):
+                title = {"text": "", "error": "Заголовок содержит оценку — показ отключён."}
         keywords_request = ("Вопрос: %s\nЗаголовок: %s"
                             % (question, title["text"] or question))
         keywords = _wording_call(KEYWORDS_SYSTEM, keywords_request,
