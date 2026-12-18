@@ -190,6 +190,15 @@ python tools\metrics.py           # замер и отчёт в docs/metrics/rep
 Полные ограничения — `docs/limitations.md`; этика и персональные данные — `docs/ethics.md`;
 правила метрик и разметки — `docs/metrics/annotation-guide.md`.
 
+## Презентация для защиты
+
+- Колода: `docs/presentation/neuro-employee-defense.pptx` — 12 слайдов, тёмный фон,
+  бирюзовые и жёлтые акценты, заметки докладчика в каждом слайде.
+- План и тексты заметок: `docs/presentation-plan.md`.
+- Собрать заново: `.venv\Scripts\python.exe tools\build_presentation.py` (нужен
+  `python-pptx` из `requirements-dev.txt`).
+- Тайминг и ответы на трудные вопросы: `docs/talk.md`.
+
 ## Автор и лицензия
 
 Автор: **Валерий Ершов (W402E)**.

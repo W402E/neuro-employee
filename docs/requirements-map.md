@@ -60,7 +60,8 @@ git log --oneline -15
 | `tools/check_all.py` | код 0 | `docs/evidence/stage5-followup-checkall-2026-12-18.txt` |
 | `pytest -q` | зелёный, без пропусков | тот же файл |
 | `ruff check .` | `All checks passed!` | `docs/evidence/stage5-followup-ruff-2026-12-18.txt` |
-| `git log --oneline` | последний коммит этапа 5 и дополнения Т1/Т5 | не сохранялся; смотреть командой |
+| `git log --oneline` | последний коммит этапа 6 | не сохранялся; смотреть командой |
+| Презентация | 12 слайдов, заметки в каждом | `docs/presentation/neuro-employee-defense.pptx`; `docs/presentation-plan.md` |
 | Страницы | 14 из 14 | `docs/evidence/stage5-followup-pages-2026-12-18.txt` |
 
 ## 4. Открытые разрывы и что с ними делать
