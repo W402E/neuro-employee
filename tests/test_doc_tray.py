@@ -1,4 +1,4 @@
-"""Строка документов на странице «Документ»: несколько документов, архив, корзина."""
+"""Строка загрузки страницы «Документ»: несколько документов, выбор, удаление."""
 
 import sys
 from pathlib import Path
@@ -54,7 +54,17 @@ def test_trash_and_purge():
     assert len(docs) == 1
 
 
-def test_page_document_keeps_two_text_documents():
+def test_delete_switches_to_next_or_prev():
+    docs = _docs()
+    ids = [doc["id"] for doc in docs]
+    assert doc_tray.delete(docs, ids[0], ids[0]) == ids[1]
+    assert [doc["id"] for doc in docs] == [ids[1], ids[2]]
+    assert doc_tray.delete(docs, ids[2], ids[2]) == ids[1]
+    assert doc_tray.delete(docs, ids[1], ids[1]) is None
+    assert docs == []
+
+
+def test_page_document_keeps_two_documents_and_events():
     from streamlit.testing.v1 import AppTest
 
     test = AppTest.from_file(str(ROOT / "app.py"), default_timeout=180)
@@ -65,17 +75,36 @@ def test_page_document_keeps_two_text_documents():
     test.text_area[0].input("АКТ № 1 проверки вентиляционных каналов\nОбъект: дом 1").run()
     assert not test.exception, [str(item) for item in test.exception]
     assert len(test.session_state["doc_tray"]) == 1
-    assert any("＋" in item.label for item in test.button)
     test.text_area[0].input("АКТ № 2 проверки вентиляционных каналов\nОбъект: дом 2").run()
     assert not test.exception, [str(item) for item in test.exception]
     assert len(test.session_state["doc_tray"]) == 2
-    labels = [item.label for item in test.button]
-    assert any("АКТ № 1" in label for label in labels)
-    assert any("＋" in label for label in labels)
-    # Переключение на первый документ: активным становится он, а не последний.
-    first_id = test.session_state["doc_tray"][0]["id"]
-    pick = next(item for item in test.button
-                if item.label.startswith("○") and "АКТ № 1" in item.label)
-    pick.click().run()
+    ids = [doc["id"] for doc in test.session_state["doc_tray"]]
+
+    # Стрелки ← и → переключают документы по кругу.
+    assert any(item.label == "→" for item in test.button)
+    next(item for item in test.button if item.label == "→").click().run()
+    assert test.session_state["doc_active"] == ids[0]
+    next(item for item in test.button if item.label == "←").click().run()
+    assert test.session_state["doc_active"] == ids[1]
+
+    # Переходим на «Файл» — строка загрузки (компонент) активна.
+    test.radio[0].set_value("Файл").run()
     assert not test.exception, [str(item) for item in test.exception]
-    assert test.session_state["doc_active"] == first_id
+    ids = [doc["id"] for doc in test.session_state["doc_tray"]]
+
+    # Клик по первому чипу — событие select.
+    test.session_state["doc_strip"] = {"seq": 501, "action": "select", "id": ids[0]}
+    test.run()
+    assert test.session_state["doc_active"] == ids[0]
+
+    # Удаление активного (первого) — активным становится следующий.
+    test.session_state["doc_strip"] = {"seq": 502, "action": "delete", "id": ids[0]}
+    test.run()
+    assert [doc["id"] for doc in test.session_state["doc_tray"]] == [ids[1]]
+    assert test.session_state["doc_active"] == ids[1]
+
+    # Удаление последнего — список пуст, активного нет.
+    test.session_state["doc_strip"] = {"seq": 503, "action": "delete", "id": ids[1]}
+    test.run()
+    assert test.session_state["doc_tray"] == []
+    assert not test.session_state.get("doc_active")

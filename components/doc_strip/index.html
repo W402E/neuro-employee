@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #16202b; }
+  .strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .upload {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border: 1px solid #1f5f9e;
+    border-radius: 8px;
+    background: #1f5f9e;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .upload:hover { background: #174c80; }
+  .hint {
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    color: #6b7c92;
+    white-space: nowrap;
+  }
+  .chips {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px;
+    scrollbar-width: thin;
+  }
+  .chips::-webkit-scrollbar { height: 6px; }
+  .chips::-webkit-scrollbar-thumb { background: #b9c7d8; border-radius: 3px; }
+  .chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    max-width: 260px;
+    padding: 0 8px;
+    border: 1px solid #c3d0e0;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip:hover { border-color: #8fa8c4; background: #f7fbff; }
+  .chip.active { border: 2px solid #1f5f9e; background: #eaf3fc; }
+  .chip .icon {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1f5f9e;
+    background: #eaf2fb;
+    padding: 2px 5px;
+    border-radius: 5px;
+    letter-spacing: .3px;
+  }
+  .chip .name {
+    font-size: 13px;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip .path, .chip .del {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+  }
+  .chip .path {
+    font-size: 11.5px;
+    padding: 2px 6px;
+    border: 1px solid #9fb3c9;
+    border-radius: 6px;
+    background: #f5f9fd;
+    color: #1f4d7a;
+  }
+  .chip .path:hover { background: #e3eefb; }
+  .chip .del {
+    width: 20px;
+    height: 20px;
+    font-size: 16px;
+    line-height: 18px;
+    font-weight: 700;
+    color: #8a4a4a;
+    border-radius: 4px;
+  }
+  .chip .del:hover { background: #fdeaea; }
+  .plus {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #9fb3c9;
+    background: #ffffff;
+    color: #1f5f9e;
+    font-size: 22px;
+    line-height: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .plus:hover { background: #eaf3fc; }
+  .toast {
+    position: absolute;
+    right: 12px;
+    top: 2px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #1f5f9e;
+    color: #ffffff;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity .15s;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="strip" id="strip">
+  <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.webp" style="display:none">
+  <label class="upload" id="uploadBtn">Загрузить</label>
+  <span class="hint" id="hint">50 МБ на файл • PDF, JPG, PNG, TIF, WEBP</span>
+  <div class="chips" id="chips"></div>
+  <button class="plus" id="plusBtn" title="Загрузить ещё документ">+</button>
+  <div class="toast" id="toast">Скопировано</div>
+</div>
+<script>
+(function () {
+  var args = { docs: [], active: "", max_mb: 50 };
+  var seq = 0;
+  var clientSeq = 0;
+  var urls = {};
+
+  function send(type, data) {
+    var msg = Object.assign({ isStreamlitMessage: true, type: type }, data || {});
+    window.parent.postMessage(msg, "*");
+  }
+
+  function setHeight() { send("streamlit:setFrameHeight", { height: 60 }); }
+
+  var toastTimer = null;
+  function showToast(text) {
+    var t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2000);
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      done();
+    } catch (err) { /* ничего */ }
+  }
+
+  function copyPath(d) {
+    var url = (d.client && urls[d.client]) ? urls[d.client] : "";
+    var text = url ? (d.name + "\n" + url)
+                   : (d.name + " — файл уже в приложении, ссылки нет");
+    var done = function () { showToast("Скопировано"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text, done);
+      });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function emitSelect(id) {
+    send("streamlit:setComponentValue", { value: { seq: ++seq, action: "select", id: id }, dataType: "json" });
+  }
+
+  function emitDelete(id) {
+    send("streamlit:setComponentValue", { value: { seq: ++seq, action: "delete", id: id }, dataType: "json" });
+  }
+
+  function render() {
+    var active = args.active || "";
+    var docs = args.docs || [];
+    if (args.max_mb) {
+      document.getElementById("hint").textContent =
+        args.max_mb + " МБ на файл • PDF, JPG, PNG, TIF, WEBP";
+    }
+    var box = document.getElementById("chips");
+    box.innerHTML = "";
+    docs.forEach(function (d) {
+      var chip = document.createElement("div");
+      chip.className = "chip" + (d.id === active ? " active" : "");
+      chip.title = d.name;
+
+      var icon = document.createElement("span");
+      icon.className = "icon";
+      icon.textContent = (d.kind || "файл").toUpperCase();
+
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = d.name;
+
+      var pathBtn = document.createElement("button");
+      pathBtn.className = "path";
+      pathBtn.textContent = "Путь";
+      pathBtn.title = "Скопировать имя файла и ссылку";
+      pathBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        copyPath(d);
+      });
+
+      var del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "×";
+      del.title = "Удалить документ";
+      del.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        emitDelete(d.id);
+      });
+
+      chip.addEventListener("click", function () {
+        if (d.id !== active) { emitSelect(d.id); }
+      });
+
+      chip.appendChild(icon);
+      chip.appendChild(name);
+      chip.appendChild(pathBtn);
+      chip.appendChild(del);
+      box.appendChild(chip);
+    });
+    setHeight();
+  }
+
+  function readAsBase64(file) {
+    return new Promise(function (resolve) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result || "");
+        var comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = function () { resolve(""); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function onFiles(ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    ev.target.value = "";
+    if (!files.length) { return; }
+    Promise.all(files.map(function (f) {
+      var client = "c" + (++clientSeq) + "_" + Date.now();
+      try { urls[client] = URL.createObjectURL(f); } catch (err) { /* без ссылки */ }
+      return readAsBase64(f).then(function (data) {
+        return { client: client, name: f.name, data: data };
+      });
+    })).then(function (payload) {
+      send("streamlit:setComponentValue", {
+        value: { seq: ++seq, action: "files", files: payload },
+        dataType: "json"
+      });
+    });
+  }
+
+  document.getElementById("fileInput").addEventListener("change", onFiles);
+  document.getElementById("uploadBtn").addEventListener("click", function () {
+    document.getElementById("fileInput").click();
+  });
+  document.getElementById("plusBtn").addEventListener("click", function () {
+    document.getElementById("fileInput").click();
+  });
+
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data || data.type !== "streamlit:render") { return; }
+    if (data.args) {
+      if (Array.isArray(data.args.docs)) { args.docs = data.args.docs; }
+      if (typeof data.args.active === "string") { args.active = data.args.active; }
+      if (data.args.max_mb) { args.max_mb = data.args.max_mb; }
+    }
+    render();
+  });
+
+  send("streamlit:componentReady", { apiVersion: 1 });
+  setHeight();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -53,6 +53,12 @@ from services.document_service import (  # noqa: E402
     qr_text,
     trace_rows,
 )
+from streamlit.components.v1 import declare_component as _declare_component  # noqa: E402
+
+_DOC_STRIP = _declare_component(
+    "doc_strip",
+    path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "components", "doc_strip"),
+)
 
 st.set_page_config(page_title="Нейро-сотрудник", page_icon="🏢", layout="wide")
 
@@ -435,90 +441,92 @@ def _thumb_png(image):
         return None
 
 
-def _doc_chip_label(doc):
-    """Короткая подпись для чипа: для вставленного текста — первая строка текста."""
-    name = doc.get("name") or "документ"
-    if name.startswith("текст, вставленный"):
-        text = (doc.get("result") or {}).get("text", "")
-        first = next((line.strip() for line in text.splitlines() if line.strip()), "")
-        if first:
-            return first[:26]
-    return name[:22]
+def _doc_kind(name):
+    """Короткий тип для значка чипа: PDF, JPG, PNG…"""
+    ext = (name.rsplit(".", 1)[1] if "." in name else "").lower()
+    return {"jpg": "jpg", "jpeg": "jpg", "png": "png", "tif": "tif",
+            "tiff": "tif", "webp": "webp", "pdf": "pdf"}.get(ext, "файл")
 
 
-def _docs_bar(docs):
-    """Чипы документов у загрузчика: превью, выбор, «⋮» (в архив/удалить), «＋»."""
-    active_id = st.session_state.get("doc_active")
-    working = [doc for doc in docs if doc.get("status") == doc_tray.ACTIVE]
-    rows = [working[i:i + 5] for i in range(0, len(working), 5)] or [[]]
-    for ri, chunk in enumerate(rows):
-        is_last = ri == len(rows) - 1
-        cols = st.columns([1] * (len(chunk) + (1 if is_last else 0)))
-        for col, doc in zip(cols, chunk):
-            with col:
-                if doc.get("thumb"):
-                    st.image(doc["thumb"], width="stretch")
-                chosen = doc["id"] == active_id
-                if st.button(("● " if chosen else "○ ") + _doc_chip_label(doc),
-                             key="pick_" + doc["id"], width="stretch",
-                             type="primary" if chosen else "secondary"):
-                    st.session_state["doc_active"] = doc["id"]
-                    st.rerun()
-                with st.popover("⋮", width="stretch"):
-                    if st.button("В архив", key="arch_" + doc["id"]):
-                        doc_tray.to_archive(docs, doc["id"])
-                        if st.session_state.get("doc_active") == doc["id"]:
-                            st.session_state.pop("doc_active", None)
-                        st.rerun()
-                    if st.button("Удалить в корзину", key="trash_" + doc["id"]):
-                        doc_tray.to_trash(docs, doc["id"])
-                        if st.session_state.get("doc_active") == doc["id"]:
-                            st.session_state.pop("doc_active", None)
-                        st.rerun()
-        if is_last:
-            with cols[-1]:
-                st.button("＋", key="doc_add_more", on_click=_doc_add_more,
-                          width="stretch", help="Загрузить ещё документ")
-                st.caption("ещё документ")
+class _UploadedBytes:
+    """Объект для document_io.read_document: имя и байты файла из браузера."""
 
-    archived = [doc for doc in docs if doc.get("status") == doc_tray.ARCHIVE]
-    if archived:
-        with st.expander("Архив — %d" % len(archived)):
-            for doc in archived:
-                a1, a2, a3 = st.columns([12, 2, 2])
-                a1.markdown(doc["name"] + " · " + doc.get("source", ""))
-                if a2.button("Вернуть", key="unarch_" + doc["id"]):
-                    doc_tray.restore(docs, doc["id"])
-                    st.session_state["doc_active"] = doc["id"]
-                    st.rerun()
-                if a3.button("Удалить", key="arch_trash_" + doc["id"]):
-                    doc_tray.to_trash(docs, doc["id"])
-                    st.rerun()
-    trashed = [doc for doc in docs if doc.get("status") == doc_tray.TRASH]
-    if trashed:
-        with st.expander("Корзина — %d" % len(trashed)):
-            for doc in trashed:
-                t1, t2, t3 = st.columns([12, 2, 3])
-                t1.markdown(doc["name"] + " · " + doc.get("source", ""))
-                if t2.button("Вернуть", key="untrash_" + doc["id"]):
-                    doc_tray.restore(docs, doc["id"])
-                    st.session_state["doc_active"] = doc["id"]
-                    st.rerun()
-                if t3.button("Удалить навсегда", key="purge_" + doc["id"]):
-                    doc_tray.purge(docs, doc["id"])
-                    st.rerun()
-            if st.button("Очистить корзину", key="clear_trash"):
-                doc_tray.clear_trash(docs)
-                st.rerun()
+    def __init__(self, name, data):
+        self.name = name
+        self._data = data
+
+    def getvalue(self):
+        return self._data
 
 
-def _doc_add_more():
-    """Кнопка «+»: новый пустой загрузчик, прежние документы остаются в списке."""
-    old = int(st.session_state.get("doc_upload_seq", 0))
-    st.session_state.pop("doc_upload_%d" % old, None)
-    st.session_state.pop("doc_paste_%d" % old, None)
-    st.session_state["doc_upload_seq"] = old + 1
-    st.session_state["doc_source"] = "Файл"
+def _doc_strip_component(docs, active_id):
+    """Строка загрузки: кнопка «Загрузить», подсказка, чипы файлов и «+»."""
+    payload = [
+        {"id": doc["id"], "name": doc["name"], "kind": _doc_kind(doc["name"]),
+         "client": doc.get("client", "")}
+        for doc in docs
+        if doc.get("status") == doc_tray.ACTIVE
+    ]
+    return _DOC_STRIP(docs=payload, active=active_id or "",
+                      max_mb=settings.max_upload_mb(), key="doc_strip")
+
+
+def _doc_strip_event(event, docs):
+    """Применить событие строки загрузки. True — если состояние изменилось."""
+    action = event.get("action")
+    if action == "select":
+        doc = doc_tray.find(docs, event.get("id", ""))
+        if doc is not None and doc.get("status") == doc_tray.ACTIVE:
+            st.session_state["doc_active"] = doc["id"]
+            return True
+        return False
+    if action == "delete":
+        new_active = doc_tray.delete(docs, event.get("id", ""),
+                                     st.session_state.get("doc_active"))
+        if new_active:
+            st.session_state["doc_active"] = new_active
+        else:
+            st.session_state.pop("doc_active", None)
+        return True
+    if action == "files":
+        changed = False
+        for item in event.get("files") or []:
+            try:
+                raw = base64.b64decode(item.get("data", ""))
+            except Exception:      # noqa: BLE001 — битые данные файла
+                continue
+            uploaded = _UploadedBytes(item.get("name", "файл"), raw)
+            try:
+                pages_i, name_i, needs_ocr_i, path_i = document_io.read_document(uploaded)
+            except document_io.DocumentError as problem:
+                st.error(problem.user_text())
+                continue
+            image_i = document_image(path_i) if path_i else None
+            text_i = "".join(page.get("text", "") for page in pages_i)
+            fp_i = doc_tray.fingerprint(name_i, text_i)
+            if doc_tray.find_fp(docs, fp_i) is not None:
+                if path_i:
+                    document_io.drop_temp(path_i)
+                continue
+            if not any(page["text"].strip() for page in pages_i):
+                st.error(
+                    "**Текст не прочитан.** Причин две: в файле нет текстового слоя (это скан "
+                    "или фото) и на этом сервере нет программы распознавания.\n\n"
+                    "Что делать: 1) загрузите PDF с текстом; 2) вставьте текст вручную; "
+                    "3) запустите приложение на своём компьютере — там фото читается."
+                )
+                if path_i:
+                    document_io.drop_temp(path_i)
+                continue
+            with st.spinner("Разбираю документ…"):
+                result_i = _build_result(pages_i, name_i, path_i)
+            doc_i, _added = doc_tray.add(docs, name_i, result_i["text"], "файл", result_i,
+                                         image=image_i, needs_ocr=needs_ocr_i)
+            doc_i["client"] = item.get("client", "")
+            st.session_state["doc_active"] = doc_i["id"]
+            changed = True
+        return changed
+    return False
 
 
 def _build_result(pages, name, path):
@@ -570,21 +578,13 @@ def tab_document():
     incoming = None     # (pages, name, needs_ocr, path, image, подпись источника)
 
     if source == "Файл":
-        uploaded = st.file_uploader("Загрузите PDF или фото документа (JPG, PNG)",
-                                    type=["pdf", "jpg", "jpeg", "png", "tif", "tiff", "webp"],
-                                    key="doc_upload_%d" % seq)
-        if not uploaded:
-            st.caption("PDF с текстовым слоем читается в любом случае. Фото — только при "
-                       "локальном запуске, где установлен Тесеракт.")
-        else:
-            with st.spinner("Читаю документ…"):
-                try:
-                    pages, name, needs_ocr, path = document_io.read_document(uploaded)
-                except document_io.DocumentError as problem:
-                    st.error(problem.user_text())
-                    return
-            image = document_image(path) if path else None     # снимок — до удаления файла
-            incoming = (pages, name, needs_ocr, path, image, "файл")
+        strip_event = _doc_strip_component(docs, st.session_state.get("doc_active"))
+        if isinstance(strip_event, dict):
+            strip_seq = strip_event.get("seq")
+            if strip_seq is not None and strip_seq != st.session_state.get("doc_strip_seq"):
+                st.session_state["doc_strip_seq"] = strip_seq
+                if _doc_strip_event(strip_event, docs):
+                    st.rerun()
     elif source == "Вставить текст":
         pasted = st.text_area("Текст документа", height=220,
                               placeholder="Вставьте сюда текст заявления, акта или чека",
@@ -655,8 +655,6 @@ def tab_document():
             doc_i["thumb"] = _thumb_png(image_i)
             st.session_state["doc_active"] = doc_i["id"]
             st.rerun()
-
-    _docs_bar(docs)
 
     active = doc_tray.active_doc(docs, st.session_state.get("doc_active"))
     if active is None:
@@ -754,6 +752,18 @@ def tab_document():
                            file_name="act.txt", mime="text/plain")
 
     with right:
+        working_docs = [doc for doc in docs if doc.get("status") == doc_tray.ACTIVE]
+        pos = next((i for i, doc in enumerate(working_docs)
+                    if doc["id"] == active["id"]), 0)
+        nav_left, nav_right = st.columns(2)
+        if nav_left.button("←", key="doc_prev", width="stretch",
+                           disabled=len(working_docs) < 2, help="Предыдущий документ"):
+            st.session_state["doc_active"] = working_docs[(pos - 1) % len(working_docs)]["id"]
+            st.rerun()
+        if nav_right.button("→", key="doc_next", width="stretch",
+                            disabled=len(working_docs) < 2, help="Следующий документ"):
+            st.session_state["doc_active"] = working_docs[(pos + 1) % len(working_docs)]["id"]
+            st.rerun()
         st.markdown("### Оригинал документа")
         if image is None:
             st.info("Показан текст без картинки: для вставленного текста и примера "

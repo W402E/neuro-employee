@@ -107,6 +107,26 @@ def purge(docs: list[dict], doc_id: str) -> bool:
     return True
 
 
+def delete(docs: list[dict], doc_id: str, active_id: str | None = None) -> str | None:
+    """Удалить документ из списка; вернуть id нового активного (следующий/предыдущий или None)."""
+    working = [doc for doc in docs if doc.get("status") == ACTIVE]
+    ids = [doc.get("id") for doc in working]
+    if doc_id not in ids:
+        purge(docs, doc_id)
+        if active_id in [doc.get("id") for doc in docs if doc.get("status") == ACTIVE]:
+            return active_id
+        rest = [doc.get("id") for doc in docs if doc.get("status") == ACTIVE]
+        return rest[0] if rest else None
+    idx = ids.index(doc_id)
+    purge(docs, doc_id)
+    rest = [doc.get("id") for doc in docs if doc.get("status") == ACTIVE]
+    if active_id != doc_id and active_id in rest:
+        return active_id
+    if not rest:
+        return None
+    return rest[idx] if idx < len(rest) else rest[-1]
+
+
 def clear_trash(docs: list[dict]) -> int:
     before = len(docs)
     docs[:] = [doc for doc in docs if doc.get("status") != TRASH]
