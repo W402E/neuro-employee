@@ -1,4 +1,4 @@
-"""Проверки графической схемы работы приложения."""
+"""Проверки подробной графической схемы работы приложения."""
 
 import sys
 from pathlib import Path
@@ -10,13 +10,17 @@ if str(ROOT) not in sys.path:
 import scheme  # noqa: E402
 
 
-def test_scheme_has_blocks():
+def test_scheme_has_blocks_and_decisions():
     html = scheme.scheme_html()
-    for word in ("Пользователь", "Streamlit-интерфейс", "Вход документа",
-                 "Правила (код)", "Проверка кодов", "Нормативная база",
-                 "qwen2.5:3b", "Проверка ответа кодом", "Расчёт и сверка",
-                 "Конструктор документов", "правило решает", "компьютере"):
+    for word in ("Титульный лист", "Streamlit", "Документ", "Законы",
+                 "Расчёт за месяц", "Сверка квитанции", "Заявление",
+                 "Управляющая компания", "Тарифы", "Сокращения",
+                 "О приложении", "Карта сайта", "Правила (код)",
+                 "qwen2.5:3b", "Конструктор", "правило решает",
+                 "компьютере"):
         assert word in html, word
+    assert html.count("<polygon") >= 8
+    assert html.count("<marker") >= 4
 
 
 def test_scheme_has_no_external_resources():
@@ -35,3 +39,4 @@ def test_map_page_shows_scheme():
     assert not test.exception, [str(item) for item in test.exception]
     text = "\n".join(str(item.value) for item in test.markdown)
     assert "Как работает приложение" in text
+    assert "дерево страниц" in text
