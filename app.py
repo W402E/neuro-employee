@@ -2099,6 +2099,13 @@ def show_scheme():
         st.caption("Блоки и связи: что куда передаётся, что делает код и где "
                    "помогает локальная модель.")
         st.markdown(scheme.scheme_html(), unsafe_allow_html=True)
+        poster = os.path.join(app_root(), "docs", "scheme", "scheme-A1.pdf")
+        if os.path.exists(poster):
+            with open(poster, "rb") as handle:
+                st.download_button("Скачать схему на лист A1 (PDF)",
+                                   handle.read(),
+                                   file_name="схема-работы-приложения-A1.pdf",
+                                   mime="application/pdf", key="scheme_a1_pdf")
     except Exception:      # noqa: BLE001 — модуля схемы может не быть
         pass
 
