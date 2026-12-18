@@ -170,7 +170,12 @@ def document_image(path, scale=1.0, shift_x=0.5, shift_y=0.5):
 
 
 def _viewer_page(image_src):
-    """Собрать страницу просмотра с инструментами (картинка уже внутри, как data URL)."""
+    """Собрать страницу просмотра с инструментами (картинка уже внутри, как data URL).
+
+    Поворот не ломает вёрстку: картинка живёт в «сцене», размеры которой подгоняются
+    под повёрнутый лист, так что лист всегда остаётся в пределах окна и его можно
+    вернуть кнопкой «сброс» или следующим поворотом.
+    """
     return """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <title>Оригинал документа — просмотр</title>
 <style>
@@ -182,8 +187,11 @@ def _viewer_page(image_src):
  .tools button:hover { background:#48545f; }
  .tools input[type=range] { width:170px; }
  .tools .info { font-size:14px; color:#fff; margin-left:auto; font-weight:600; }
- .holder { padding:12px; display:flex; justify-content:center; }
- img.doc { display:block; background:#fff; transform-origin:top left; transition:transform .12s; }
+ .holder { padding:12px; display:flex; justify-content:center; align-items:flex-start;
+           overflow:auto; box-sizing:border-box; }
+ .stage { position:relative; flex:0 0 auto; }
+ img.doc { position:absolute; left:50%; top:50%; display:block; background:#fff;
+           transform-origin:center center; }
 </style></head><body>
 <div class="tools">
   <button onclick="zoomStep(-1)">−</button>
@@ -197,15 +205,31 @@ def _viewer_page(image_src):
   <span class="info" id="info">увеличение 1×</span>
 </div>
 <div class="holder" id="holder">
-  <img class="doc" id="doc" src="__SRC__" alt="оригинал документа">
+  <div class="stage" id="stage">
+    <img class="doc" id="doc" src="__SRC__" alt="оригинал документа">
+  </div>
 </div>
 <script>
 let zoomLevel = 1, angle = 0, inverted = false;
 const doc = document.getElementById('doc');
 const info = document.getElementById('info');
+const stage = document.getElementById('stage');
 const holder = document.getElementById('holder');
+function fitScale() {
+  const w = doc.naturalWidth || 1, h = doc.naturalHeight || 1;
+  const rotated = (angle % 180) !== 0;
+  const baseWidth = rotated ? h : w;
+  const avail = Math.max(200, window.innerWidth - 30);
+  return Math.min(1, avail / baseWidth);
+}
 function update() {
-  doc.style.transform = 'rotate(' + angle + 'deg) scale(' + zoomLevel + ')';
+  const w = doc.naturalWidth || 1, h = doc.naturalHeight || 1;
+  const rotated = (angle % 180) !== 0;
+  const baseWidth = rotated ? h : w, baseHeight = rotated ? w : h;
+  const scale = zoomLevel * fitScale();
+  stage.style.width = Math.round(baseWidth * scale) + 'px';
+  stage.style.height = Math.round(baseHeight * scale) + 'px';
+  doc.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'deg) scale(' + scale + ')';
   doc.style.filter = inverted ? 'invert(1)' : 'none';
   info.textContent = 'увеличение ' + zoomLevel + '×'
     + (angle ? ' · поворот ' + angle + '°' : '')
@@ -236,7 +260,8 @@ document.addEventListener('wheel', function (event) {
   event.preventDefault();
   zoomStep(event.deltaY < 0 ? 0.5 : -0.5);
 }, {passive: false});
-update();
+window.addEventListener('resize', update);
+if (doc.complete) { update(); } else { doc.addEventListener('load', update); }
 </script></body></html>""".replace("__SRC__", image_src)
 
 
@@ -351,6 +376,21 @@ viewArea.addEventListener('wheel', (event) => {
 
 function openInNewTab() {
   const pageHtml = decodeURIComponent(escape(atob(PAGE_B64)));
+  try {
+    // Надёжный путь: ссылка на blob-страницу открывается в новой вкладке.
+    const blob = new Blob([pageHtml], {type: 'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    statusText.textContent = 'страница открыта в новой вкладке';
+    return;
+  } catch (error) { /* запасной путь ниже */ }
   let viewer = null;
   try { viewer = window.open('', '_blank'); } catch (error) { viewer = null; }
   if (viewer && viewer.document) {
@@ -379,34 +419,67 @@ refreshView();
 
 
 # --------------------------------------------------------------------------------- вкладки
+def _thumb_png(image):
+    """Маленькое превью документа (PNG-байты) для чипа у загрузчика."""
+    if image is None:
+        return None
+    try:
+        import numpy as np
+        from PIL import Image
+        pil = Image.fromarray(np.asarray(image)[:, :, :3].astype("uint8"))
+        pil.thumbnail((140, 110))
+        buffer = io.BytesIO()
+        pil.save(buffer, format="PNG")
+        return buffer.getvalue()
+    except Exception:      # noqa: BLE001
+        return None
+
+
+def _doc_chip_label(doc):
+    """Короткая подпись для чипа: для вставленного текста — первая строка текста."""
+    name = doc.get("name") or "документ"
+    if name.startswith("текст, вставленный"):
+        text = (doc.get("result") or {}).get("text", "")
+        first = next((line.strip() for line in text.splitlines() if line.strip()), "")
+        if first:
+            return first[:26]
+    return name[:22]
+
+
 def _docs_bar(docs):
-    """Строка документов: выбор активного, меню «⋮» (в архив / удалить), кнопка «+»."""
+    """Чипы документов у загрузчика: превью, выбор, «⋮» (в архив/удалить), «＋»."""
     active_id = st.session_state.get("doc_active")
     working = [doc for doc in docs if doc.get("status") == doc_tray.ACTIVE]
-    if working:
-        st.markdown("**Документы в работе**")
-    for doc in working:
-        mark = "● " if doc["id"] == active_id else "○ "
-        c1, c2 = st.columns([16, 1])
-        with c1:
-            if st.button(mark + doc["name"] + " · " + doc.get("source", ""),
-                         key="pick_" + doc["id"], width="stretch",
-                         type="primary" if doc["id"] == active_id else "secondary"):
-                st.session_state["doc_active"] = doc["id"]
-                st.rerun()
-        with c2:
-            with st.popover("⋮", width="stretch"):
-                if st.button("В архив", key="arch_" + doc["id"]):
-                    doc_tray.to_archive(docs, doc["id"])
-                    if st.session_state.get("doc_active") == doc["id"]:
-                        st.session_state.pop("doc_active", None)
+    rows = [working[i:i + 5] for i in range(0, len(working), 5)] or [[]]
+    for ri, chunk in enumerate(rows):
+        is_last = ri == len(rows) - 1
+        cols = st.columns([1] * (len(chunk) + (1 if is_last else 0)))
+        for col, doc in zip(cols, chunk):
+            with col:
+                if doc.get("thumb"):
+                    st.image(doc["thumb"], width="stretch")
+                chosen = doc["id"] == active_id
+                if st.button(("● " if chosen else "○ ") + _doc_chip_label(doc),
+                             key="pick_" + doc["id"], width="stretch",
+                             type="primary" if chosen else "secondary"):
+                    st.session_state["doc_active"] = doc["id"]
                     st.rerun()
-                if st.button("Удалить в корзину", key="trash_" + doc["id"]):
-                    doc_tray.to_trash(docs, doc["id"])
-                    if st.session_state.get("doc_active") == doc["id"]:
-                        st.session_state.pop("doc_active", None)
-                    st.rerun()
-    st.button("＋ Ещё документ", key="doc_add_more", on_click=_doc_add_more)
+                with st.popover("⋮", width="stretch"):
+                    if st.button("В архив", key="arch_" + doc["id"]):
+                        doc_tray.to_archive(docs, doc["id"])
+                        if st.session_state.get("doc_active") == doc["id"]:
+                            st.session_state.pop("doc_active", None)
+                        st.rerun()
+                    if st.button("Удалить в корзину", key="trash_" + doc["id"]):
+                        doc_tray.to_trash(docs, doc["id"])
+                        if st.session_state.get("doc_active") == doc["id"]:
+                            st.session_state.pop("doc_active", None)
+                        st.rerun()
+        if is_last:
+            with cols[-1]:
+                st.button("＋", key="doc_add_more", on_click=_doc_add_more,
+                          width="stretch", help="Загрузить ещё документ")
+                st.caption("ещё документ")
 
     archived = [doc for doc in docs if doc.get("status") == doc_tray.ARCHIVE]
     if archived:
@@ -488,9 +561,6 @@ def tab_document():
         )
 
     docs = st.session_state.setdefault("doc_tray", [])
-    if docs:
-        _docs_bar(docs)
-
     source = st.radio("Откуда берём документ",
                       options=["Файл", "Вставить текст", "Показать пример"],
                       index=2 if os.environ.get("NEURO_DEMO") == "1" else 0,
@@ -582,8 +652,11 @@ def tab_document():
                 result_i = _build_result(pages_i, name_i, path_i)
             doc_i, _added = doc_tray.add(docs, name_i, result_i["text"], source_i, result_i,
                                          image=image_i, needs_ocr=needs_ocr_i)
+            doc_i["thumb"] = _thumb_png(image_i)
             st.session_state["doc_active"] = doc_i["id"]
             st.rerun()
+
+    _docs_bar(docs)
 
     active = doc_tray.active_doc(docs, st.session_state.get("doc_active"))
     if active is None:

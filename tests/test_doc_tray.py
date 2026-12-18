@@ -65,10 +65,17 @@ def test_page_document_keeps_two_text_documents():
     test.text_area[0].input("АКТ № 1 проверки вентиляционных каналов\nОбъект: дом 1").run()
     assert not test.exception, [str(item) for item in test.exception]
     assert len(test.session_state["doc_tray"]) == 1
-    assert any("Ещё документ" in item.label for item in test.button)
+    assert any("＋" in item.label for item in test.button)
     test.text_area[0].input("АКТ № 2 проверки вентиляционных каналов\nОбъект: дом 2").run()
     assert not test.exception, [str(item) for item in test.exception]
     assert len(test.session_state["doc_tray"]) == 2
     labels = [item.label for item in test.button]
-    assert any("АКТ № 1" in label or "текст, вставленный вручную" in label for label in labels)
-    assert any("Ещё документ" in label for label in labels)
+    assert any("АКТ № 1" in label for label in labels)
+    assert any("＋" in label for label in labels)
+    # Переключение на первый документ: активным становится он, а не последний.
+    first_id = test.session_state["doc_tray"][0]["id"]
+    pick = next(item for item in test.button
+                if item.label.startswith("○") and "АКТ № 1" in item.label)
+    pick.click().run()
+    assert not test.exception, [str(item) for item in test.exception]
+    assert test.session_state["doc_active"] == first_id
