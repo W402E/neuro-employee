@@ -42,6 +42,7 @@ import sitemap             # noqa: E402
 import title_page            # noqa: E402
 import recognition         # noqa: E402
 import document_io         # noqa: E402
+import doc_tray            # noqa: E402
 import table_grid          # noqa: E402
 import settings            # noqa: E402
 import logging_utils       # noqa: E402
@@ -378,6 +379,99 @@ refreshView();
 
 
 # --------------------------------------------------------------------------------- вкладки
+def _docs_bar(docs):
+    """Строка документов: выбор активного, меню «⋮» (в архив / удалить), кнопка «+»."""
+    active_id = st.session_state.get("doc_active")
+    working = [doc for doc in docs if doc.get("status") == doc_tray.ACTIVE]
+    if working:
+        st.markdown("**Документы в работе**")
+    for doc in working:
+        mark = "● " if doc["id"] == active_id else "○ "
+        c1, c2 = st.columns([16, 1])
+        with c1:
+            if st.button(mark + doc["name"] + " · " + doc.get("source", ""),
+                         key="pick_" + doc["id"], width="stretch",
+                         type="primary" if doc["id"] == active_id else "secondary"):
+                st.session_state["doc_active"] = doc["id"]
+                st.rerun()
+        with c2:
+            with st.popover("⋮", width="stretch"):
+                if st.button("В архив", key="arch_" + doc["id"]):
+                    doc_tray.to_archive(docs, doc["id"])
+                    if st.session_state.get("doc_active") == doc["id"]:
+                        st.session_state.pop("doc_active", None)
+                    st.rerun()
+                if st.button("Удалить в корзину", key="trash_" + doc["id"]):
+                    doc_tray.to_trash(docs, doc["id"])
+                    if st.session_state.get("doc_active") == doc["id"]:
+                        st.session_state.pop("doc_active", None)
+                    st.rerun()
+    st.button("＋ Ещё документ", key="doc_add_more", on_click=_doc_add_more)
+
+    archived = [doc for doc in docs if doc.get("status") == doc_tray.ARCHIVE]
+    if archived:
+        with st.expander("Архив — %d" % len(archived)):
+            for doc in archived:
+                a1, a2, a3 = st.columns([12, 2, 2])
+                a1.markdown(doc["name"] + " · " + doc.get("source", ""))
+                if a2.button("Вернуть", key="unarch_" + doc["id"]):
+                    doc_tray.restore(docs, doc["id"])
+                    st.session_state["doc_active"] = doc["id"]
+                    st.rerun()
+                if a3.button("Удалить", key="arch_trash_" + doc["id"]):
+                    doc_tray.to_trash(docs, doc["id"])
+                    st.rerun()
+    trashed = [doc for doc in docs if doc.get("status") == doc_tray.TRASH]
+    if trashed:
+        with st.expander("Корзина — %d" % len(trashed)):
+            for doc in trashed:
+                t1, t2, t3 = st.columns([12, 2, 3])
+                t1.markdown(doc["name"] + " · " + doc.get("source", ""))
+                if t2.button("Вернуть", key="untrash_" + doc["id"]):
+                    doc_tray.restore(docs, doc["id"])
+                    st.session_state["doc_active"] = doc["id"]
+                    st.rerun()
+                if t3.button("Удалить навсегда", key="purge_" + doc["id"]):
+                    doc_tray.purge(docs, doc["id"])
+                    st.rerun()
+            if st.button("Очистить корзину", key="clear_trash"):
+                doc_tray.clear_trash(docs)
+                st.rerun()
+
+
+def _doc_add_more():
+    """Кнопка «+»: новый пустой загрузчик, прежние документы остаются в списке."""
+    old = int(st.session_state.get("doc_upload_seq", 0))
+    st.session_state.pop("doc_upload_%d" % old, None)
+    st.session_state.pop("doc_paste_%d" % old, None)
+    st.session_state["doc_upload_seq"] = old + 1
+    st.session_state["doc_source"] = "Файл"
+
+
+def _build_result(pages, name, path):
+    """Разбор документа: текст → поля → коды → QR → таблица. Временный файл удаляется."""
+    result = analyse_text(pages, name)
+    if path:
+        found = codes.find_codes(path)
+        result["qr_text"] = qr_text(found)
+        extra = codes.parse_codes(found)
+        if extra:
+            result["fields"] = core.mark_values(result["fields"] + extra)
+            result["codes"] = found
+            result["card"] = core.document_card(result["type"], result["fields"], found)
+        if not name.lower().endswith(".pdf"):
+            try:
+                result["table"] = table_grid.find_table(path)
+            except Exception:      # noqa: BLE001 — сетка не нашлась: это не ошибка экрана
+                result["table"] = None
+        document_io.drop_temp(path)
+    result["fields"] = doc_fields_overlay(result["fields"], result["text"],
+                                          result.get("qr_text", ""), result["type"])
+    result["card"] = core.document_card(result["type"], result["fields"],
+                                        result.get("codes") or [])
+    return result
+
+
 def tab_document():
     st.subheader("Документ")
 
@@ -393,33 +487,43 @@ def tab_document():
             "(`streamlit run app.py`)."
         )
 
+    docs = st.session_state.setdefault("doc_tray", [])
+    if docs:
+        _docs_bar(docs)
+
     source = st.radio("Откуда берём документ",
                       options=["Файл", "Вставить текст", "Показать пример"],
                       index=2 if os.environ.get("NEURO_DEMO") == "1" else 0,
-                      horizontal=True)
+                      horizontal=True, key="doc_source")
 
-    pages, name, needs_ocr, path, image = [], "", False, None, None
+    seq = int(st.session_state.get("doc_upload_seq", 0))
+    incoming = None     # (pages, name, needs_ocr, path, image, подпись источника)
+
     if source == "Файл":
         uploaded = st.file_uploader("Загрузите PDF или фото документа (JPG, PNG)",
-                                    type=["pdf", "jpg", "jpeg", "png", "tif", "tiff", "webp"])
+                                    type=["pdf", "jpg", "jpeg", "png", "tif", "tiff", "webp"],
+                                    key="doc_upload_%d" % seq)
         if not uploaded:
             st.caption("PDF с текстовым слоем читается в любом случае. Фото — только при "
                        "локальном запуске, где установлен Тесеракт.")
-            return
-        with st.spinner("Читаю документ…"):
-            try:
-                pages, name, needs_ocr, path = document_io.read_document(uploaded)
-            except document_io.DocumentError as problem:
-                st.error(problem.user_text())
-                return
-        image = document_image(path) if path else None     # снимок — до удаления файла
+        else:
+            with st.spinner("Читаю документ…"):
+                try:
+                    pages, name, needs_ocr, path = document_io.read_document(uploaded)
+                except document_io.DocumentError as problem:
+                    st.error(problem.user_text())
+                    return
+            image = document_image(path) if path else None     # снимок — до удаления файла
+            incoming = (pages, name, needs_ocr, path, image, "файл")
     elif source == "Вставить текст":
         pasted = st.text_area("Текст документа", height=220,
-                              placeholder="Вставьте сюда текст заявления, акта или чека")
+                              placeholder="Вставьте сюда текст заявления, акта или чека",
+                              key="doc_paste_%d" % seq)
         if not pasted.strip():
             st.caption("Пока пусто. Вставьте текст — и приложение разберёт его так же, как файл.")
-            return
-        pages, name = [{"page": 1, "text": pasted}], "текст, вставленный вручную"
+        else:
+            incoming = ([{"page": 1, "text": pasted}], "текст, вставленный вручную",
+                        False, None, None, "текст")
     else:
         if os.environ.get("NEURO_DEMO") == "1":
             demo_files = {
@@ -427,7 +531,7 @@ def tab_document():
                 "Квитанция с QR": "qr/qr_01.pdf",
                 "Квитанция с ошибкой ИНН": "pdf_text/pdf_text_04.pdf",
             }
-            demo_choice = st.selectbox("Демо-документ", list(demo_files))
+            demo_choice = st.selectbox("Демо-документ", list(demo_files), key="doc_demo_choice")
             demo_path = os.path.join(app_root(), "tests", "corpus", demo_files[demo_choice])
             if not os.path.exists(demo_path):
                 st.error("Демо-документ не найден: " + demo_path)
@@ -442,61 +546,62 @@ def tab_document():
                     st.error(problem.user_text())
                     return
             image = document_image(path) if path else None
+            incoming = (pages, name, needs_ocr, path, image, "пример")
         else:
             st.caption("Это встроенный пример акта проверки вентиляционных каналов — чтобы увидеть, "
                        "как работает разбор, без подготовки файла.")
-            pages, name = [{"page": 1, "text": DEMO_DOCUMENT}], "пример: акт проверки вентканалов"
+            incoming = ([{"page": 1, "text": DEMO_DOCUMENT}],
+                        "пример: акт проверки вентканалов", False, None, None, "пример")
 
-    if not any(page["text"].strip() for page in pages):
-        st.error(
-            "**Текст не прочитан.** Причин две: в файле нет текстового слоя (это скан или фото) "
-            "и на этом сервере нет программы распознавания.\n\n"
-            "Что делать: 1) загрузите PDF с текстом; 2) вставьте текст вручную; "
-            "3) запустите приложение на своём компьютере — там фото читается."
-        )
-        image = document_image(path) if path and image is None else image
-        if image is not None:
-            st.image(image, caption="Загруженный снимок: сверьте глазами", width="stretch")
-        document_io.drop_temp(path)
+    if incoming is not None:
+        pages_i, name_i, needs_ocr_i, path_i, image_i, source_i = incoming
+        text_i = "".join(page.get("text", "") for page in pages_i)
+        fp_i = doc_tray.fingerprint(name_i, text_i)
+        existing = doc_tray.find_fp(docs, fp_i)
+        if existing is not None:
+            if path_i:
+                document_io.drop_temp(path_i)
+            # Документ уже в списке — активный не переключаем (иначе выбор
+            # другого документа сбрасывался бы на каждом перезапуске).
+        elif not any(page["text"].strip() for page in pages_i):
+            st.error(
+                "**Текст не прочитан.** Причин две: в файле нет текстового слоя (это скан или фото) "
+                "и на этом сервере нет программы распознавания.\n\n"
+                "Что делать: 1) загрузите PDF с текстом; 2) вставьте текст вручную; "
+                "3) запустите приложение на своём компьютере — там фото читается."
+            )
+            if image_i is None and path_i:
+                image_i = document_image(path_i)
+            if image_i is not None:
+                st.image(image_i, caption="Загруженный снимок: сверьте глазами", width="stretch")
+            if path_i:
+                document_io.drop_temp(path_i)
+            return
+        else:
+            with st.spinner("Разбираю документ…"):
+                result_i = _build_result(pages_i, name_i, path_i)
+            doc_i, _added = doc_tray.add(docs, name_i, result_i["text"], source_i, result_i,
+                                         image=image_i, needs_ocr=needs_ocr_i)
+            st.session_state["doc_active"] = doc_i["id"]
+            st.rerun()
+
+    active = doc_tray.active_doc(docs, st.session_state.get("doc_active"))
+    if active is None:
         return
-
-    with st.spinner("Разбираю документ…"):
-        result = analyse_text(pages, name)
-        if path:
-            found = codes.find_codes(path)
-            result["qr_text"] = qr_text(found)
-            extra = codes.parse_codes(found)
-            if extra:
-                result["fields"] = core.mark_values(result["fields"] + extra)
-                result["codes"] = found
-                result["card"] = core.document_card(result["type"], result["fields"], found)
-            # Фото бланка или журнала: пробуем найти сетку таблицы, пока файл ещё на диске.
-            # Нет сетки — None, и экран работает как раньше.
-            if not name.lower().endswith(".pdf"):
-                try:
-                    result["table"] = table_grid.find_table(path)
-                except Exception:      # noqa: BLE001 — сетка не нашлась: это не ошибка экрана
-                    result["table"] = None
-            document_io.drop_temp(path)           # файл пользователя больше не нужен
-            path = None
-        if needs_ocr:
-            st.warning("В файле нет текстового слоя — читал распознаванием, качество зависит "
-                       "от снимка.")
-            # Совет по съёмке — только когда распознано мало: иначе он мешает.
-            advice = glossary.shooting_advice(
-                len(result["text"]),
-                sum(1 for symbol in result["text"] if symbol.isdigit()),
-                result["type"] or "", is_photo=True)
-            if advice:
-                st.caption(advice)
-
-    # Поля акта по новым правилам (08.12.2026): служебные блоки, «получатель-период»,
-    # обрезанные адреса. Старый core.extract_fields не меняется — его поля остаются,
-    # но поля, которые ведёт doc_fields, заменяются (см. doc_fields_overlay).
-    result["fields"] = doc_fields_overlay(result["fields"], result["text"],
-                                          result.get("qr_text", ""), result["type"])
-    result["card"] = core.document_card(result["type"], result["fields"],
-                                        result.get("codes") or [])
+    st.session_state["doc_active"] = active["id"]
+    result = active["result"]
+    image = active.get("image")
+    name = active["name"]
+    if active.get("needs_ocr"):
+        st.warning("В файле нет текстового слоя — читал распознаванием, качество зависит "
+                   "от снимка.")
+        # Совет по съёмке — только когда распознано мало: иначе он мешает.
+        advice = glossary.shooting_advice(
+            len(result["text"]),
+            sum(1 for symbol in result["text"] if symbol.isdigit()),
+            result["type"] or "", is_photo=True)
+        if advice:
+            st.caption(advice)
     st.session_state["last_document"] = {
         "name": name,
         "type": result["type"],
