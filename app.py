@@ -1903,6 +1903,18 @@ def map_buttons(columns=4, prefix="map"):
                 go_to_page(key_2)
 
 
+def show_scheme():
+    """Графическая схема работы приложения — под картой сайта."""
+    try:
+        import scheme      # noqa: PLC0415
+        st.markdown("### Как работает приложение")
+        st.caption("Блоки и связи: что куда передаётся, что делает код и где "
+                   "помогает локальная модель.")
+        st.markdown(scheme.scheme_html(), unsafe_allow_html=True)
+    except Exception:      # noqa: BLE001 — модуля схемы может не быть
+        pass
+
+
 def page_map():
     """Карта сайта: большая горизонтальная карта в нижней части страницы."""
     st.subheader("Карта сайта — 14 страниц")
@@ -1911,15 +1923,18 @@ def page_map():
     if callable(build):
         try:
             st.markdown(build(), unsafe_allow_html=True)
+            show_scheme()
             return
         except Exception:      # noqa: BLE001 — модуль карты старой версии
             pass
     # Запасной путь для старого модуля карты: дерево и кнопки.
     if not show_tree(size_2="tall", fallback_prefix="map_page", columns_2=4, big=True):
         st.markdown("**Карта недоступна — те же страницы кнопками**")
+        show_scheme()
         return
     st.markdown("**Если ссылки не открываются — те же страницы кнопками**")
     map_buttons(columns=4, prefix="map_page_k")
+    show_scheme()
 
 
 def metal_background():
