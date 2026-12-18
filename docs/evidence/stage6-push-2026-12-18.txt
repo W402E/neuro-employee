@@ -1,0 +1,14 @@
+=== ЭТАП 6 — ПУБЛИКАЦИЯ В GITHUB ===
+
+Дата проверки: 18.12.2026, 09:47 (Москва).
+Коммит этапа 6: 4e7d9b667f593f5bb145f0cc25180167cd193e7a
+Сообщение: P2: stage6 — презентация, документы и отчёт
+
+Команда:
+git ls-remote origin refs/heads/main refs/heads/diploma/hardening
+
+Результат:
+4e7d9b667f593f5bb145f0cc25180167cd193e7a	refs/heads/diploma/hardening
+4e7d9b667f593f5bb145f0cc25180167cd193e7a	refs/heads/main
+
+Вывод: обе ветки на GitHub содержат коммит этапа 6.
