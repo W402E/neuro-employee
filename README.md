@@ -194,8 +194,15 @@ python tools\metrics.py           # замер и отчёт в docs/metrics/rep
 
 - Колода: `docs/presentation/neuro-employee-defense.pptx` — 12 слайдов, тёмный фон,
   бирюзовые и жёлтые акценты, заметки докладчика в каждом слайде.
+- Просмотр на заставке и в новой вкладке: `static/presentation/viewer.html`
+  (раздаётся по `/app/static/presentation/viewer.html`; кнопка «Презентация» на
+  заставке открывает его в новой вкладке). Отдельной страницы карты сайта нет.
+- Слайды просмотрщика: `static/presentation/slide-*.png`, PDF —
+  `static/presentation/neuro-employee-defense.pdf`.
+- Собрать просмотрщик заново: `.venv\Scripts\python.exe tools\build_presentation_viewer.py`
+  (нужен PDF `static/presentation/neuro-employee-defense.pdf`).
 - План и тексты заметок: `docs/presentation-plan.md`.
-- Собрать заново: `.venv\Scripts\python.exe tools\build_presentation.py` (нужен
+- Собрать колоду заново: `.venv\Scripts\python.exe tools\build_presentation.py` (нужен
   `python-pptx` из `requirements-dev.txt`).
 - Тайминг и ответы на трудные вопросы: `docs/talk.md`.
 

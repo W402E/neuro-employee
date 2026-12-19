@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейросотрудникѣ — защитная презентация</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07111F;
+    --panel: #0E1D30;
+    --panel2: #12263D;
+    --teal: #2FD3A7;
+    --yellow: #F5B84B;
+    --text: #F5F7FA;
+    --muted: #9FB3C8;
+    --line: #1A2D44;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .viewer { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+  .top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { color: var(--teal); font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .sub { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .spacer { flex: 1 1 auto; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid #1B8F7A;
+    border-radius: 8px;
+    background: var(--panel2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn:hover { background: #1A3550; }
+  .btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .counter {
+    min-width: 58px;
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: radial-gradient(ellipse at top, #0E1D30 0%, var(--bg) 65%);
+  }
+  #slide {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+  }
+  .hint { padding: 0 14px 8px; background: var(--bg); color: var(--muted); font-size: 12px; }
+  .thumbs {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px 12px;
+    overflow-x: auto;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .thumb {
+    flex: 0 0 auto;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: var(--panel);
+    cursor: pointer;
+  }
+  .thumb.active { border-color: var(--yellow); }
+  .thumb img { display: block; width: 92px; height: auto; border-radius: 4px; }
+  @media (max-height: 620px) { .thumbs, .hint { display: none; } }
+  @media (max-width: 620px) { .sub { display: none; } }
+</style>
+</head>
+<body>
+<div class="viewer">
+  <div class="top">
+    <div class="brand">Нейросотрудникѣ</div>
+    <div class="sub">защитная презентация · __COUNT__ слайдов</div>
+    <div class="spacer"></div>
+    <button class="btn" id="prev" type="button" aria-label="Предыдущий слайд">←</button>
+    <div class="counter" id="counter">1 / __COUNT__</div>
+    <button class="btn" id="next" type="button" aria-label="Следующий слайд">→</button>
+    <a class="btn" href="neuro-employee-defense.pdf" target="_blank" rel="noopener">PDF</a>
+    <a class="btn" href="viewer.html" target="_blank" rel="noopener">Открыть отдельно</a>
+    <button class="btn" id="fullscreen" type="button">На весь экран</button>
+  </div>
+  <div class="stage"><img id="slide" src="" alt="Слайд 1"></div>
+  <div class="hint">Стрелки ← → или пробел. Миниатюры — внизу.</div>
+  <div class="thumbs" id="thumbs" aria-label="Слайды"></div>
+</div>
+<script>
+  const slides = __SLIDES__;
+  let index = 0;
+  const slide = document.getElementById('slide');
+  const counter = document.getElementById('counter');
+  const thumbs = document.getElementById('thumbs');
+
+  function show(nextIndex) {
+    index = (nextIndex + slides.length) % slides.length;
+    slide.src = slides[index];
+    slide.alt = 'Слайд ' + (index + 1);
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    for (const thumb of thumbs.children) {
+      thumb.classList.toggle('active', Number(thumb.dataset.index) === index);
+    }
+  }
+
+  function buildThumbs() {
+    slides.forEach((src, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'thumb';
+      button.dataset.index = i;
+      button.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      const image = document.createElement('img');
+      image.src = src;
+      image.alt = '';
+      image.loading = 'lazy';
+      button.appendChild(image);
+      button.addEventListener('click', () => show(i));
+      thumbs.appendChild(button);
+    });
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(index - 1));
+  document.getElementById('next').addEventListener('click', () => show(index + 1));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'PageUp') show(index - 1);
+    else if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+      event.preventDefault();
+      show(index + 1);
+    } else if (event.key === 'Home') show(0);
+    else if (event.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('fullscreen').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  });
+  if (window.self !== window.top) {
+    document.getElementById('fullscreen').style.display = 'none';
+  }
+  buildThumbs();
+  show(0);
+</script>
+</body>
+</html>

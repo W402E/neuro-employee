@@ -2190,6 +2190,14 @@ def brand_splash():
     return True
 
 
+def presentation_viewer():
+    """Встроенный просмотр защитной презентации под заставкой."""
+    st.subheader("Презентация")
+    st.iframe("/app/static/presentation/viewer.html", height=760,
+              alt="Защитная презентация «Нейросотрудникѣ»")
+    st.caption("Кнопка «Презентация» на заставке открывает эту же колоду в новой вкладке.")
+
+
 def brand_font():
     """Наши шрифты в приложении: «Ведомости» — первый, «Нейросотрудникѣ» — контуром."""
     folder_2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -2367,6 +2375,7 @@ def main():
     # Слева — заголовок и разделы, справа — дерево сайта (просьба пользователя: справа на главной,
     # примерно 500 × 800 точек, отдельно от левой части).
     if brand_splash():
+        presentation_viewer()
         return
 
     pack = schema.load_schema()

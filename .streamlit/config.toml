@@ -12,6 +12,8 @@ headless = true
 fileWatcherType = "none"
 # Предел загрузки одного файла, МБ.
 maxUploadSize = 50
+# Раздавать папку static/ (просмотр защитной презентации) по /app/static/.
+enableStaticServing = true
 
 [browser]
 # Не отправлять обезличенную статистику использования наружу.
