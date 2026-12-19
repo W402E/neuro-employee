@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Сборка защитной презентации «Нейросотрудниѣ».
+"""Сборка защитной презентации «Нейросотрудникѣ».
 
 Двенадцать слайдов, тёмный фон, бирюзовые и жёлтые акценты. Заметки докладчика
 берутся из docs/presentation-plan.md по порядку — план остаётся источником текста.
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "presentation-plan.md"
 OUT = ROOT / "docs" / "presentation" / "neuro-employee-defense.pptx"
 FONT_DIR = ROOT.parent
-BRAND = "Нейросотрудниѣ"
+BRAND = "Нейросотрудникѣ"
 BRAND_FONT = FONT_DIR / "Нейросотрудник-Ять.ttf"
 BRAND_MICRO_FONT = FONT_DIR / "Нейросотрудник-Микро-Ять.ttf"
 BRAND_DPI = 300
@@ -154,7 +154,7 @@ def text(slide, value, x, y, w, h, size=18, color=WHITE, bold=False, italic=Fals
 
 
 def brand_image_size(size_pt, font_path=BRAND_FONT):
-    """Размер слова «Нейросотрудниѣ» в дюймах при заданном кегле."""
+    """Размер слова «Нейросотрудникѣ» в дюймах при заданном кегле."""
     size_px = max(1, round(size_pt / 72 * BRAND_DPI))
     font = ImageFont.truetype(str(font_path), size_px)
     box = font.getbbox(BRAND)

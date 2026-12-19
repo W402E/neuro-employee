@@ -60,7 +60,7 @@ _DOC_STRIP = _declare_component(
     path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "components", "doc_strip"),
 )
 
-st.set_page_config(page_title="Нейросотрудниѣ", page_icon="🏢", layout="wide")
+st.set_page_config(page_title="Нейросотрудникѣ", page_icon="🏢", layout="wide")
 
 DEMO_DOCUMENT = """АКТ № 47-ВК
 проверки состояния и функционирования вентиляционных каналов
@@ -983,7 +983,7 @@ LAW_TITLE_TEMPLATE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-
   <div class="title">__TITLE__</div>
   <div class="revision">__REVISION__</div>
   <div class="adopted">__ADOPTED__</div>
-  <div class="footer">Титульный лист собран программой «Нейросотрудниѣ» по официальному тексту
+  <div class="footer">Титульный лист собран программой «Нейросотрудникѣ» по официальному тексту
     документа, который лежит в комплекте (файл __FILE__). Ниже — сам документ, оглавление,
     печатные формы и реквизиты.</div>
 </div>
@@ -1573,7 +1573,7 @@ def runs_in_cloud():
 def tab_about():
     st.subheader("О приложении")
     st.markdown(
-        "**Нейросотрудниѣ** — помощник обслуживающей организации (УК, ТСЖ). Читает документы, "
+        "**Нейросотрудникѣ** — помощник обслуживающей организации (УК, ТСЖ). Читает документы, "
         "достаёт поля правилами, сверяет сроки и коды с законами и справочниками, собирает "
         "проект акта.\n\n"
         "**Как устроено:** модель предлагает — правило решает. Модель читает и формулирует, "
@@ -2169,8 +2169,8 @@ def brand_title():
 
 
 def brand_plaque():
-    """Плашка «Нейросотрудниѣ» с заставки — на всех страницах, чуть меньше."""
-    st.markdown('<div class="brand-sub">Нейросотрудниѣ</div>', unsafe_allow_html=True)
+    """Плашка «Нейросотрудникѣ» с заставки — на всех страницах, чуть меньше."""
+    st.markdown('<div class="brand-sub">Нейросотрудникѣ</div>', unsafe_allow_html=True)
 
 
 def brand_splash():
@@ -2191,7 +2191,7 @@ def brand_splash():
 
 
 def brand_font():
-    """Наши шрифты в приложении: «Ведомости» — первый, «Нейросотрудниѣ» — контуром."""
+    """Наши шрифты в приложении: «Ведомости» — первый, «Нейросотрудникѣ» — контуром."""
     folder_2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = {
         "NSRegular": os.path.join(folder_2, "Нейросотрудник-Ять.ttf"),
@@ -2351,7 +2351,7 @@ def main():
             return
 
     # Если в адресе стоит ?law=…, показываем сразу страницу этого закона:
-    # клик по карточке не должен сначала выбрасывать в «Нейросотрудниѣ».
+    # клик по карточке не должен сначала выбрасывать в «Нейросотрудникѣ».
     if current_law():
         records = core.load_base()
         item = next((entry for entry in laws.catalog(records)
