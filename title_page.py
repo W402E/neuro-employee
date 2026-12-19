@@ -68,7 +68,7 @@ PAGE = """<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
       <div class="spacer"></div>
       <div class="place">__PLACE__</div>
     </div>
-    <div class="footer">Титульный лист собран программой «Нейро-сотрудник» по официальному
+    <div class="footer">Титульный лист собран программой «Нейросотрудниѣ» по официальному
       тексту документа из комплекта (файл __FILE__). Ниже — документ, оглавление,
       печатные формы и реквизиты.</div>
     <div class="sheet-no">лист 1</div>

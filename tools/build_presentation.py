@@ -1,15 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Сборка защитной презентации «Нейро-сотрудник».
+"""Сборка защитной презентации «Нейросотрудниѣ».
 
 Двенадцать слайдов, тёмный фон, бирюзовые и жёлтые акценты. Заметки докладчика
 берутся из docs/presentation-plan.md по порядку — план остаётся источником текста.
+Название продукта набирается фирменным шрифтом и вставляется картинкой: так оно
+выглядит одинаково на компьютере, где шрифт не установлен.
 
 Запуск из папки проекта:
     .venv\\Scripts\\python.exe tools\\build_presentation.py
 """
-from pathlib import Path
+import io
 import re
+from pathlib import Path
 
+from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -20,6 +24,11 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "presentation-plan.md"
 OUT = ROOT / "docs" / "presentation" / "neuro-employee-defense.pptx"
+FONT_DIR = ROOT.parent
+BRAND = "Нейросотрудниѣ"
+BRAND_FONT = FONT_DIR / "Нейросотрудник-Ять.ttf"
+BRAND_MICRO_FONT = FONT_DIR / "Нейросотрудник-Микро-Ять.ttf"
+BRAND_DPI = 300
 
 BG = RGBColor(0x07, 0x11, 0x1F)
 PANEL = RGBColor(0x0E, 0x1D, 0x30)
@@ -28,6 +37,7 @@ TEAL = RGBColor(0x2F, 0xD3, 0xA7)
 TEAL_DIM = RGBColor(0x1B, 0x8F, 0x7A)
 YELLOW = RGBColor(0xF5, 0xB8, 0x4B)
 WHITE = RGBColor(0xF5, 0xF7, 0xFA)
+PAPER = RGBColor(0xFF, 0xFF, 0xFF)
 MUTED = RGBColor(0x9F, 0xB3, 0xC8)
 SOFT = RGBColor(0xC7, 0xD3, 0xE1)
 RED = RGBColor(0xF4, 0x6B, 0x6B)
@@ -143,6 +153,34 @@ def text(slide, value, x, y, w, h, size=18, color=WHITE, bold=False, italic=Fals
     return box
 
 
+def brand_image_size(size_pt, font_path=BRAND_FONT):
+    """Размер слова «Нейросотрудниѣ» в дюймах при заданном кегле."""
+    size_px = max(1, round(size_pt / 72 * BRAND_DPI))
+    font = ImageFont.truetype(str(font_path), size_px)
+    box = font.getbbox(BRAND)
+    return (box[2] - box[0]) / BRAND_DPI, (box[3] - box[1]) / BRAND_DPI
+
+
+def brand_picture(slide, x, y, size_pt, color, font_path=BRAND_FONT, alt=BRAND, name=None):
+    """Вставить слово фирменным шрифтом картинкой (PNG 300 dpi, прозрачный фон)."""
+    size_px = max(1, round(size_pt / 72 * BRAND_DPI))
+    font = ImageFont.truetype(str(font_path), size_px)
+    box = font.getbbox(BRAND)
+    width_px, height_px = box[2] - box[0], box[3] - box[1]
+    image = Image.new("RGBA", (width_px, height_px), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.text((-box[0], -box[1]), BRAND, font=font, fill=tuple(color) + (255,))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", dpi=(BRAND_DPI, BRAND_DPI))
+    buffer.seek(0)
+    width, height = width_px / BRAND_DPI, height_px / BRAND_DPI
+    picture = slide.shapes.add_picture(buffer, Inches(x), Inches(y),
+                                       width=Inches(width), height=Inches(height))
+    picture.name = name or "brand"
+    picture._element.nvPicPr.cNvPr.set("descr", alt)
+    return width, height
+
+
 def _bullet(paragraph, color=TEAL, indent_in=0.24, level_in=-0.24):
     p_pr = paragraph._p.get_or_add_pPr()
     p_pr.set("marL", str(int(Inches(indent_in))))
@@ -184,7 +222,10 @@ def chip(slide, label, x, y, w, h=0.38, fill=PANEL_2, color=WHITE, size=11, bord
 
 def footer(slide, index, source):
     line(slide, 0.65, 7.05, 12.68, 7.05, RGBColor(0x1A, 0x2D, 0x44), 0.8)
-    text(slide, "Нейро-сотрудник · этап 6 · 18.12.2026", 0.65, 7.10, 4.5, 0.22,
+    brand_w, _brand_h = brand_picture(slide, 0.65, 7.115, 9, MUTED,
+                                     font_path=BRAND_MICRO_FONT,
+                                     name="brand_footer_%02d" % index)
+    text(slide, " · этап 6 · 18.12.2026", 0.65 + brand_w + 0.01, 7.10, 3.0, 0.22,
          size=9, color=MUTED)
     text(slide, source, 3.8, 7.10, 7.6, 0.22, size=8, color=MUTED,
          align=PP_ALIGN.RIGHT)
@@ -221,10 +262,15 @@ def slide_01(prs):
     ellipse(slide, 9.1, -2.4, 6.4, 6.4, PANEL)
     ellipse(slide, 11.4, 3.7, 3.7, 3.7, PANEL_2)
     line(slide, 0.82, 1.17, 1.55, 1.17, TEAL, 3)
-    text(slide, "ЛОКАЛЬНЫЙ ПОМОЩНИК · ДИПЛОМНЫЙ ПРОЕКТ", 1.70, 1.0, 8.0, 0.3,
+    text(slide, "ЛОКАЛЬНЫЙ ПОМОЩНИК", 1.70, 1.0, 8.0, 0.3,
          size=11, color=TEAL, bold=True)
-    text(slide, "Нейро-сотрудник", 0.80, 1.75, 11.0, 1.2, size=58, color=WHITE,
-         bold=True, font=FONT_TITLE)
+    title_w, title_h = brand_image_size(58)
+    plaque_x, plaque_y = 0.78, 1.75
+    plaque_w, plaque_h = title_w + 0.8, title_h + 0.55
+    rect(slide, plaque_x, plaque_y, plaque_w, plaque_h, PAPER, radius=True)
+    brand_picture(slide, plaque_x + (plaque_w - title_w) / 2,
+                  plaque_y + (plaque_h - title_h) / 2,
+                  58, BG, name="brand_title")
     text(slide, "для управляющей организации / ТСЖ", 0.84, 3.1, 10.8, 0.72,
          size=26, color=SOFT)
     line(slide, 0.84, 4.2, 2.6, 4.2, YELLOW, 2)
@@ -235,8 +281,6 @@ def slide_01(prs):
     for label, width in chips:
         chip(slide, label, x, 5.42, width, 0.42, fill=PANEL_2, color=TEAL, size=12)
         x += width + 0.18
-    text(slide, "Валерий Ершов · защита дипломного проекта · 18.12.2026", 0.84, 6.55,
-         7.0, 0.3, size=11, color=MUTED)
     text(slide, "01 / 12", 11.65, 7.08, 1.03, 0.24, size=9, color=MUTED,
          bold=True, align=PP_ALIGN.RIGHT)
     add_notes(slide, NOTES[0])
@@ -674,6 +718,9 @@ def slide_12(prs):
 
 
 def build():
+    for font in (BRAND_FONT, BRAND_MICRO_FONT):
+        if not font.exists():
+            raise SystemExit("Не найден фирменный шрифт с «ѣ»: %s" % font)
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -691,6 +738,8 @@ def build():
         note = slide.notes_slide.notes_text_frame.text.strip()
         if not note:
             raise SystemExit("Нет заметок на слайде %d" % index)
+        if not any(shape.name.startswith("brand_") for shape in slide.shapes):
+            raise SystemExit("Нет фирменной картинки на слайде %d" % index)
         if slide.shapes.title:  # на пустом макете заголовков нет; это не ошибка
             continue
     print("Сохранено:", OUT)

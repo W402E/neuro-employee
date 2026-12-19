@@ -19,6 +19,6 @@ print("горизонтальные ветви:", "border-top: 1px dashed" in р
 адреса = re.findall(r'href="\?page=([a-z]+)"', разметка)
 print("адреса:", адреса)
 
-большая = sitemap.chart_vertical(size="tall", big=True, title="Нейро-сотрудник")
+большая = sitemap.chart_vertical(size="tall", big=True, title="Нейросотрудниѣ")
 print("\nбольшая версия: знаков %d | блоков %d | ссылок %d"
       % (len(большая), большая.count('class="node'), большая.count('href="?page=')))
