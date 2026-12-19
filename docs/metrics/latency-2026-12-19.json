@@ -1,0 +1,551 @@
+{
+  "date": "2026-12-19",
+  "status": "измерено",
+  "corpus": "C:\\Users\\w4000\\EIW_ЛАБ\\english\\tests\\corpus",
+  "environment": "Windows-11-10.0.26300-SP0; Python 3.12.5; Streamlit 1.67.0; pymupdf 2.0; OpenCV 5.0.0; CPU AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD; RAM 15.4 ГБ; Tesseract C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+  "documents": 30,
+  "excluded_rejects": 4,
+  "pipeline": "tools.metrics.extract: read_document + OCR if needed + QR + doc_fields.extract_fields + codes.check_text",
+  "ollama": "не участвовала",
+  "method": {
+    "cold": "30 отдельных процессов Python, по одному документу; work — время разбора, wall — с запуском процесса",
+    "warm": "один процесс; прогрев на 3 документах (text, scan, photo); затем те же 30 документов",
+    "percentile": "ближайший ранг, tools.metrics.percentile"
+  },
+  "cold": {
+    "samples": [
+      {
+        "doc_id": "pdf_text_01",
+        "group": "text",
+        "work": 7.606001499923877,
+        "wall": 7.925350400037132,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_02",
+        "group": "text",
+        "work": 7.16859359992668,
+        "wall": 7.418057400034741,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_03",
+        "group": "text",
+        "work": 6.5971733999904245,
+        "wall": 6.882219900027849,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_04",
+        "group": "text",
+        "work": 8.308644299977459,
+        "wall": 8.575952099985443,
+        "text_len": 224,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_05",
+        "group": "text",
+        "work": 8.700822000042535,
+        "wall": 9.152502000099048,
+        "text_len": 227,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_06",
+        "group": "text",
+        "work": 6.944366599898785,
+        "wall": 7.339296899968758,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_07",
+        "group": "text",
+        "work": 6.741121799917892,
+        "wall": 7.0604968999978155,
+        "text_len": 231,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_08",
+        "group": "text",
+        "work": 6.598594700102694,
+        "wall": 6.877812899998389,
+        "text_len": 229,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_09",
+        "group": "text",
+        "work": 7.1527317999862134,
+        "wall": 7.429667200078256,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_10",
+        "group": "text",
+        "work": 6.971857800032012,
+        "wall": 7.251251399982721,
+        "text_len": 224,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_01",
+        "group": "scan",
+        "work": 7.698297200025991,
+        "wall": 7.896805700031109,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_02",
+        "group": "scan",
+        "work": 12.757073000073433,
+        "wall": 12.995717699988745,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_03",
+        "group": "scan",
+        "work": 7.216446000034921,
+        "wall": 7.435494399978779,
+        "text_len": 239,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_04",
+        "group": "scan",
+        "work": 14.602589300018735,
+        "wall": 14.814008899964392,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_05",
+        "group": "scan",
+        "work": 4.906910699908622,
+        "wall": 5.152760399971157,
+        "text_len": 237,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_06",
+        "group": "scan",
+        "work": 9.852191200014204,
+        "wall": 10.06820980005432,
+        "text_len": 231,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_07",
+        "group": "scan",
+        "work": 4.800939699984156,
+        "wall": 5.039369399892166,
+        "text_len": 241,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_08",
+        "group": "scan",
+        "work": 9.811453399946913,
+        "wall": 10.069619700079784,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_01",
+        "group": "photo",
+        "work": 5.037729100091383,
+        "wall": 5.263355699949898,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_02",
+        "group": "photo",
+        "work": 4.569448500056751,
+        "wall": 4.819132399978116,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_03",
+        "group": "photo",
+        "work": 3.8413234999170527,
+        "wall": 4.109754899982363,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "photo_04",
+        "group": "photo",
+        "work": 3.730022200034,
+        "wall": 3.948787900037132,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "photo_05",
+        "group": "photo",
+        "work": 4.5329168000025675,
+        "wall": 4.757571600028314,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_06",
+        "group": "photo",
+        "work": 3.7032974999165162,
+        "wall": 3.9390818000538275,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "qr_01",
+        "group": "text",
+        "work": 12.982124100090005,
+        "wall": 13.232483400031924,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "qr_02",
+        "group": "text",
+        "work": 12.16504019999411,
+        "wall": 12.40233149996493,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "qr_03",
+        "group": "text",
+        "work": 12.489029499934986,
+        "wall": 12.737252100021578,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_01",
+        "group": "text",
+        "work": 6.347878300002776,
+        "wall": 6.582026500022039,
+        "text_len": 188,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_02",
+        "group": "text",
+        "work": 6.2326618999941275,
+        "wall": 6.462043000035919,
+        "text_len": 170,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_03",
+        "group": "text",
+        "work": 5.548877900000662,
+        "wall": 5.770333499996923,
+        "text_len": 168,
+        "needs_ocr": false
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "n": 30,
+      "median": 6.958,
+      "p95": 12.982,
+      "min": 3.703,
+      "max": 14.603,
+      "mean": 7.521
+    },
+    "wall_summary": {
+      "n": 30,
+      "median": 7.295,
+      "p95": 13.232,
+      "min": 3.939,
+      "max": 14.814,
+      "mean": 7.78
+    },
+    "groups": {
+      "photo": {
+        "n": 6,
+        "median": 4.187,
+        "p95": 5.038,
+        "min": 3.703,
+        "max": 5.038,
+        "mean": 4.236
+      },
+      "scan": {
+        "n": 8,
+        "median": 8.755,
+        "p95": 14.603,
+        "min": 4.801,
+        "max": 14.603,
+        "mean": 8.956
+      },
+      "text": {
+        "n": 16,
+        "median": 7.062,
+        "p95": 12.982,
+        "min": 5.549,
+        "max": 12.982,
+        "mean": 8.035
+      }
+    }
+  },
+  "warm": {
+    "samples": [
+      {
+        "doc_id": "pdf_text_01",
+        "group": "text",
+        "work": 5.173880500020459,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_02",
+        "group": "text",
+        "work": 4.886986700003035,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_03",
+        "group": "text",
+        "work": 4.406868000049144,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_04",
+        "group": "text",
+        "work": 5.498563900007866,
+        "text_len": 224,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_05",
+        "group": "text",
+        "work": 5.019482199917547,
+        "text_len": 227,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_06",
+        "group": "text",
+        "work": 4.364529600017704,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_07",
+        "group": "text",
+        "work": 4.535140700056218,
+        "text_len": 231,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_08",
+        "group": "text",
+        "work": 4.532032200018875,
+        "text_len": 229,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_09",
+        "group": "text",
+        "work": 6.05592399998568,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "pdf_text_10",
+        "group": "text",
+        "work": 5.548545200028457,
+        "text_len": 224,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_01",
+        "group": "scan",
+        "work": 6.778173299971968,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_02",
+        "group": "scan",
+        "work": 11.65629590000026,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_03",
+        "group": "scan",
+        "work": 6.039329499937594,
+        "text_len": 239,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_300_04",
+        "group": "scan",
+        "work": 14.510554200038314,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_05",
+        "group": "scan",
+        "work": 3.649167299969122,
+        "text_len": 237,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_06",
+        "group": "scan",
+        "work": 8.04078409995418,
+        "text_len": 231,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_07",
+        "group": "scan",
+        "work": 3.5744842999847606,
+        "text_len": 241,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "scan_150_08",
+        "group": "scan",
+        "work": 8.13954670005478,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_01",
+        "group": "photo",
+        "work": 3.2901452999794856,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_02",
+        "group": "photo",
+        "work": 3.2258470999076962,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_03",
+        "group": "photo",
+        "work": 2.4078421000158414,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "photo_04",
+        "group": "photo",
+        "work": 2.5461068000877276,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "photo_05",
+        "group": "photo",
+        "work": 3.2838049998972565,
+        "text_len": 236,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "photo_06",
+        "group": "photo",
+        "work": 2.5196056000422686,
+        "text_len": 0,
+        "needs_ocr": true
+      },
+      {
+        "doc_id": "qr_01",
+        "group": "text",
+        "work": 10.97088859998621,
+        "text_len": 230,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "qr_02",
+        "group": "text",
+        "work": 10.361214000033215,
+        "text_len": 223,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "qr_03",
+        "group": "text",
+        "work": 11.85245800006669,
+        "text_len": 234,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_01",
+        "group": "text",
+        "work": 5.007508400012739,
+        "text_len": 188,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_02",
+        "group": "text",
+        "work": 4.72588189993985,
+        "text_len": 170,
+        "needs_ocr": false
+      },
+      {
+        "doc_id": "incomplete_03",
+        "group": "text",
+        "work": 4.6156702999724075,
+        "text_len": 168,
+        "needs_ocr": false
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "n": 30,
+      "median": 4.947,
+      "p95": 11.852,
+      "min": 2.408,
+      "max": 14.511,
+      "mean": 5.907
+    },
+    "groups": {
+      "photo": {
+        "n": 6,
+        "median": 2.886,
+        "p95": 3.29,
+        "min": 2.408,
+        "max": 3.29,
+        "mean": 2.879
+      },
+      "scan": {
+        "n": 8,
+        "median": 7.409,
+        "p95": 14.511,
+        "min": 3.574,
+        "max": 14.511,
+        "mean": 7.799
+      },
+      "text": {
+        "n": 16,
+        "median": 5.013,
+        "p95": 11.852,
+        "min": 4.365,
+        "max": 11.852,
+        "mean": 6.097
+      }
+    }
+  }
+}

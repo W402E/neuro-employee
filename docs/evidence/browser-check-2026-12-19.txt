@@ -1,0 +1,298 @@
+{
+  "browser": "Edg/159.0.4402.55",
+  "viewer": {
+    "size": "1600x900",
+    "initial": {
+      "counter": "1 / 12",
+      "src": "slide-01.png",
+      "alt": "Слайд 1",
+      "thumbs": 12,
+      "active": 0,
+      "loaded": true
+    },
+    "checks": {
+      "sideNext": {
+        "counter": "2 / 12",
+        "src": "slide-02.png",
+        "alt": "Слайд 2",
+        "thumbs": 12,
+        "active": 1,
+        "loaded": true
+      },
+      "sidePrev": {
+        "counter": "1 / 12",
+        "src": "slide-01.png",
+        "alt": "Слайд 1",
+        "thumbs": 12,
+        "active": 0,
+        "loaded": true
+      },
+      "spaceOnFocusedButton": {
+        "counter": "3 / 12",
+        "src": "slide-03.png",
+        "alt": "Слайд 3",
+        "thumbs": 12,
+        "active": 2,
+        "loaded": true
+      },
+      "keyboardRight": {
+        "counter": "4 / 12",
+        "src": "slide-04.png",
+        "alt": "Слайд 4",
+        "thumbs": 12,
+        "active": 3,
+        "loaded": true
+      },
+      "keyboardLeft": {
+        "counter": "3 / 12",
+        "src": "slide-03.png",
+        "alt": "Слайд 3",
+        "thumbs": 12,
+        "active": 2,
+        "loaded": true
+      },
+      "keyboardSpace": {
+        "counter": "4 / 12",
+        "src": "slide-04.png",
+        "alt": "Слайд 4",
+        "thumbs": 12,
+        "active": 3,
+        "loaded": true
+      },
+      "keyboardEnd": {
+        "counter": "12 / 12",
+        "src": "slide-12.png",
+        "alt": "Слайд 12",
+        "thumbs": 12,
+        "active": 11,
+        "loaded": true
+      },
+      "keyboardHome": {
+        "counter": "1 / 12",
+        "src": "slide-01.png",
+        "alt": "Слайд 1",
+        "thumbs": 12,
+        "active": 0,
+        "loaded": true
+      },
+      "thumbnail5": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      },
+      "topNext": {
+        "counter": "6 / 12",
+        "src": "slide-06.png",
+        "alt": "Слайд 6",
+        "thumbs": 12,
+        "active": 5,
+        "loaded": true
+      },
+      "topPrev": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      }
+    },
+    "geometry": {
+      "viewport": {
+        "width": 1600,
+        "height": 900
+      },
+      "slide": {
+        "x": 153.4375,
+        "y": 65,
+        "width": 1293.109375,
+        "height": 727.359375,
+        "right": 1446.546875,
+        "bottom": 792.359375
+      },
+      "prev": {
+        "x": 12,
+        "y": 396.6875,
+        "width": 64,
+        "height": 64,
+        "right": 76,
+        "bottom": 460.6875
+      },
+      "next": {
+        "x": 1524,
+        "y": 396.6875,
+        "width": 64,
+        "height": 64,
+        "right": 1588,
+        "bottom": 460.6875
+      },
+      "stage": {
+        "x": 0,
+        "y": 53,
+        "width": 1600,
+        "height": 751.375,
+        "right": 1600,
+        "bottom": 804.375
+      },
+      "counter": "1 / 12",
+      "fitsStage": true,
+      "sideGap": {
+        "left": 77.4375,
+        "right": 77.453125
+      },
+      "centered": true
+    },
+    "narrow": {
+      "size": "1280x720",
+      "state": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      },
+      "geometry": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "slide": {
+          "x": 152.234375,
+          "y": 65,
+          "width": 975.515625,
+          "height": 548.71875,
+          "right": 1127.75,
+          "bottom": 613.71875
+        },
+        "prev": {
+          "x": 12,
+          "y": 307.359375,
+          "width": 64,
+          "height": 64,
+          "right": 76,
+          "bottom": 371.359375
+        },
+        "next": {
+          "x": 1204,
+          "y": 307.359375,
+          "width": 64,
+          "height": 64,
+          "right": 1268,
+          "bottom": 371.359375
+        },
+        "stage": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 572.734375,
+          "right": 1280,
+          "bottom": 625.734375
+        },
+        "counter": "5 / 12",
+        "fitsStage": true,
+        "sideGap": {
+          "left": 76.234375,
+          "right": 76.25
+        },
+        "centered": true
+      }
+    },
+    "exceptions": []
+  },
+  "splash": {
+    "sizes": [
+      {
+        "width": 1280,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 944.5,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 540.0625,
+          "right": 845.359375,
+          "bottom": 969.84375
+        },
+        "how": {
+          "top": 673.234375,
+          "right": 845.359375,
+          "bottom": 969.84375
+        },
+        "lastItemBottom": 969.84375,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      },
+      {
+        "width": 1600,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 1180.625,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 548.828125,
+          "right": 1056.703125,
+          "bottom": 930.6875
+        },
+        "how": {
+          "top": 690.078125,
+          "right": 1056.703125,
+          "bottom": 930.6875
+        },
+        "lastItemBottom": 930.6875,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      },
+      {
+        "width": 1920,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 1416.765625,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 557.59375,
+          "right": 1268.0625,
+          "bottom": 988.890625
+        },
+        "how": {
+          "top": 725.3125,
+          "right": 1268.0625,
+          "bottom": 988.890625
+        },
+        "lastItemBottom": 988.890625,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      }
+    ],
+    "exceptions": []
+  }
+}

@@ -49,3 +49,20 @@ def test_code_metric_counts_false_positives_and_negatives():
 def test_percentile():
     assert metrics.percentile([1, 2, 3, 4], 0.5) == 2
     assert metrics.percentile([1, 2, 3, 4], 0.95) == 4
+
+
+def test_latency_summary_handles_values_and_empty():
+    from tools import measure_latency
+
+    result = measure_latency.summary([1.0, 2.0, 3.0, 4.0])
+    assert result["n"] == 4
+    assert result["median"] == 2.5
+    assert result["p95"] == 4.0
+    empty = measure_latency.summary([])
+    assert empty["n"] == 0 and empty["median"] is None
+
+
+def test_latency_uses_exactly_thirty_measured_documents():
+    from tools import measure_latency
+
+    assert len(measure_latency.measured_documents()) == 30

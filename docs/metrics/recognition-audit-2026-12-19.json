@@ -1,0 +1,3585 @@
+{
+  "date": "2026-12-19",
+  "corpus": "C:\\Users\\w4000\\EIW_ЛАБ\\english\\tests\\corpus",
+  "documents": [
+    {
+      "doc_id": "pdf_text_01",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": "Учебный дом",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "2 494,71",
+          "got": 2494.71,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Февраль 2026",
+          "got": "Февраль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_02",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": "Пример-УК",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "777,00",
+          "got": 777.0,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Март 2026",
+          "got": "Март 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_03",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": "Тестовый двор",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "12 345,67",
+          "got": 12345.67,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Апрель 2026",
+          "got": "Апрель 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_04",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Демо-Сервис»",
+          "got": "Демо-Сервис",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "101,05",
+          "got": 101.05,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Май 2026",
+          "got": "Май 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "got": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 6,
+        "missing": 1,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000001",
+            "valid": false
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000001",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд НЕ сходится",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_05",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": "Учебный дом",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "3 200,40",
+          "got": 3200.4,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июнь 2026",
+          "got": "Июнь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_06",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": "Пример-УК",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "555,55",
+          "got": 555.55,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июль 2026",
+          "got": "Июль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_07",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": "Тестовый двор",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "899,90",
+          "got": 899.9,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Август 2026",
+          "got": "Август 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000001",
+            "valid": false
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000001",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд НЕ сходится",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_08",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Демо-Сервис»",
+          "got": "Демо-Сервис",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "120,00",
+          "got": 120.0,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Сентябрь 2026",
+          "got": "Сентябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "got": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_09",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": "Учебный дом",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "4 500,10",
+          "got": 4500.1,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Октябрь 2026",
+          "got": "Октябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "pdf_text_10",
+      "category": "pdf_text",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": "Пример-УК",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "87,65",
+          "got": 87.65,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Ноябрь 2026",
+          "got": "Ноябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "scan_300_01",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "3 200,40",
+          "got": 3200.4,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июнь 2026",
+          "got": "Июнь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_300_02",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "555,55",
+          "got": 555.55,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июль 2026",
+          "got": "Июль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000001",
+            "valid": false
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000001",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_300_03",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "total",
+          "expected": "899,90",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "period",
+          "expected": "Август 2026",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": null,
+          "status": "missing"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 0,
+        "missing": 7,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 0,
+        "codes_false_positive": 0,
+        "codes_false_negative": 4
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "why": "не найден"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_300_04",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Демо-Сервис»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "120,00",
+          "got": 120.0,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Сентябрь 2026",
+          "got": "Сентябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "got": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_150_05",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "4 500,10",
+          "got": 4500.1,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Октябрь 2026",
+          "got": "Октябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_150_06",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "87,65",
+          "got": 87.65,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Ноябрь 2026",
+          "got": "Ноябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 6,
+        "missing": 1,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "scan_150_07",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": "Тестовый двор",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "2 718,28",
+          "got": 2718.28,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Декабрь 2026",
+          "got": "Декабрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 6,
+        "missing": 1,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "scan_150_08",
+      "category": "scan",
+      "group": "scan",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Демо-Сервис»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "1 234,56",
+          "got": 1234.56,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Январь 2026",
+          "got": "Январь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "got": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 6,
+        "missing": 1,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "photo_01",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "4 500,10",
+          "got": 4500.1,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Октябрь 2026",
+          "got": "Октябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "photo_02",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "87,65",
+          "got": 87.65,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Ноябрь 2026",
+          "got": "Ноябрь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "photo_03",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "total",
+          "expected": "2 718,28",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "period",
+          "expected": "Декабрь 2026",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": null,
+          "status": "missing"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 0,
+        "missing": 7,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 0,
+        "codes_false_positive": 0,
+        "codes_false_negative": 4
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "why": "не найден"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "photo_04",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Демо-Сервис»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "total",
+          "expected": "1 234,56",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "period",
+          "expected": "Январь 2026",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 1, кв. 2",
+          "got": null,
+          "status": "missing"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 0,
+        "missing": 7,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 0,
+        "codes_false_positive": 0,
+        "codes_false_negative": 4
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "why": "не найден"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "photo_05",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "2 494,71",
+          "got": 2494.71,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Февраль 2026",
+          "got": "Февраль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 5,
+        "missing": 2,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 1
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "photo_06",
+      "category": "photo",
+      "group": "photo",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "total",
+          "expected": "777,00",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "period",
+          "expected": "Март 2026",
+          "got": null,
+          "status": "missing"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": null,
+          "status": "missing"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 0,
+        "missing": 7,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 0,
+        "codes_false_positive": 0,
+        "codes_false_negative": 4
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [],
+        "false_positive": [],
+        "false_negative": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "why": "не найден"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "why": "не найден"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "why": "не найден"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "why": "не найден"
+          }
+        ]
+      }
+    },
+    {
+      "doc_id": "qr_01",
+      "category": "qr",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": "ООО «Учебный дом»",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "2 494,71",
+          "got": 2494.71,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Февраль 2026",
+          "got": "Февраль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "qr_02",
+      "category": "qr",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Пример-УК»",
+          "got": "ООО «Пример-УК»",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "777,00",
+          "got": 777.0,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Март 2026",
+          "got": "Март 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "qr_03",
+      "category": "qr",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": "ТСЖ «Тестовый двор»",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "12 345,67",
+          "got": 12345.67,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Апрель 2026",
+          "got": "Апрель 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "got": "г. Примерск, ул. Образцовая, д. 4, кв. 8",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 7,
+        "found": 7,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "incomplete_01",
+      "category": "incomplete",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ООО «Учебный дом»",
+          "got": "Учебный дом",
+          "status": "ok"
+        },
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июнь 2026",
+          "got": "Июнь 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "got": "г. Примерск, ул. Тестовая, д. 2, кв. 3",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 5,
+        "found": 5,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 3,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "incomplete_02",
+      "category": "incomplete",
+      "group": "text",
+      "fields": [
+        {
+          "field": "inn",
+          "expected": "0000000000",
+          "got": "0000000000",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "555,55",
+          "got": 555.55,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Июль 2026",
+          "got": "Июль 2026",
+          "status": "ok"
+        },
+        {
+          "field": "address",
+          "expected": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "got": "г. Примерск, ул. Учебная, д. 7, кв. 14",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 5,
+        "found": 5,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 4,
+        "codes_found": 4,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "valid": true
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ИНН",
+            "value": "0000000000",
+            "digits": 10,
+            "about": "ИНН: 10 цифр у организации, 12 у человека",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "идентификационный номер налогоплательщика"
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    },
+    {
+      "doc_id": "incomplete_03",
+      "category": "incomplete",
+      "group": "text",
+      "fields": [
+        {
+          "field": "recipient",
+          "expected": "ТСЖ «Тестовый двор»",
+          "got": "Тестовый двор",
+          "status": "ok"
+        },
+        {
+          "field": "kpp",
+          "expected": "000001001",
+          "got": "000001001",
+          "status": "ok"
+        },
+        {
+          "field": "account",
+          "expected": "40702810000000000000",
+          "got": "40702810000000000000",
+          "status": "ok"
+        },
+        {
+          "field": "total",
+          "expected": "899,90",
+          "got": 899.9,
+          "status": "ok"
+        },
+        {
+          "field": "period",
+          "expected": "Август 2026",
+          "got": "Август 2026",
+          "status": "ok"
+        }
+      ],
+      "counts": {
+        "expected": 5,
+        "found": 5,
+        "missing": 0,
+        "wrong": 0,
+        "extra": 0,
+        "codes_expected": 3,
+        "codes_found": 3,
+        "codes_false_positive": 0,
+        "codes_false_negative": 0
+      },
+      "codes": {
+        "expected": [
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "valid": true
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "valid": true
+          },
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "valid": true
+          }
+        ],
+        "found": [
+          {
+            "code": "ОГРН",
+            "value": "0000000000000",
+            "digits": 13,
+            "about": "ОГРН: 13 цифр",
+            "verdict": "контрольный разряд верный",
+            "reliable": true,
+            "meaning": "номер записи о регистрации в ЕГРЮЛ"
+          },
+          {
+            "code": "КПП",
+            "value": "000001001",
+            "digits": 9,
+            "about": "КПП: 9 знаков — 4 цифры, 2 знака, 3 цифры",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "код причины постановки на учёт (9 знаков: код налоговой + причина)"
+          },
+          {
+            "code": "БИК",
+            "value": "040000000",
+            "digits": 9,
+            "about": "БИК: 9 цифр, начинается с 04",
+            "verdict": "формат верный",
+            "reliable": false,
+            "meaning": "банковский идентификационный код"
+          }
+        ],
+        "false_positive": [],
+        "false_negative": []
+      }
+    }
+  ],
+  "totals": {
+    "fields_expected": 204,
+    "fields_found": 158,
+    "fields_missing": 46,
+    "fields_wrong": 0,
+    "fields_extra": 0,
+    "codes_expected": 118,
+    "codes_found": 94,
+    "codes_false_positive": 0,
+    "codes_false_negative": 24
+  }
+}

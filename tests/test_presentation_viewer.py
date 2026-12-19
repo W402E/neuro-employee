@@ -34,10 +34,45 @@ def test_viewer_assets_include_pdf():
     assert (folder / "neuro-employee-defense.pdf").is_file()
 
 
+def test_viewer_has_large_side_buttons():
+    html = viewer_html()
+    assert 'id="side-prev"' in html and 'id="side-next"' in html
+    assert ".side {" in html
+    assert "position: absolute" in html
+    assert "top: 50%" in html and "transform: translateY(-50%)" in html
+    assert "width: 64px" in html and "height: 64px" in html
+
+
+def test_viewer_wires_side_buttons_keyboard_and_thumbs():
+    html = viewer_html()
+    assert "getElementById('side-prev').addEventListener('click'" in html
+    assert "getElementById('side-next').addEventListener('click'" in html
+    for key in ("ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"):
+        assert "event.key === '%s'" % key in html
+    assert "event.key === ' ' && onControl" in html
+    assert "button.addEventListener('click', () => show(i))" in html
+
+
 def test_splash_presentation_button_opens_viewer():
     html = (ROOT / "design" / "титул-заставка-2.html").read_text(encoding="utf-8")
     assert ('href="http://localhost:8501/app/static/presentation/viewer.html" '
             'target="_blank" rel="noopener">Презентация</a>') in html
+
+
+def test_splash_has_concrete_description_and_work_guide():
+    html = (ROOT / "design" / "титул-заставка-2.html").read_text(encoding="utf-8")
+    assert "локальное приложение для УК и ТСЖ" in html
+    assert "модель предлагает — правило решает" in html
+    assert "Как работать с приложением" in html
+    assert "накладные, приёмо-сдаточные акты" not in html
+    labels = (
+        "Документ.", "Законы.", "Бланки приложений.",
+        "Собственник · Расчёт за месяц.", "Собственник · Сверка квитанции.",
+        "Собственник · Заявление.", "Управляющая компания.", "Тарифы и нормативы.",
+        "Сокращения.", "О приложении.", "Карта сайта и схема.", "Презентация.",
+    )
+    for label in labels:
+        assert "<b>%s</b>" % label in html
 
 
 def test_static_serving_enabled():
