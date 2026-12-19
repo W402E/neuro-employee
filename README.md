@@ -208,6 +208,15 @@ python tools\metrics.py           # замер и отчёт в docs/metrics/rep
   заставке открывает его в новой вкладке). Отдельной страницы карты сайта нет.
 - Навигация: крупные кнопки ← и → слева и справа от слайда, верхние кнопки, клавиатура
   (стрелки, пробел, Home/End) и миниатюры внизу.
+- Озвучка: `static/presentation/audio/slide-XX-f.mp3` (женский, Silero `baya`) и
+  `slide-XX-m.mp3` (мужской, Silero `aidar`) — 12×2 файла. Текст — заметки докладчика;
+  произношение латинских обозначений и чисел — по нормализатору TTS. В просмотрщике
+  звук включается при показе слайда; кнопка «Пауза / Продолжить» и выбор голоса —
+  в панели под шапкой. Если браузер запретил автозапуск, первый клик в странице включает
+  звук; об этом говорит подсказка.
+- Текст озвучки и таблица длительностей: `docs/presentation-audio.md`. Собрать аудио:
+  `C:\Users\w4000\AppData\Local\Programs\Python\Python312\python.exe tools\build_presentation_audio.py`
+  (нужен интерпретатор с `torch`, `silero`, `soundfile`; интернет не нужен).
 - Слайды просмотрщика: `static/presentation/slide-*.png`, PDF —
   `static/presentation/neuro-employee-defense.pdf`.
 - Собрать просмотрщик заново: `.venv\Scripts\python.exe tools\build_presentation_viewer.py`

@@ -1,0 +1,464 @@
+{
+  "browser": "Edg/159.0.4402.55",
+  "viewer": {
+    "size": "1600x900",
+    "initial": {
+      "counter": "1 / 12",
+      "src": "slide-01.png",
+      "alt": "Слайд 1",
+      "thumbs": 12,
+      "active": 0,
+      "loaded": true
+    },
+    "checks": {
+      "audioAfterFirstClick": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 2.01,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioPaused": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": true,
+        "currentTime": 2.01,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Пауза",
+        "playPause": "▶ Продолжить",
+        "time": "0:02 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioResumed": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 3.36,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:03 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioVoiceM": {
+        "src": "audio/slide-01-m.mp3",
+        "paused": false,
+        "currentTime": 4.61,
+        "duration": 27.5,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:04 / 0:27",
+        "voiceF": false,
+        "voiceM": true
+      },
+      "audioNextSlide": {
+        "src": "audio/slide-02-m.mp3",
+        "paused": false,
+        "currentTime": 1.24,
+        "duration": 31.78,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:00 / 0:31",
+        "voiceF": false,
+        "voiceM": true
+      },
+      "audioHome": {
+        "src": "audio/slide-01-m.mp3",
+        "paused": false,
+        "currentTime": 0.73,
+        "duration": 27.5,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:00 / 0:27",
+        "voiceF": false,
+        "voiceM": true
+      },
+      "sideNext": {
+        "counter": "2 / 12",
+        "src": "slide-02.png",
+        "alt": "Слайд 2",
+        "thumbs": 12,
+        "active": 1,
+        "loaded": true
+      },
+      "sidePrev": {
+        "counter": "1 / 12",
+        "src": "slide-01.png",
+        "alt": "Слайд 1",
+        "thumbs": 12,
+        "active": 0,
+        "loaded": true
+      },
+      "spaceOnFocusedButton": {
+        "counter": "3 / 12",
+        "src": "slide-03.png",
+        "alt": "Слайд 3",
+        "thumbs": 12,
+        "active": 2,
+        "loaded": true
+      },
+      "keyboardRight": {
+        "counter": "4 / 12",
+        "src": "slide-04.png",
+        "alt": "Слайд 4",
+        "thumbs": 12,
+        "active": 3,
+        "loaded": true
+      },
+      "keyboardLeft": {
+        "counter": "3 / 12",
+        "src": "slide-03.png",
+        "alt": "Слайд 3",
+        "thumbs": 12,
+        "active": 2,
+        "loaded": true
+      },
+      "keyboardSpace": {
+        "counter": "4 / 12",
+        "src": "slide-04.png",
+        "alt": "Слайд 4",
+        "thumbs": 12,
+        "active": 3,
+        "loaded": true
+      },
+      "keyboardEnd": {
+        "counter": "12 / 12",
+        "src": "slide-12.png",
+        "alt": "Слайд 12",
+        "thumbs": 12,
+        "active": 11,
+        "loaded": true
+      },
+      "keyboardHome": {
+        "counter": "1 / 12",
+        "src": "slide-01.png",
+        "alt": "Слайд 1",
+        "thumbs": 12,
+        "active": 0,
+        "loaded": true
+      },
+      "thumbnail5": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      },
+      "topNext": {
+        "counter": "6 / 12",
+        "src": "slide-06.png",
+        "alt": "Слайд 6",
+        "thumbs": 12,
+        "active": 5,
+        "loaded": true
+      },
+      "topPrev": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      }
+    },
+    "geometry": {
+      "viewport": {
+        "width": 1600,
+        "height": 900
+      },
+      "slide": {
+        "x": 200.8125,
+        "y": 122,
+        "width": 1198.359375,
+        "height": 674.0625,
+        "right": 1399.171875,
+        "bottom": 796.0625
+      },
+      "prev": {
+        "x": 12,
+        "y": 427.03125,
+        "width": 64,
+        "height": 64,
+        "right": 76,
+        "bottom": 491.03125
+      },
+      "next": {
+        "x": 1524,
+        "y": 427.03125,
+        "width": 64,
+        "height": 64,
+        "right": 1588,
+        "bottom": 491.03125
+      },
+      "stage": {
+        "x": 0,
+        "y": 110,
+        "width": 1600,
+        "height": 698.078125,
+        "right": 1600,
+        "bottom": 808.078125
+      },
+      "audioBar": {
+        "x": 0,
+        "y": 53,
+        "width": 1600,
+        "height": 57,
+        "right": 1600,
+        "bottom": 110
+      },
+      "counter": "1 / 12",
+      "audioBarAboveStage": true,
+      "fitsStage": true,
+      "sideGap": {
+        "left": 124.8125,
+        "right": 124.828125
+      },
+      "centered": true
+    },
+    "audioInitial": {
+      "src": "audio/slide-01-f.mp3",
+      "paused": false,
+      "currentTime": 0.36,
+      "duration": 28.7,
+      "readyState": 4,
+      "error": null,
+      "status": "Идёт озвучка",
+      "playPause": "⏸ Пауза",
+      "time": "0:00 / 0:28",
+      "voiceF": true,
+      "voiceM": false
+    },
+    "narrow": {
+      "size": "1280x720",
+      "state": {
+        "counter": "5 / 12",
+        "src": "slide-05.png",
+        "alt": "Слайд 5",
+        "thumbs": 12,
+        "active": 4,
+        "loaded": true
+      },
+      "geometry": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "slide": {
+          "x": 198.71875,
+          "y": 122,
+          "width": 882.546875,
+          "height": 496.421875,
+          "right": 1081.265625,
+          "bottom": 618.421875
+        },
+        "prev": {
+          "x": 12,
+          "y": 338.21875,
+          "width": 64,
+          "height": 64,
+          "right": 76,
+          "bottom": 402.21875
+        },
+        "next": {
+          "x": 1204,
+          "y": 338.21875,
+          "width": 64,
+          "height": 64,
+          "right": 1268,
+          "bottom": 402.21875
+        },
+        "stage": {
+          "x": 0,
+          "y": 110,
+          "width": 1280,
+          "height": 520.4375,
+          "right": 1280,
+          "bottom": 630.4375
+        },
+        "audioBar": {
+          "x": 0,
+          "y": 53,
+          "width": 1280,
+          "height": 57,
+          "right": 1280,
+          "bottom": 110
+        },
+        "counter": "5 / 12",
+        "audioBarAboveStage": true,
+        "fitsStage": true,
+        "sideGap": {
+          "left": 122.71875,
+          "right": 122.734375
+        },
+        "centered": true
+      }
+    },
+    "exceptions": []
+  },
+  "splash": {
+    "sizes": [
+      {
+        "width": 1280,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 944.5,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 540.0625,
+          "right": 845.359375,
+          "bottom": 969.84375
+        },
+        "how": {
+          "top": 673.234375,
+          "right": 845.359375,
+          "bottom": 969.84375
+        },
+        "lastItemBottom": 969.84375,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      },
+      {
+        "width": 1600,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 1180.625,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 548.828125,
+          "right": 1056.703125,
+          "bottom": 930.6875
+        },
+        "how": {
+          "top": 690.078125,
+          "right": 1056.703125,
+          "bottom": 930.6875
+        },
+        "lastItemBottom": 930.6875,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      },
+      {
+        "width": 1920,
+        "height": 1000,
+        "zone": {
+          "top": 505,
+          "right": 1416.765625,
+          "bottom": 1000
+        },
+        "col": {
+          "top": 557.59375,
+          "right": 1268.0625,
+          "bottom": 988.890625
+        },
+        "how": {
+          "top": 725.3125,
+          "right": 1268.0625,
+          "bottom": 988.890625
+        },
+        "lastItemBottom": 988.890625,
+        "itemCount": 12,
+        "buttonsInside": true,
+        "overflow": {
+          "zoneScroll": 495,
+          "zoneClient": 495,
+          "bodyScroll": 1000,
+          "bodyClient": 1000
+        },
+        "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
+      }
+    ],
+    "exceptions": []
+  },
+  "blockedAutoplay": {
+    "initial": {
+      "src": "audio/slide-01-f.mp3",
+      "paused": true,
+      "currentTime": 0,
+      "duration": 28.7,
+      "readyState": 4,
+      "error": null,
+      "status": "Нажмите в любом месте — включится звук",
+      "playPause": "▶ Продолжить",
+      "time": "0:00 / 0:28",
+      "voiceF": true,
+      "voiceM": false
+    },
+    "checks": {
+      "afterFirstClick": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 1.57,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "afterPause": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": true,
+        "currentTime": 1.58,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Пауза",
+        "playPause": "▶ Продолжить",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "afterResume": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 2.61,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:02 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      }
+    },
+    "exceptions": []
+  }
+}

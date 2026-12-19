@@ -11,6 +11,84 @@
       "loaded": true
     },
     "checks": {
+      "audioAfterFirstClick": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 1.98,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioPaused": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": true,
+        "currentTime": 1.98,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Пауза",
+        "playPause": "▶ Продолжить",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioResumed": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 3.3,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:03 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "audioVoiceM": {
+        "src": "audio/slide-01-m.mp3",
+        "paused": false,
+        "currentTime": 4.55,
+        "duration": 27.5,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:04 / 0:27",
+        "voiceF": false,
+        "voiceM": true
+      },
+      "audioNextSlide": {
+        "src": "audio/slide-02-m.mp3",
+        "paused": false,
+        "currentTime": 1.24,
+        "duration": 31.78,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:01 / 0:31",
+        "voiceF": false,
+        "voiceM": true
+      },
+      "audioHome": {
+        "src": "audio/slide-01-m.mp3",
+        "paused": false,
+        "currentTime": 0.75,
+        "duration": 27.5,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:00 / 0:27",
+        "voiceF": false,
+        "voiceM": true
+      },
       "sideNext": {
         "counter": "2 / 12",
         "src": "slide-02.png",
@@ -106,44 +184,66 @@
         "height": 900
       },
       "slide": {
-        "x": 153.4375,
-        "y": 65,
-        "width": 1293.109375,
-        "height": 727.359375,
-        "right": 1446.546875,
-        "bottom": 792.359375
+        "x": 200.8125,
+        "y": 122,
+        "width": 1198.359375,
+        "height": 674.0625,
+        "right": 1399.171875,
+        "bottom": 796.0625
       },
       "prev": {
         "x": 12,
-        "y": 396.6875,
+        "y": 427.03125,
         "width": 64,
         "height": 64,
         "right": 76,
-        "bottom": 460.6875
+        "bottom": 491.03125
       },
       "next": {
         "x": 1524,
-        "y": 396.6875,
+        "y": 427.03125,
         "width": 64,
         "height": 64,
         "right": 1588,
-        "bottom": 460.6875
+        "bottom": 491.03125
       },
       "stage": {
         "x": 0,
+        "y": 110,
+        "width": 1600,
+        "height": 698.078125,
+        "right": 1600,
+        "bottom": 808.078125
+      },
+      "audioBar": {
+        "x": 0,
         "y": 53,
         "width": 1600,
-        "height": 751.375,
+        "height": 57,
         "right": 1600,
-        "bottom": 804.375
+        "bottom": 110
       },
       "counter": "1 / 12",
+      "audioBarAboveStage": true,
       "fitsStage": true,
       "sideGap": {
-        "left": 77.4375,
-        "right": 77.453125
+        "left": 124.8125,
+        "right": 124.828125
       },
       "centered": true
+    },
+    "audioInitial": {
+      "src": "audio/slide-01-f.mp3",
+      "paused": false,
+      "currentTime": 0.33,
+      "duration": 28.7,
+      "readyState": 4,
+      "error": null,
+      "status": "Идёт озвучка",
+      "playPause": "⏸ Пауза",
+      "time": "0:00 / 0:28",
+      "voiceF": true,
+      "voiceM": false
     },
     "narrow": {
       "size": "1280x720",
@@ -161,42 +261,51 @@
           "height": 720
         },
         "slide": {
-          "x": 152.234375,
-          "y": 65,
-          "width": 975.515625,
-          "height": 548.71875,
-          "right": 1127.75,
-          "bottom": 613.71875
+          "x": 198.71875,
+          "y": 122,
+          "width": 882.546875,
+          "height": 496.421875,
+          "right": 1081.265625,
+          "bottom": 618.421875
         },
         "prev": {
           "x": 12,
-          "y": 307.359375,
+          "y": 338.21875,
           "width": 64,
           "height": 64,
           "right": 76,
-          "bottom": 371.359375
+          "bottom": 402.21875
         },
         "next": {
           "x": 1204,
-          "y": 307.359375,
+          "y": 338.21875,
           "width": 64,
           "height": 64,
           "right": 1268,
-          "bottom": 371.359375
+          "bottom": 402.21875
         },
         "stage": {
           "x": 0,
+          "y": 110,
+          "width": 1280,
+          "height": 520.4375,
+          "right": 1280,
+          "bottom": 630.4375
+        },
+        "audioBar": {
+          "x": 0,
           "y": 53,
           "width": 1280,
-          "height": 572.734375,
+          "height": 57,
           "right": 1280,
-          "bottom": 625.734375
+          "bottom": 110
         },
         "counter": "5 / 12",
+        "audioBarAboveStage": true,
         "fitsStage": true,
         "sideGap": {
-          "left": 76.234375,
-          "right": 76.25
+          "left": 122.71875,
+          "right": 122.734375
         },
         "centered": true
       }
@@ -293,6 +402,63 @@
         "lead": "Нейросотрудникѣ — локальное приложение для УК и ТСЖ. Документ (файл, скан, фото "
       }
     ],
+    "exceptions": []
+  },
+  "blockedAutoplay": {
+    "initial": {
+      "src": "audio/slide-01-f.mp3",
+      "paused": true,
+      "currentTime": 0,
+      "duration": 28.7,
+      "readyState": 4,
+      "error": null,
+      "status": "Нажмите в любом месте — включится звук",
+      "playPause": "▶ Продолжить",
+      "time": "0:00 / 0:28",
+      "voiceF": true,
+      "voiceM": false
+    },
+    "checks": {
+      "afterFirstClick": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 1.61,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "afterPause": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": true,
+        "currentTime": 1.61,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Пауза",
+        "playPause": "▶ Продолжить",
+        "time": "0:01 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      },
+      "afterResume": {
+        "src": "audio/slide-01-f.mp3",
+        "paused": false,
+        "currentTime": 2.63,
+        "duration": 28.7,
+        "readyState": 4,
+        "error": null,
+        "status": "Идёт озвучка",
+        "playPause": "⏸ Пауза",
+        "time": "0:02 / 0:28",
+        "voiceF": true,
+        "voiceM": false
+      }
+    },
     "exceptions": []
   }
 }

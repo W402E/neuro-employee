@@ -61,6 +61,61 @@
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 14px;
+    background: #0B1728;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .audio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 7px 12px;
+    border: 2px solid var(--teal);
+    border-radius: 9px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .audio-btn:hover { background: #1A3550; }
+  .audio-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .audio-label { color: var(--muted); }
+  .voice-group {
+    display: inline-flex;
+    border: 1px solid #1B8F7A;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .voice-btn {
+    min-height: 38px;
+    padding: 7px 12px;
+    border: 0;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .voice-btn + .voice-btn { border-left: 1px solid #1B8F7A; }
+  .voice-btn:hover { background: #1A3550; }
+  .voice-btn.active { background: var(--teal); color: #07111F; font-weight: 700; }
+  .voice-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+  .audio-status { flex: 1 1 260px; min-width: 0; color: var(--muted); }
+  .audio-status.warn { color: var(--yellow); }
+  .audio-time {
+    margin-left: auto;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  audio { display: none; }
   .stage {
     position: relative;
     flex: 1 1 auto;
@@ -127,6 +182,9 @@
     .side { width: 48px; height: 48px; font-size: 26px; }
     #side-prev { left: 10px; }
     #side-next { right: 10px; }
+    .audio-bar { padding: 6px 10px; }
+    .audio-btn, .voice-btn { min-height: 34px; font-size: 13px; }
+    .audio-status { flex-basis: 100%; order: 5; }
   }
   @media (max-height: 620px) { .thumbs, .hint { display: none; } }
   @media (max-width: 620px) { .sub { display: none; } }
@@ -145,20 +203,86 @@
     <a class="btn" href="viewer.html" target="_blank" rel="noopener">Открыть отдельно</a>
     <button class="btn" id="fullscreen" type="button">На весь экран</button>
   </div>
+  <div class="audio-bar" id="audioBar">
+    <button class="audio-btn" id="playPause" type="button">▶ Продолжить</button>
+    <span class="audio-label">Голос:</span>
+    <div class="voice-group" role="group" aria-label="Выбор голоса">
+      <button class="voice-btn active" id="voice-f" type="button" aria-pressed="true"
+              title="baya">Женский</button>
+      <button class="voice-btn" id="voice-m" type="button" aria-pressed="false"
+              title="aidar">Мужской</button>
+    </div>
+    <span class="audio-status" id="audioStatus" aria-live="polite">Нажмите в любом месте — включится звук</span>
+    <span class="audio-time" id="audioTime">0:00 / 0:00</span>
+    <audio id="audio" preload="auto"></audio>
+  </div>
   <div class="stage">
     <button class="side" id="side-prev" type="button" aria-label="Предыдущий слайд">←</button>
     <img id="slide" src="" alt="Слайд 1">
     <button class="side" id="side-next" type="button" aria-label="Следующий слайд">→</button>
   </div>
-  <div class="hint">Стрелки ← →, пробел или крупные кнопки по бокам. Миниатюры — внизу.</div>
+  <div class="hint">Стрелки ← →, пробел или крупные кнопки по бокам. Звук — по слайду; первый клик включает. Миниатюры — внизу.</div>
   <div class="thumbs" id="thumbs" aria-label="Слайды"></div>
 </div>
 <script>
   const slides = ["slide-01.png", "slide-02.png", "slide-03.png", "slide-04.png", "slide-05.png", "slide-06.png", "slide-07.png", "slide-08.png", "slide-09.png", "slide-10.png", "slide-11.png", "slide-12.png"];
   let index = 0;
+  let voice = 'f';
+  let blocked = true;
   const slide = document.getElementById('slide');
   const counter = document.getElementById('counter');
   const thumbs = document.getElementById('thumbs');
+  const audio = document.getElementById('audio');
+  const playPause = document.getElementById('playPause');
+  const audioStatus = document.getElementById('audioStatus');
+  const audioTime = document.getElementById('audioTime');
+  const voiceF = document.getElementById('voice-f');
+  const voiceM = document.getElementById('voice-m');
+
+  function setStatus(text, attention) {
+    audioStatus.textContent = text;
+    audioStatus.classList.toggle('warn', !!attention);
+  }
+
+  function fmtTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const total = Math.floor(seconds);
+    return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+  }
+
+  function updateTime() {
+    audioTime.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+  }
+
+  function audioSrc(i) {
+    const suffix = voice === 'm' ? '-m.mp3' : '-f.mp3';
+    return 'audio/' + slides[i].replace('.png', suffix);
+  }
+
+  function attemptPlay() {
+    const promise = audio.play();
+    if (promise && typeof promise.then === 'function') {
+      promise.then(() => {
+        blocked = false;
+        setStatus('Идёт озвучка', false);
+      }).catch((error) => {
+        if (error && error.name === 'AbortError') return;
+        if (error && error.name === 'NotAllowedError') {
+          blocked = true;
+          setStatus('Нажмите в любом месте — включится звук', true);
+        } else {
+          setStatus('Не удалось открыть аудио', true);
+        }
+      });
+    }
+  }
+
+  function startSlideAudio() {
+    audio.src = audioSrc(index);
+    audio.load();
+    setStatus('Загрузка озвучки…', false);
+    attemptPlay();
+  }
 
   function show(nextIndex) {
     index = (nextIndex + slides.length) % slides.length;
@@ -168,6 +292,32 @@
     for (const thumb of thumbs.children) {
       thumb.classList.toggle('active', Number(thumb.dataset.index) === index);
     }
+    startSlideAudio();
+  }
+
+  function setVoice(next) {
+    if (voice === next) return;
+    const wasPlaying = !audio.paused && !audio.ended;
+    const wasEnded = audio.ended;
+    const time = wasEnded ? 0 : audio.currentTime;
+    voice = next;
+    voiceF.classList.toggle('active', voice === 'f');
+    voiceM.classList.toggle('active', voice === 'm');
+    voiceF.setAttribute('aria-pressed', String(voice === 'f'));
+    voiceM.setAttribute('aria-pressed', String(voice === 'm'));
+    audio.src = audioSrc(index);
+    audio.load();
+    audio.addEventListener('loadedmetadata', () => {
+      if (time > 0 && Number.isFinite(audio.duration)) {
+        try {
+          audio.currentTime = Math.min(time, Math.max(0, audio.duration - 0.1));
+        } catch (error) {
+          // Если браузер не дал поставить позицию — начнём с начала.
+        }
+      }
+      updateTime();
+      if (wasPlaying) attemptPlay();
+    }, { once: true });
   }
 
   function buildThumbs() {
@@ -191,6 +341,37 @@
   document.getElementById('next').addEventListener('click', () => show(index + 1));
   document.getElementById('side-prev').addEventListener('click', () => show(index - 1));
   document.getElementById('side-next').addEventListener('click', () => show(index + 1));
+  playPause.addEventListener('click', () => {
+    if (audio.paused) {
+      if (audio.ended) audio.currentTime = 0;
+      attemptPlay();
+    } else {
+      audio.pause();
+    }
+  });
+  voiceF.addEventListener('click', () => setVoice('f'));
+  voiceM.addEventListener('click', () => setVoice('m'));
+  audio.addEventListener('play', () => {
+    blocked = false;
+    playPause.textContent = '⏸ Пауза';
+    setStatus('Идёт озвучка', false);
+  });
+  audio.addEventListener('pause', () => {
+    if (audio.ended) return;
+    playPause.textContent = '▶ Продолжить';
+    setStatus('Пауза', false);
+  });
+  audio.addEventListener('ended', () => {
+    playPause.textContent = '▶ Продолжить';
+    setStatus('Слайд озвучен', false);
+  });
+  audio.addEventListener('timeupdate', updateTime);
+  audio.addEventListener('loadedmetadata', updateTime);
+  audio.addEventListener('error', () => setStatus('Не удалось открыть аудио', true));
+  // Первый клик в странице снимает запрет браузера на автозапуск.
+  document.addEventListener('click', () => {
+    if (blocked) attemptPlay();
+  });
   document.addEventListener('keydown', (event) => {
     const target = event.target;
     const onControl = target && target.closest

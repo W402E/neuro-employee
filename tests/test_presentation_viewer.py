@@ -34,6 +34,28 @@ def test_viewer_assets_include_pdf():
     assert (folder / "neuro-employee-defense.pdf").is_file()
 
 
+def test_viewer_has_two_audio_tracks_for_each_slide():
+    folder = ROOT / "static" / "presentation" / "audio"
+    for number in range(1, 13):
+        for voice in ("f", "m"):
+            path = folder / ("slide-%02d-%s.mp3" % (number, voice))
+            assert path.is_file(), path.name
+            assert path.stat().st_size > 1000, path.name
+
+
+def test_viewer_has_autoplay_pause_and_voice_controls():
+    html = viewer_html()
+    assert '<audio id="audio"' in html
+    assert "audio/" in html
+    assert "getElementById('playPause')" in html
+    assert "getElementById('voice-f')" in html
+    assert "getElementById('voice-m')" in html
+    assert "attemptPlay" in html
+    assert "NotAllowedError" in html
+    assert "document.addEventListener('click'" in html
+    assert "Озвучить" not in html
+
+
 def test_viewer_has_large_side_buttons():
     html = viewer_html()
     assert 'id="side-prev"' in html and 'id="side-next"' in html

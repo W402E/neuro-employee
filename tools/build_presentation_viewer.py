@@ -3,6 +3,7 @@
 
 Берёт `static/presentation/neuro-employee-defense.pdf`, делает 12 PNG-слайдов
 (120 dpi) и собирает `viewer.html` из шаблона `design/presentation-viewer.html`.
+Проверяет, что для каждого слайда есть `audio/slide-XX-f.mp3` и `-m.mp3`.
 Новая страница Streamlit не создаётся: файлы раздаются через `static/`.
 
 Запуск из папки проекта:
@@ -35,6 +36,14 @@ def build() -> list[Path]:
         name = "slide-%02d.png" % number
         page.get_pixmap(dpi=120, alpha=False).save(OUT / name)
         slides.append(name)
+    missing_audio = []
+    for number in range(1, len(slides) + 1):
+        for voice in ("f", "m"):
+            audio = OUT / "audio" / ("slide-%02d-%s.mp3" % (number, voice))
+            if not audio.is_file() or audio.stat().st_size < 1000:
+                missing_audio.append(audio.name)
+    if missing_audio:
+        raise SystemExit("Нет аудио для просмотрщика: " + ", ".join(missing_audio))
     template = TEMPLATE.read_text(encoding="utf-8")
     template = template.replace("__SLIDES__", json.dumps(slides, ensure_ascii=False))
     template = template.replace("__COUNT__", str(len(slides)))
