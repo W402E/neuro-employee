@@ -34,6 +34,21 @@ def test_viewer_assets_include_pdf():
     assert (folder / "neuro-employee-defense.pdf").is_file()
 
 
+def test_pdf_slide11_has_current_limitations_text():
+    import pymupdf
+
+    document = pymupdf.open(ROOT / "static" / "presentation" / "neuro-employee-defense.pdf")
+    try:
+        assert document.page_count == 12
+        text = " ".join(document[10].get_text().split())
+    finally:
+        document.close()
+    assert "форма готова, ждёт разметки" in text
+    assert "6,96 / 4,95 с; пилот — нет" in text
+    assert "ещё не размечены" not in text
+    assert "не измерены" not in text
+
+
 def test_viewer_has_two_audio_tracks_for_each_slide():
     folder = ROOT / "static" / "presentation" / "audio"
     for number in range(1, 13):
