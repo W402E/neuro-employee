@@ -43,8 +43,9 @@ def test_pdf_slide11_has_current_limitations_text():
         text = " ".join(document[10].get_text().split())
     finally:
         document.close()
-    assert "форма готова, ждёт разметки" in text
+    assert "ссылка 8/9, поддержка 7/9" in text
     assert "6,96 / 4,95 с; пилот — нет" in text
+    assert "форма готова, ждёт разметки" not in text
     assert "ещё не размечены" not in text
     assert "не измерены" not in text
 

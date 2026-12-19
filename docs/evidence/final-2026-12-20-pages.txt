@@ -1,0 +1,33 @@
+2026-12-20 01:09:49.440 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:50.838 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-12-20 01:09:50.841 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:51.263 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:51.953 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:52.483 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:53.043 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:53.528 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:53.935 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:54.348 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:54.754 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:55.248 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:55.637 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:56.108 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-20 01:09:57.891 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+home       ошибок 0 | кнопок  0 | вкладок 0 | полей ввода  0 | загрузок 0
+doc        ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
+laws       ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0
+law        ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0
+blanks     ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0
+owner      ошибок 0 | кнопок  2 | вкладок 3 | полей ввода  2 | загрузок 0
+calc       ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  2 | загрузок 0
+check      ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
+claim      ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0
+uk         ошибок 0 | кнопок  3 | вкладок 3 | полей ввода  2 | загрузок 0
+tariffs    ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
+glossary   ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0
+about      ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
+map        ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 1
+
+итог: страниц без ошибок 14, с ошибками 0
