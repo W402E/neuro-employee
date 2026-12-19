@@ -1,1 +1,79 @@
-[]
+[
+  {
+    "id": "inspection_act-АО-2026-001",
+    "template": "inspection_act",
+    "title": "АКТ осмотра",
+    "number": "АО-2026-001",
+    "date": "2026-12-18",
+    "created_at": "2026-12-18T14:03:41",
+    "source": "рабочий шаблон проекта; не заменяет официальную форму; подписывает человек",
+    "formats": [
+      "docx",
+      "pdf"
+    ],
+    "files": {
+      "docx": "АО-2026-001.docx",
+      "pdf": "АО-2026-001.pdf"
+    },
+    "sha256": {
+      "docx": "83d038b0d2615f8405de6702b372b944eabb438bbe37113193d69a7465f9d0e3",
+      "pdf": "7d2e0824fa86623925cbca651d0bd8324bc6e9aef8e4078bbed11bd4919b9876"
+    },
+    "fields": [
+      {
+        "key": "number",
+        "label": "Номер",
+        "filled": true,
+        "source": "автоматически: номер из журнала"
+      },
+      {
+        "key": "date",
+        "label": "Дата",
+        "filled": true,
+        "source": "автоматически: дата сборки"
+      },
+      {
+        "key": "address",
+        "label": "Адрес объекта",
+        "filled": false,
+        "source": "не найдено в разобранном документе"
+      },
+      {
+        "key": "contractor",
+        "label": "Исполнитель / организация",
+        "filled": true,
+        "source": "документ; стр. 1; правило: правило doc_fields: без служебных блоков"
+      },
+      {
+        "key": "basis",
+        "label": "Основание",
+        "filled": false,
+        "source": "не найдено в разобранном документе"
+      },
+      {
+        "key": "violations",
+        "label": "Выявленные нарушения",
+        "filled": false,
+        "source": "не найдено в разобранном документе"
+      },
+      {
+        "key": "conclusion",
+        "label": "Заключение",
+        "filled": false,
+        "source": "не найдено в разобранном документе"
+      },
+      {
+        "key": "volume",
+        "label": "Объём по расчёту, м³",
+        "filled": false,
+        "source": "нет значения в расчёте"
+      },
+      {
+        "key": "total",
+        "label": "Всего по расчёту, ₽",
+        "filled": false,
+        "source": "нет значения в расчёте"
+      }
+    ]
+  }
+]
