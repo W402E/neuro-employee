@@ -1,20 +1,20 @@
-2026-12-19 09:19:50.857 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:52.242 Please replace `st.components.v1.html` with `st.iframe`.
+2026-12-19 09:26:46.377 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:47.764 Please replace `st.components.v1.html` with `st.iframe`.
 
 `st.components.v1.html` will be removed after 2026-06-01.
-2026-12-19 09:19:52.243 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:52.682 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:53.473 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:54.074 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:54.707 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:55.214 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:55.659 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:56.078 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:56.498 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:56.947 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:57.377 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:57.805 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-19 09:19:59.314 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:47.765 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:48.194 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:48.943 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:49.510 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:50.070 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:50.571 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:51.009 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:51.416 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:51.837 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:52.296 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:52.695 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:53.111 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-19 09:26:54.634 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
 home       ошибок 0 | кнопок  0 | вкладок 0 | полей ввода  0 | загрузок 0
 doc        ошибок 0 | кнопок  1 | вкладок 0 | полей ввода  0 | загрузок 0
 laws       ошибок 0 | кнопок  2 | вкладок 0 | полей ввода  0 | загрузок 0

@@ -9,6 +9,15 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+import pymupdf
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent
+BRAND_FONT = ROOT.parent / "Нейросотрудник-Ять.ttf"
+BRAND_WORD = "Нейросотрудникѣ"
+
 W, H = 2384, 1684
 
 _INK = "#16202b"
@@ -25,6 +34,21 @@ _VIOLET = "#6a4c93"
 
 def _e(text) -> str:
     return html.escape(str(text))
+
+
+def _brand_word_path(x, y, size):
+    """Кривая SVG для слова «Нейросотрудникѣ» фирменным шрифтом."""
+    font = TTFont(BRAND_FONT)
+    glyphs = font.getGlyphSet()
+    cmap = font.getBestCmap()
+    scale = size / font["head"].unitsPerEm
+    pen = SVGPathPen(glyphs)
+    cursor = 0.0
+    for char in BRAND_WORD:
+        name = cmap[ord(char)]
+        glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x + cursor, y)))
+        cursor += font["hmtx"].metrics[name][0] * scale
+    return pen.getCommands(), cursor
 
 
 def _text(x, y, s, size=14, weight=None, color=_INK, anchor=None):
@@ -362,9 +386,14 @@ def _panel5() -> str:
 
 def poster_svg() -> str:
     """Собрать SVG большого листа A1."""
+    prefix = "Схема работы приложения «"
+    prefix_width = pymupdf.Font("tibo").text_length(prefix, 40)
+    brand_path, brand_width = _brand_word_path(30 + prefix_width, 56, 40)
     body = [
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="{_BG}"/>',
-        _text(30, 56, "Схема работы приложения «Нейросотрудникѣ»", size=40, weight="700"),
+        _text(30, 56, prefix, size=40, weight="700"),
+        f'<path id="brand-word" d="{brand_path}" fill="{_INK}"/>',
+        _text(30 + prefix_width + brand_width, 56, "»", size=40, weight="700"),
         _text(30, 88, "Локальная обработка документов ЖКХ · «модель предлагает — правило решает» · всё на компьютере",
               size=18, color=_MUTED),
         _text(W - 30, 54, "Лист A1 · 841 × 594 мм", size=16, color=_MUTED, anchor="end"),
@@ -391,8 +420,6 @@ def poster_svg() -> str:
 
 def build_files(folder) -> tuple[Path, Path]:
     """Сохранить scheme-A1.svg и scheme-A1.pdf в папку."""
-    import pymupdf
-
     target = Path(folder)
     target.mkdir(parents=True, exist_ok=True)
     svg_path = target / "scheme-A1.svg"
