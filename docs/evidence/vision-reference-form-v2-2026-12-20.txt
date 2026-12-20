@@ -1,0 +1,52 @@
+Визуальная форма эталона v2 — 20.12.2026
+=========================================
+
+1. Генератор и HTML
+-------------------
+Команда: .venv\Scripts\python.exe tools\build_vision_reference_html.py
+Результат: docs\metrics\vision-reference-form.html, 1 345 719 байт.
+5 фото (photo_02–photo_06), 5 встроенных JPEG (data:image/jpeg;base64; ширина 1400 px).
+Кнопки поворота: 10 (↻ 90° и ↺ 90° у каждого фото).
+Таблица в рабочем режиме стартует пустой; строки добавляются «+ поле» / «+ строка».
+Кнопки: «+ поле», «+ строка», «Удалить», «Сохранить JSON», «Скачать CSV».
+Рамка: SVG поверх canvas, синяя рамка с заливкой, ручка ✥, 4 уголка.
+Внешние ссылки http:// и https://: нет.
+Ответы VLM и Tesseract в форму не включены; генератор их не вызывает.
+HTML вне git: .gitignore — docs/metrics/vision-reference-form.html.
+
+2. Проверка в headless Edge
+---------------------------
+DOM после выполнения JS: 5 секций, 5 canvas, 5 отрисованных рамок (ещё одно
+вхождение — текст скрипта), 5 ручек ✥, 20 уголков; статус «Заполнено строк: 0».
+Первый кадр photo_02: 1400×777; рамка по умолчанию (x=0.05, y=0.05, w=0.35, h=0.15)
+на экране: x=70, y=38,85, w=490, h=116,55.
+При orientation=90 canvas 777×1400; та же рамка: x=38,85, y=840, w=116,55, h=490.
+Это подтверждает пересчёт координат при повороте.
+JavaScript проверен: node --check — код 0.
+
+3. JSON, CSV и XLSX
+-------------------
+JSON: photo, field, value, note, rect {x,y,w,h}, orientation.
+CSV: photo,field,value,note,rect,orientation.
+XLSX: лист «Эталон», 6 колонок: ID фото, Поле, Значение, Примечание, rect, orientation;
+51 строка (шапка + 50 пустых строк), значения пустые.
+rect — доли исходного (неповёрнутого) фото; orientation — 0/90/180/270 по часовой.
+tools/vision_reference_apply.py читает новый JSON и старый JSON без rect (в XLSX тогда
+rect/orientation пустые), переносит по порядку, сохраняет повторяющиеся поля.
+
+4. Тесты
+--------
+Новые/обновлённые тесты эталона: pytest -q tests\test_vision_reference*.py — 20 passed.
+Полный прогон: pytest -q — 154 passed in 27.72s.
+Проверены: поворот/обратный пересчёт для 0/90/180/270, встроенные изображения,
+рамка и ручки, старт с пустой таблицы, старый JSON, rect/orientation в XLSX,
+отсутствие внешних ссылок, синтаксис JavaScript.
+
+5. Проверки перед коммитом
+--------------------------
+tools\check_all.py — код 0; pytest 154 passed; compileall, test_selfcheck,
+check_base и schema — OK. Лог: vision-reference-form-v2-checkall-2026-12-20.txt.
+ruff check . — All checks passed! Лог: vision-reference-form-v2-ruff-2026-12-20.txt.
+check_base.py — все 19 цитат совпадают. Лог: vision-reference-form-v2-checkbase-2026-12-20.txt.
+Страницы: 14 без ошибок, 0 с ошибками. Лог: vision-reference-form-v2-pages-2026-12-20.txt.
+HTML с фото и заполненный JSON в git не входят; отчёт точности не создавался.

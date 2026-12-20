@@ -121,13 +121,15 @@ ollama pull bge-m3
 Без Ollama модуль тихо выключен. Включается `ENABLE_VISION=1` / `ENABLE_VISION=0`,
 модель задаётся `VISION_MODEL`.
 
-Эталон рукописных цифр: `.venv\Scripts\python.exe tools\build_vision_reference_html.py`
-создаёт локальный `docs/metrics/vision-reference-form.html` с пятью фото и строками
-«Поле — Значение». Ответы модели в форму не показываются. HTML, заполненный JSON и
-сам эталон с реальными значениями в git не коммитятся. После заполнения:
-`.venv\Scripts\python.exe tools\vision_reference_apply.py путь\к\vision-reference-filled.json`
+Эталон полей и цифр (v2): `.venv\Scripts\python.exe tools\build_vision_reference_html.py`
+создаёт локальный `docs/metrics/vision-reference-form.html` с пятью фото. У каждого
+фото есть поворот на 90° и рамка с ручкой перемещения и уголками; кнопка «+ поле»
+добавляет строку с координатами рамки (`rect`) и ориентацией (`orientation`).
+Подходит рукописный и печатный текст. Ответы модели в форму не показываются. HTML,
+заполненный JSON и сам эталон с реальными значениями в git не коммитятся. После
+заполнения: `.venv\Scripts\python.exe tools\vision_reference_apply.py путь\к\vision-reference-filled.json`
 переносит значения в XLSX и считает точность; пока JSON нет, скрипт честно сообщает
-«эталон не заполнен».
+«эталон не заполнен». Старый JSON без `rect` тоже читается.
 
 **Tesseract 5 (распознавание фото), по желанию.** Приложение сначала ищет локальную
 сборку `.tools\tesseract-5.5.6\tesseract.exe` (её можно положить в проект, вне git),

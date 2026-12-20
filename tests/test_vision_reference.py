@@ -12,10 +12,13 @@ def test_reference_form_is_blank_and_has_five_photos():
     workbook = load_workbook(FORM, read_only=True)
     try:
         sheet = workbook["Эталон"]
+        headers = [sheet.cell(row=1, column=column).value for column in range(1, 7)]
+        assert headers == ["ID фото", "Поле", "Значение (вписать человеку)",
+                           "Примечание", "rect", "orientation"]
         rows = list(sheet.iter_rows(min_row=2, values_only=True))
         photos = sorted({row[0] for row in rows if row[0]})
         assert photos == ["photo_%02d" % number for number in range(2, 7)]
-        assert all(not row[2] for row in rows if row[0])
+        assert all(not row[2] and not row[4] and not row[5] for row in rows if row[0])
         assert "Инструкция" in workbook.sheetnames
     finally:
         workbook.close()
@@ -30,3 +33,4 @@ def test_reference_form_has_instruction():
         workbook.close()
     assert "Заполненную форму" in text
     assert "ПДн" in text
+    assert "rect" in text and "orientation" in text

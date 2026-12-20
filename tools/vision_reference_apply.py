@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from datetime import datetime
@@ -54,6 +55,49 @@ def extract_numbers(text, strip_lists=False):
             if number is not None]
 
 
+def normalize_rect(value):
+    """rect → компактная строка JSON; старый JSON без rect даёт пустую строку."""
+    if value in (None, ""):
+        return ""
+    if isinstance(value, str):
+        if not value.strip():
+            return ""
+        try:
+            value = json.loads(value)
+        except (TypeError, ValueError) as problem:
+            raise ValueError("rect должен быть объектом x,y,w,h") from problem
+    if isinstance(value, (list, tuple)) and len(value) == 4:
+        value = dict(zip(("x", "y", "w", "h"), value))
+    if not isinstance(value, dict):
+        raise ValueError("rect должен быть объектом x,y,w,h")
+    try:
+        rect = {key: float(value[key]) for key in ("x", "y", "w", "h")}
+    except (KeyError, TypeError, ValueError) as problem:
+        raise ValueError("rect должен содержать числа x,y,w,h") from problem
+    if not all(math.isfinite(number) for number in rect.values()):
+        raise ValueError("rect содержит нечисловое значение")
+    if rect["w"] <= 0 or rect["h"] <= 0:
+        raise ValueError("rect: ширина и высота должны быть больше нуля")
+    if rect["x"] < 0 or rect["y"] < 0 or rect["x"] + rect["w"] > 1.0001 \
+            or rect["y"] + rect["h"] > 1.0001:
+        raise ValueError("rect должен лежать в долях [0..1] исходного фото")
+    return json.dumps({key: round(rect[key], 4) for key in ("x", "y", "w", "h")},
+                      ensure_ascii=False, separators=(",", ":"))
+
+
+def normalize_orientation(value):
+    """0/90/180/270 по часовой; пусто — старый JSON без orientation."""
+    if value in (None, ""):
+        return None
+    try:
+        angle = int(value) % 360
+    except (TypeError, ValueError) as problem:
+        raise ValueError("orientation должна быть 0, 90, 180 или 270") from problem
+    if angle not in (0, 90, 180, 270):
+        raise ValueError("orientation должна быть 0, 90, 180 или 270")
+    return angle
+
+
 def load_items(path):
     with Path(path).open(encoding="utf-8") as handle:
         data = json.load(handle)
@@ -64,6 +108,8 @@ def load_items(path):
         if not isinstance(raw, dict):
             continue
         item = {name: clean(raw.get(name)) for name in ("photo", "field", "value", "note")}
+        item["rect"] = normalize_rect(raw.get("rect"))
+        item["orientation"] = normalize_orientation(raw.get("orientation"))
         if any(item.values()):
             items.append(item)
     return items
@@ -80,6 +126,9 @@ def fill_workbook(form_path, items):
     if SHEET not in workbook.sheetnames:
         raise ValueError("в книге нет листа «Эталон»")
     sheet = workbook[SHEET]
+    for column, title in ((5, "rect"), (6, "orientation")):
+        if not clean(sheet.cell(row=1, column=column).value):
+            sheet.cell(row=1, column=column, value=title)
     rows_by_photo = {}
     for row in range(2, sheet.max_row + 1):
         photo = clean(sheet.cell(row=row, column=1).value)
@@ -104,15 +153,18 @@ def fill_workbook(form_path, items):
             photo_rows.append(row)
             appended += 1
         for row in photo_rows:
-            for column in (2, 3, 4):
+            for column in (2, 3, 4, 5, 6):
                 sheet.cell(row=row, column=column).value = None
         for row, item in zip(photo_rows, photo_items):
             sheet.cell(row=row, column=2, value=item["field"])
             sheet.cell(row=row, column=3, value=item["value"] or None)
             sheet.cell(row=row, column=4, value=item["note"] or None)
+            sheet.cell(row=row, column=5, value=normalize_rect(item.get("rect")) or None)
+            sheet.cell(row=row, column=6,
+                       value=normalize_orientation(item.get("orientation")))
             filled += 1
 
-    sheet.auto_filter.ref = "A1:D%d" % sheet.max_row
+    sheet.auto_filter.ref = "A1:F%d" % sheet.max_row
     if filled:
         workbook.save(target)
     workbook.close()
@@ -131,9 +183,12 @@ def read_reference_rows(form_path):
             field = clean(row[1] if len(row) > 1 else "")
             value = clean(row[2] if len(row) > 2 else "")
             note = clean(row[3] if len(row) > 3 else "")
+            rect = clean(row[4] if len(row) > 4 else "")
+            orientation = clean(row[5] if len(row) > 5 else "")
             if photo:
                 rows.append({"row": number, "photo": photo, "field": field,
-                             "value": value, "note": note})
+                             "value": value, "note": note,
+                             "rect": rect, "orientation": orientation})
         return rows
     finally:
         workbook.close()

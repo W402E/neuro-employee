@@ -1,13 +1,23 @@
 # -*- coding: utf-8 -*-
-"""Визуальная HTML-форма эталона: фото, строки, JSON/CSV, без внешних ссылок."""
+"""Визуальная HTML-форма эталона v2: поворот, рамка, JSON/CSV, без внешних ссылок."""
 import base64
 import io
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
-from tools.build_vision_reference_html import build, image_data_uri, photo_files
+from tools.build_vision_reference_html import (
+    build,
+    image_data_uri,
+    image_payload,
+    photo_files,
+    rect_from_display,
+    rect_to_display,
+)
 
 
 def _synthetic(path, size=(40, 20)):
@@ -26,31 +36,45 @@ def test_photo_files_map_like_stage0(tmp_path):
     assert found[1][1].name == "06.jpg"
 
 
-def test_html_form_is_local_and_has_ten_rows(tmp_path):
+def test_html_form_is_local_and_starts_empty(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "vision-reference-form.html"
-    build(target, photos=[("photo_02", photo)], rows_per_photo=10)
+    build(target, photos=[("photo_02", photo)])
     text = target.read_text(encoding="utf-8")
     assert "data:image/jpeg;base64," in text
     assert "http://" not in text and "https://" not in text
-    assert text.count('class="field"') == 10
-    assert text.count('class="value"') == 10
-    assert text.count('class="note"') == 10
-    assert "+ строка" in text
-    assert "Сохранить JSON" in text
-    assert "Скачать CSV" in text
+    assert text.count('class="field"') == 0
+    assert 'class="rotate"' in text
+    assert 'data-dir="1"' in text and 'data-dir="-1"' in text
+    assert 'class="overlay"' in text
+    assert 'class="draft-frame"' in text and 'data-handle' in text
+    assert "✥" in text
+    assert "+ поле" in text and "+ строка" in text
+    assert "Удалить" in text
+    assert "Сохранить JSON" in text and "Скачать CSV" in text
     assert "vision-reference-filled.json" in text
     assert "vision-reference-filled.csv" in text
+    assert "rect" in text and "orientation" in text
+    assert 'data-orientation="0"' in text
     assert "Ответы VLM и Tesseract здесь не показываются" in text
     assert "«не видно»" in text
     assert "ПДн не вписывайте" in text
     assert "vision-stage0" not in text and "round1" not in text
 
 
+def test_html_form_can_render_initial_rows(tmp_path):
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)], rows_per_photo=3)
+    text = target.read_text(encoding="utf-8")
+    assert text.count('class="field"') == 3
+    assert text.count("data-rect=") == 3
+
+
 def test_html_images_are_data_uris(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "form.html"
-    build(target, photos=[("photo_02", photo)], rows_per_photo=10)
+    build(target, photos=[("photo_02", photo)])
     text = target.read_text(encoding="utf-8")
     sources = re.findall(r'<img src="([^"]+)"', text)
     assert len(sources) == 1
@@ -59,16 +83,53 @@ def test_html_images_are_data_uris(tmp_path):
 
 def test_image_is_resized_without_upscale(tmp_path):
     large = _synthetic(tmp_path / "large.jpg", size=(2000, 700))
+    payload = image_payload(large, max_width=1400)
+    assert payload["width"] == 1400
+    assert payload["height"] < 700
     uri = image_data_uri(large, max_width=1400)
-    payload = base64.b64decode(uri.split(",", 1)[1])
-    with Image.open(io.BytesIO(payload)) as image:
+    decoded = base64.b64decode(uri.split(",", 1)[1])
+    with Image.open(io.BytesIO(decoded)) as image:
         assert image.width == 1400
         assert image.width < 2000
     small = _synthetic(tmp_path / "small.jpg", size=(40, 20))
-    uri = image_data_uri(small, max_width=1400)
-    payload = base64.b64decode(uri.split(",", 1)[1])
-    with Image.open(io.BytesIO(payload)) as image:
-        assert image.width == 40
+    payload = image_payload(small, max_width=1400)
+    assert payload["width"] == 40 and payload["height"] == 20
+
+
+def test_rotation_geometry_roundtrip():
+    rect = {"x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4}
+    assert rect_to_display(rect, 0) == rect
+    assert rect_to_display(rect, 90) == {"x": 0.2, "y": 0.6, "w": 0.4, "h": 0.3}
+    assert rect_to_display(rect, 180) == pytest.approx(
+        {"x": 0.6, "y": 0.4, "w": 0.3, "h": 0.4})
+    assert rect_to_display(rect, 270) == {
+        "x": pytest.approx(0.4), "y": pytest.approx(0.1),
+        "w": pytest.approx(0.4), "h": pytest.approx(0.3)}
+    for angle in (0, 90, 180, 270):
+        display = rect_to_display(rect, angle)
+        assert all(0 <= display[key] <= 1 for key in ("x", "y", "w", "h"))
+        back = rect_from_display(display, angle)
+        assert back == pytest.approx(rect)
+    full = {"x": 0, "y": 0, "w": 1, "h": 1}
+    assert rect_to_display(full, 90) == full
+    assert rect_from_display(full, 270) == full
+
+
+def test_generated_javascript_parses(tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node не установлен")
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)])
+    match = re.search(r"<script>(.*)</script>", target.read_text(encoding="utf-8"),
+                      flags=re.S)
+    assert match
+    script = tmp_path / "form.js"
+    script.write_text(match.group(1), encoding="utf-8")
+    result = subprocess.run([node, "--check", str(script)], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace")
+    assert result.returncode == 0, result.stderr
 
 
 def test_generator_does_not_import_vision_or_tesseract():

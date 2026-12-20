@@ -42,7 +42,7 @@ def test_extract_numbers_normalizes_like_stage0():
     assert extract_numbers("не видно") == []
 
 
-def test_apply_fills_workbook_and_writes_accuracy(tmp_path):
+def test_apply_reads_old_json_without_rect_and_writes_accuracy(tmp_path):
     form = _form(tmp_path)
     raw = tmp_path / "raw"
     _raw(raw, "photo_02", [
@@ -69,6 +69,8 @@ def test_apply_fills_workbook_and_writes_accuracy(tmp_path):
         assert sheet.cell(row=3, column=2).value == "АД"
         assert sheet.cell(row=3, column=3).value == "55/66"
         assert sheet.cell(row=4, column=2).value is None
+        assert sheet.cell(row=2, column=5).value is None
+        assert sheet.cell(row=2, column=6).value is None
     finally:
         workbook.close()
 
@@ -87,6 +89,34 @@ def test_apply_fills_workbook_and_writes_accuracy(tmp_path):
     assert bucket["extra"] == 1
     assert bucket["recall"] == 1.0
     assert bucket["precision"] == 0.75
+
+
+def test_apply_writes_rect_and_orientation(tmp_path):
+    form = _form(tmp_path)
+    raw = tmp_path / "raw"
+    _raw(raw, "photo_02", ["1. 10\n2. 20", "1. 10\n2. 20"])
+    source = _json(tmp_path / "vision-reference-filled.json", [
+        {"photo": "photo_02", "field": "сумма", "value": "10 000", "note": "",
+         "rect": {"x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4}, "orientation": 90},
+        {"photo": "photo_02", "field": "показание", "value": "20 000", "note": "рука",
+         "rect": {"x": 0.2, "y": 0.1, "w": 0.4, "h": 0.3}, "orientation": 90},
+    ])
+    report = tmp_path / "accuracy.md"
+    result = apply_reference(source, form_path=form, raw_dir=raw, report_path=report)
+    assert result["status"] == "ok"
+    workbook = load_workbook(form, read_only=True)
+    try:
+        sheet = workbook["Эталон"]
+        assert sheet.cell(row=2, column=5).value == '{"x":0.1,"y":0.2,"w":0.3,"h":0.4}'
+        assert sheet.cell(row=2, column=6).value == 90
+        assert sheet.cell(row=3, column=5).value == '{"x":0.2,"y":0.1,"w":0.4,"h":0.3}'
+        assert sheet.cell(row=3, column=6).value == 90
+    finally:
+        workbook.close()
+    rows = [row for row in read_reference_rows(form) if row["photo"] == "photo_02"]
+    assert rows[0]["rect"] == '{"x":0.1,"y":0.2,"w":0.3,"h":0.4}'
+    assert rows[0]["orientation"] == "90"
+    assert rows[1]["rect"] == '{"x":0.2,"y":0.1,"w":0.4,"h":0.3}'
 
 
 def test_apply_keeps_duplicate_fields_in_order(tmp_path):
