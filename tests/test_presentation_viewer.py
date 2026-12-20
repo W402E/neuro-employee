@@ -50,6 +50,23 @@ def test_pdf_slide11_has_current_limitations_text():
     assert "не измерены" not in text
 
 
+def test_pdf_slide10_has_current_metrics_text():
+    import pymupdf
+
+    document = pymupdf.open(ROOT / "static" / "presentation" / "neuro-employee-defense.pdf")
+    try:
+        assert document.page_count == 12
+        text = " ".join(document[9].get_text().split())
+    finally:
+        document.close()
+    assert "0,933" in text
+    assert "0,838" in text
+    assert "26 из 30" in text
+    assert "5,38 с" in text
+    assert "0,809" not in text
+    assert "5,791" not in text
+
+
 def test_viewer_has_two_audio_tracks_for_each_slide():
     folder = ROOT / "static" / "presentation" / "audio"
     for number in range(1, 13):

@@ -603,13 +603,13 @@ def slide_10(prs):
     slide = new_slide(prs)
     set_bg(slide)
     header(slide, 10, "МЕТРИКИ", "Что измерено",
-           "docs/metrics/report-2026-12-15.md · docs/metrics/experiments.md")
+           "docs/stage7-report.md · docs/metrics/experiments.md")
     text(slide, "F1 ИЗВЛЕЧЕНИЯ ПОЛЕЙ", 0.65, 2.0, 3.4, 0.25, size=10, color=YELLOW,
          bold=True)
     cards = [
         ("ТЕКСТ", "0,995", TEAL, "сильная сторона"),
-        ("СКАН", "0,809", BLUE, "полнота ниже"),
-        ("ФОТО", "0,526", YELLOW, "честное слабое место"),
+        ("СКАН", "0,933", BLUE, "после OCR 20.12"),
+        ("ФОТО", "0,838", YELLOW, "выросло с 0,526"),
     ]
     x = 0.65
     for label, value, color, note in cards:
@@ -620,9 +620,9 @@ def slide_10(prs):
         text(slide, note, x + 0.22, 3.48, 2.9, 0.25, size=9.5, color=MUTED)
         x += 3.58
     metrics = [
-        ("ЛОЖНЫЕ СРАБАТЫВАНИЯ", "0", "по кодам"),
+        ("КОДЫ ВЕРНЫ", "26 из 30", "ложных 1 · пропущено 4"),
         ("ОТКАЗЫ", "4 из 4", "корректно отклонены"),
-        ("МЕДИАНА", "5,791 с", "p95 — 13,988 с"),
+        ("МЕДИАНА", "5,38 с", "p95 — 12,50 с"),
     ]
     position = [
         (0.65, 4.2), (4.76, 4.2), (8.87, 4.2),
@@ -635,7 +635,7 @@ def slide_10(prs):
         text(slide, note, x + 0.18, y + 0.92, 2.1, 0.22, size=8.5, color=MUTED)
     text(slide, "30 документов из 34 измерены; 4 отклонены", 0.65, 5.75, 6.5, 0.32,
          size=13, color=WHITE, bold=True)
-    text(slide, "30 синтетических документов · один последовательный прогон · без Ollama",
+    text(slide, "30 синтетических документов · один последовательный прогон · без Ollama · OCR 20.12.2026",
          0.65, 6.12, 8.8, 0.28, size=9, color=MUTED)
     rect(slide, 9.45, 5.62, 3.25, 0.82, RGBColor(0x2A, 0x24, 0x12), radius=True)
     text(slide, "это конвейер, а не реальные квитанции", 9.65, 5.83, 2.85, 0.42,
