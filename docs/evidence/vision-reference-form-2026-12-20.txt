@@ -1,0 +1,44 @@
+Визуальная форма эталона и применение — 20.12.2026
+=================================================
+
+1. Локальный HTML
+-----------------
+Команда: .venv\Scripts\python.exe tools\build_vision_reference_html.py
+Результат: docs\metrics\vision-reference-form.html, 1 349 698 байт.
+Встроенных фото: 5 (photo_02–photo_06), data:image/jpeg;base64.
+Ширина встроенных фото: 1400 px у всех пяти.
+Строк «Поле»: 50 (5 фото × 10).
+Кнопки: «+ строка», «Сохранить JSON», «Скачать CSV».
+Внешние ссылки http:// и https://: нет.
+Ответы VLM и Tesseract в форму не включены; генератор их не вызывает.
+HTML вне git, правило находится в .gitignore:
+  .gitignore:17:docs/metrics/vision-reference-form.html
+
+2. Применение без JSON
+----------------------
+Команда: .venv\Scripts\python.exe tools\vision_reference_apply.py tests\corpus_local\vision-reference-filled.json
+Вывод: эталон не заполнен: нет JSON tests\corpus_local\vision-reference-filled.json
+Код: 2.
+Файл docs\evidence\vision-accuracy-2026-12-20.md не создан.
+Настоящий XLSX не изменялся.
+
+3. Тесты
+--------
+Новые тесты: pytest -q tests\test_vision_reference_html.py tests\test_vision_reference_apply.py tests\test_vision_reference.py
+Результат: 16 passed.
+Полный прогон: pytest -q
+Результат: 150 passed in 28.27s.
+Генератор проверен на маленькой синтетической картинке: data URI, 10 строк,
+отсутствие внешних ссылок, уменьшение до 1400 px без апскейла.
+Применение проверено на временных JSON и XLSX: заполнение, повторяющиеся поля,
+строки сверх 10, замена блока при повторе, «не видно» не считается числом,
+пустой JSON и отсутствующий JSON не создают отчёт.
+В отчёт не попадают значения эталона, названия полей и примечания.
+
+4. Проверки перед коммитом
+--------------------------
+tools\check_all.py — код 0; pytest 150 passed; compileall, test_selfcheck,
+check_base и schema — OK. Лог: vision-reference-form-checkall-2026-12-20.txt.
+ruff check . — All checks passed! Лог: vision-reference-form-ruff-2026-12-20.txt.
+check_base.py — все 19 цитат совпадают. Лог: vision-reference-form-checkbase-2026-12-20.txt.
+Страницы: 14 без ошибок, 0 с ошибками. Лог: vision-reference-form-pages-2026-12-20.txt.

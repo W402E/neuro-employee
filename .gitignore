@@ -14,3 +14,7 @@ data/journal/
 .pytest_cache/
 .ruff_cache/
 docs/dashboard.html
+docs/metrics/vision-reference-form.html
+docs/metrics/vision-reference-filled.json
+docs/metrics/vision-reference-filled.csv
+docs/metrics/vision-reference-2026-12-20-filled.xlsx
