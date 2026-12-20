@@ -1,0 +1,28 @@
+Проверка этапов 3–5 видящего модуля — 20.12.2026
+
+Контекст: vision.read_crop / read_variants принимают document_type, field, source,
+character_type; prompt_with_context добавляет их в запрос; кэш учитывает контекст.
+
+Варианты: read_variants просит 2–3 варианта JSON. probability — только из ответа модели;
+если её нет, probability=None и probability_source=not_model, общая пометка
+«вероятность не от модели». Свои вероятности модуль не придумывает.
+
+Журнал: data/journal/vision_confirmations.jsonl (в .gitignore, реальные данные не
+коммитятся). Запись: crop_hash, document_type, field, value, redacted, user_label, date.
+ПДн и чувствительные поля маскируются; текст документа не пишется.
+Порог «эталонного прочтения» — 2 подтверждения (можно передать 3); autofill_reference
+возвращает значение для автоподстановки. Формат «3 200,40» и «3200.40» сравниваются
+как одно число.
+
+Рукопись: review_handwriting — вырез → VLM → check_arithmetic (объём×тариф, итог) и
+прошлые показания → человек. Кандидаты до человека остаются «нужна проверка»;
+первый ответ VLM не подставляется.
+
+Эталон: docs/metrics/vision-reference-2026-12-20.xlsx — 5 фото (photo_02–photo_06),
+50 строк «поле — значение»; значения пустые. Генератор —
+tools/build_vision_reference_form.py. Тест проверяет 5 ID и пустые значения.
+После заполнения эталона считается точность; пока точность не считалась.
+Пока эталона нет, «подтверждено» — только при совпадении Tesseract + VLM + арифметики.
+
+Тесты: tests/test_vision.py и tests/test_vision_reference.py.
+Итог: 136 passed; ruff — чисто; check_base — 19 из 19; страницы — 14 из 14.

@@ -46,18 +46,20 @@ def test_arithmetic_confirmed_and_not_confirmed():
     assert missing["label"] == "нужна проверка"
 
 
-def test_cross_check_needs_two_sources():
+def test_cross_check_needs_three_sources():
     alone = vision.cross_check(tesseract="3200,40")
     assert alone["label"] == "нужна проверка"
     assert alone["missing"] == ["vision", "arithmetic"]
-
-
-def test_cross_check_confirms_two_equal_sources_and_three():
     two = vision.cross_check(tesseract="3200,40", vision="3 200.40")
-    assert two["label"] == "подтверждено"
+    assert two["label"] == "нужна проверка"
+    assert two["missing"] == ["arithmetic"]
+
+
+def test_cross_check_confirms_only_three_equal_sources():
     three = vision.cross_check(tesseract="3200,40", vision="3200.40",
                                arithmetic="3200.40")
     assert three["label"] == "подтверждено"
+    assert three["missing"] == []
 
 
 def test_cross_check_marks_disagreement():
@@ -166,3 +168,110 @@ def test_warm_up_loads_model(monkeypatch):
     assert vision.is_warm() is True
     assert captured[0]["keep_alive"] == "10m"
     assert "images" not in captured[0]["messages"][0]
+
+
+def test_context_is_added_to_prompt(monkeypatch):
+    monkeypatch.setattr(vision, "is_enabled", lambda: True)
+    monkeypatch.setattr(vision, "_engine_live", lambda: True)
+    captured = []
+
+    def fake_post(payload, timeout):
+        captured.append(payload)
+        return fake_response("100")
+
+    monkeypatch.setattr(vision, "_post_chat", fake_post)
+    context = {"document_type": "квитанция", "field": "показание",
+               "source": "строка таблицы", "character_type": "цифры"}
+    first = vision.read_crop(b"context-a", context=context, use_cache=False)
+    second = vision.read_crop(b"context-a",
+                              context={"document_type": "квитанция",
+                                       "field": "сумма"}, use_cache=False)
+    assert first["status"] == "ok"
+    assert second["status"] == "ok"
+    assert "вид документа — квитанция" in captured[0]["messages"][0]["content"]
+    assert "поле — показание" in captured[0]["messages"][0]["content"]
+    assert len(captured) == 2
+
+
+def test_parse_variants_keeps_model_probabilities_honest():
+    parsed = vision.parse_variants(
+        '{"variants": [{"value": "3200,40", "probability": 0.7}, '
+        '{"value": "3200,00", "probability": null}]}')
+    assert len(parsed) == 2
+    assert parsed[0]["probability"] == 0.7
+    assert parsed[0]["probability_source"] == "model"
+    assert parsed[1]["probability"] is None
+    assert parsed[1]["probability_source"] == "not_model"
+
+
+def test_read_variants_uses_one_call_and_note(monkeypatch):
+    def fake_crop(image_bytes, kind="digits", prompt=None, context=None,
+                  use_cache=True):
+        return {"status": "ok", "text": '{"variants": [{"value": "12"}]}',
+                "crop_hash": "a" * 64, "kind": kind, "seconds": 0.1,
+                "cached": False, "model": "test", "crop_id": "a" * 12,
+                "error": None}
+
+    monkeypatch.setattr(vision, "read_crop", fake_crop)
+    result = vision.read_variants(b"image")
+    assert result["status"] == "ok"
+    assert result["variants"][0]["value"] == "12"
+    assert result["probability_note"] == "вероятность не от модели"
+
+
+def test_journal_reference_and_autofill(tmp_path):
+    path = tmp_path / "journal.jsonl"
+    crop_hash = "b" * 64
+    vision.confirm_reading(crop_hash, document_type="квитанция", field="итог",
+                           value="3 200,40", user_label="u1", path=path)
+    vision.confirm_reading(crop_hash, document_type="квитанция", field="итог",
+                           value="3200.40", user_label="u2", path=path)
+    reference = vision.reference_reading(crop_hash, document_type="квитанция",
+                                         field="итог", path=path)
+    assert reference["status"] == "reference"
+    assert reference["label"] == "эталонное прочтение"
+    assert reference["value"] == "3 200,40"
+    filled = vision.autofill_reference(crop_hash, document_type="квитанция",
+                                       field="итог", path=path)
+    assert filled["value"] == "3 200,40"
+
+
+def test_journal_masks_pii_and_does_not_autofill(tmp_path):
+    path = tmp_path / "journal.jsonl"
+    crop_hash = "c" * 64
+    record = vision.confirm_reading(crop_hash, document_type="акт", field="адрес",
+                                    value="ул. Тестовая, д. 1", user_label="u1",
+                                    path=path)
+    assert record["redacted"] is True
+    assert "Тестовая" not in record["value"]
+    reference = vision.reference_reading(crop_hash, document_type="акт",
+                                         field="адрес", path=path)
+    assert reference["status"] == "redacted"
+    assert reference["value"] is None
+
+
+def test_review_handwriting_marks_candidates_for_human(monkeypatch):
+    def fake_variants(image_bytes, kind="digits", context=None, use_cache=True):
+        return {"status": "ok", "crop_hash": "d" * 64, "cached": False,
+                "model": "test", "seconds": 0.1,
+                "probability_note": "вероятность не от модели",
+                "variants": [
+                    {"value": "3200,40", "probability": None,
+                     "probability_source": "not_model"},
+                    {"value": "3200,00", "probability": None,
+                     "probability_source": "not_model"},
+                ]}
+
+    monkeypatch.setattr(vision, "read_variants", fake_variants)
+    result = vision.review_handwriting(b"image", field="итог", volume="10",
+                                       tariff="320,04")
+    assert result["needs_human"] is True
+    assert len(result["candidates"]) == 2
+    assert result["candidates"][0]["arithmetic"]["label"] == "подтверждено"
+    assert result["candidates"][1]["arithmetic"]["label"] == "нужна проверка"
+    assert all(item["label"] == "нужна проверка" for item in result["candidates"])
+
+
+def test_previous_reading_must_not_be_lower():
+    assert vision._previous_for("110", ["100"])["label"] == "подтверждено"
+    assert vision._previous_for("90", ["100"])["label"] == "нужна проверка"

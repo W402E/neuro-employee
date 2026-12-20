@@ -11,6 +11,7 @@
 Без Ollama: status disabled/unavailable, исключения не выбрасываются.
 DSH-плагин @lp181818/dsh-vision-plugin: enabled=false (проверено plugin_manager).
 
-Тесты: tests/test_vision.py — 12 проверок (кэш, один образ, таймауты 180/90, ошибка
-таймаута, журнал без текста, warm_up, parse_number, check_arithmetic, cross_check).
-Итоговый прогон: 124 passed; ruff — чисто; check_base — 19 из 19.
+Тесты этапов 0–2: tests/test_vision.py — 12 проверок (кэш, один образ, таймауты 180/90,
+ошибка таймаута, журнал без текста, warm_up, parse_number, check_arithmetic, cross_check).
+Этапы 3–5 — в vision-stages3-5-2026-12-20.txt.
+Итоговый прогон: 136 passed; ruff — чисто; check_base — 19 из 19.

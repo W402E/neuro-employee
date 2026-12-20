@@ -8,6 +8,7 @@ _запуск_*.txt
 _cmd_*.txt
 _scratch/
 tests/corpus_local/
+data/journal/
 .venv/
 .tools/
 .pytest_cache/
