@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Нейросотрудникѣ — семантический экран оркестрации</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f9fc; }
+  .wrap { max-width: 1560px; margin: 0 auto; padding: 12px; }
+  svg { width: 100%; height: auto; display: block; background: #ffffff; border: 1px solid #d8e0ea; border-radius: 10px; }
+  .t { font-family: "Segoe UI", Arial, sans-serif; fill: #12263d; }
+  .small { font-size: 12.5px; fill: #3e5166; }
+  .box { fill: #f1f7fd; stroke: #2f6fb0; stroke-width: 1.6; }
+  .role { fill: #eef3fb; stroke: #2f6fb0; stroke-width: 1.6; }
+  .worker { fill: #fff6e5; stroke: #b9831f; stroke-width: 1.6; }
+  .decision { fill: #eaf7ef; stroke: #2e8b57; stroke-width: 1.8; }
+  .chip { fill: #f2f5f9; stroke: #9aa9bc; stroke-width: 1.2; stroke-dasharray: 5 3; }
+  .note { fill: #fffbe8; stroke: #c9a227; stroke-width: 1.2; }
+  .arrow { stroke: #4f6b86; stroke-width: 2; fill: none; marker-end: url(#arr); }
+  .arrow-back { stroke: #b04a4a; stroke-width: 2; fill: none; marker-end: url(#arrRed); stroke-dasharray: 6 4; }
+  .arrow-loop { stroke: #2e8b57; stroke-width: 2; fill: none; marker-end: url(#arrGreen); }
+  .h { font-size: 15px; font-weight: 700; }
+  .ttl { font-size: 26px; font-weight: 700; fill: #12324f; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg viewBox="0 0 1540 1980" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4f6b86"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b04a4a"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/>
+    </marker>
+  </defs>
+
+  <!-- Заголовок -->
+  <text class="t ttl" x="40" y="44">Нейросотрудникѣ · семантический экран оркестрации</text>
+  <text class="t small" x="40" y="70">Как пользователь, MultiTool (оркестратор), DSH (главный воркер), локальные модели и файлы проекта работают вместе · 20.12.2026</text>
+
+  <!-- Легенда -->
+  <rect x="40" y="90" width="34" height="20" rx="4" class="box"/>
+  <text class="t small" x="84" y="105">действие / шаг</text>
+  <polygon points="300,100 340,89 380,100 340,111" class="decision"/>
+  <text class="t small" x="392" y="105">развилка (решение)</text>
+  <rect x="570" y="90" width="52" height="20" rx="9" class="chip"/>
+  <text class="t small" x="632" y="105">чип: файл · папка · канал · данные</text>
+  <line x1="940" y1="100" x2="982" y2="100" class="arrow"/>
+  <text class="t small" x="994" y="105">поток / передача</text>
+  <line x1="1140" y1="100" x2="1182" y2="100" class="arrow-back"/>
+  <text class="t small" x="1194" y="105">возврат на доработку</text>
+  <line x1="1350" y1="100" x2="1392" y2="100" class="arrow-loop"/>
+  <text class="t small" x="1404" y="105">следующий круг</text>
+
+  <!-- Роли -->
+  <rect x="40" y="132" width="330" height="100" rx="10" class="role"/>
+  <text class="t h" x="56" y="156">ПОЛЬЗОВАТЕЛЬ</text>
+  <text class="t small" x="56" y="178">Ставит цель · отвечает на «АКТУАЛЬНЫЕ ВОПРОСЫ»</text>
+  <text class="t small" x="56" y="197">Решает: принять / поправить</text>
+  <text class="t small" x="56" y="216">Нажимает: «Компакт» или перенос в новый чат</text>
+
+  <rect x="395" y="132" width="360" height="100" rx="10" class="role"/>
+  <text class="t h" x="411" y="156">MULTITOOL — ОРКЕСТРАТОР (этот чат)</text>
+  <text class="t small" x="411" y="178">Бриф → контроль → приёмка → доклад</text>
+  <text class="t small" x="411" y="197">Память проекта и памятка хендоффа (передачи)</text>
+  <text class="t small" x="411" y="216">Встроенный браузер, сторож, чтение доказательств</text>
+
+  <rect x="780" y="132" width="340" height="100" rx="10" class="worker"/>
+  <text class="t h" x="796" y="156">DSH — ГЛАВНЫЙ ВОРКЕР</text>
+  <text class="t small" x="796" y="178">Выполняет задания, снимает замеры, делает выводы</text>
+  <text class="t small" x="796" y="197">Пишет код и docs, запускает проверки, коммит, push</text>
+  <text class="t small" x="796" y="216">Веб 127.0.0.1:3080 · сессия «Приветствие»</text>
+
+  <rect x="1155" y="132" width="340" height="100" rx="10" class="role"/>
+  <text class="t h" x="1171" y="156">ЛОКАЛЬНЫЕ МОДЕЛИ И СТАНКИ</text>
+  <text class="t small" x="1171" y="178">Ollama: qwen2.5:3b, bge-m3, видящие модели</text>
+  <text class="t small" x="1171" y="197">Tesseract + OpenCV + правила + коды</text>
+  <text class="t small" x="1171" y="216">Python, pytest, check_all, ruff (локально)</text>
+
+  <!-- Поток: шаги -->
+  <rect x="430" y="270" width="660" height="46" rx="8" class="box"/>
+  <text class="t" x="446" y="298" font-size="14">① Бриф: цель · границы · критерии приёмки · что записать в docs · правило отчёта воркера</text>
+  <line x1="760" y1="316" x2="760" y2="338" class="arrow"/>
+
+  <rect x="430" y="340" width="660" height="46" rx="8" class="box"/>
+  <text class="t" x="446" y="368" font-size="13.5">② Встроенный браузер → DSH web: отправка задания в сессию «Приветствие» (~6–7 тыс. знаков)</text>
+  <line x1="760" y1="386" x2="760" y2="408" class="arrow"/>
+
+  <rect x="430" y="410" width="660" height="46" rx="8" class="worker"/>
+  <text class="t" x="446" y="438" font-size="13.5">③ DSH работает: AGENTS.md и репозиторий → код, доки, замеры → check_all, ruff → коммит → push</text>
+  <line x1="760" y1="456" x2="760" y2="484" class="arrow"/>
+
+  <!-- Ромб 1 -->
+  <polygon points="760,486 1040,552 760,618 480,552" class="decision"/>
+  <text class="t" x="760" y="546" font-size="15" font-weight="700" text-anchor="middle">④ Турн DSH завершён?</text>
+  <text class="t small" x="760" y="568" text-anchor="middle">(или DSH задал вопрос)</text>
+  <line x1="1040" y1="552" x2="1100" y2="552" class="arrow"/>
+  <text class="t small" x="1052" y="544">Нет</text>
+  <rect x="1100" y="520" width="395" height="64" rx="10" class="chip"/>
+  <text class="t small" x="1112" y="544">Нет — сторож ждёт в фоне: watch_dsh_q.mjs</text>
+  <text class="t small" x="1112" y="563">шаг 30 с; сообщает о конце турна или вопросе</text>
+  <line x1="760" y1="618" x2="760" y2="646" class="arrow"/>
+  <text class="t small" x="772" y="638">Да</text>
+
+  <rect x="430" y="648" width="660" height="46" rx="8" class="box"/>
+  <text class="t" x="446" y="676" font-size="14">⑤ Приёмка MultiTool: читаю артефакты (PDF, xlsx), git status, check_all, pytest, ruff — не «на слово»</text>
+  <line x1="760" y1="694" x2="760" y2="714" class="arrow"/>
+
+  <!-- Ромб 2 -->
+  <polygon points="760,716 1030,786 760,856 490,786" class="decision"/>
+  <text class="t" x="760" y="780" font-size="15" font-weight="700" text-anchor="middle">⑥ Всё зелёное и цель достигнута?</text>
+  <text class="t small" x="760" y="802" text-anchor="middle">(факты сверены, замеры есть)</text>
+  <path d="M490,786 H380 V433 H424" class="arrow-back"/>
+  <text class="t small" x="420" y="776">Нет</text>
+  <text class="t small" x="238" y="560">вернуть DSH</text>
+  <text class="t small" x="238" y="577">с замечаниями</text>
+  <line x1="760" y1="856" x2="760" y2="872" class="arrow"/>
+  <text class="t small" x="772" y="870">Да</text>
+
+  <rect x="430" y="874" width="660" height="46" rx="8" class="box"/>
+  <text class="t" x="446" y="902" font-size="14">⑦ Коммит + push origin main и diploma/hardening (одна попытка, ≤ 60 с, без force)</text>
+  <line x1="760" y1="920" x2="760" y2="938" class="arrow"/>
+
+  <rect x="430" y="940" width="660" height="46" rx="8" class="box"/>
+  <text class="t" x="446" y="968" font-size="13.5">⑧ Доклад пользователю (по-фейнмановски) + «АКТУАЛЬНЫЕ ВОПРОСЫ» → решение пользователя</text>
+  <line x1="760" y1="986" x2="760" y2="1008" class="arrow"/>
+
+  <!-- Ромб 3 -->
+  <polygon points="760,1010 1050,1080 760,1150 470,1080" class="decision"/>
+  <text class="t" x="760" y="1074" font-size="15" font-weight="700" text-anchor="middle">⑨ Кружок контекста ≤ 25–30%?</text>
+  <text class="t small" x="760" y="1096" text-anchor="middle">(моя честная оценка + сигнал пользователя)</text>
+  <line x1="470" y1="1080" x2="444" y2="1080" class="arrow"/>
+  <text class="t small" x="448" y="1068">Да</text>
+  <rect x="40" y="1042" width="400" height="76" rx="10" class="note"/>
+  <text class="t small" x="54" y="1064" font-weight="700">Да → памятка хендоффа (передачи):</text>
+  <text class="t small" x="54" y="1084">где что лежит · последний коммит · что решено</text>
+  <text class="t small" x="54" y="1104">что открыто · кто в работе → новый чат / «Компакт»</text>
+
+  <!-- Петля «следующий шаг» -->
+  <path d="M760,1150 V1184 H1110 V293 H1094" class="arrow-loop"/>
+  <text class="t small" x="770" y="1204">Нет → следующее задание: возврат к шагу ①</text>
+
+  <!-- Панель данных -->
+  <text class="t h" x="40" y="1242" font-size="18">ГДЕ ЧТО ЛЕЖИТ И ЧТО СКЛАДЫВАЕТСЯ (чипы)</text>
+
+  <!-- Колонка 1 -->
+  <text class="t h" x="40" y="1270">Проект и код</text>
+  <rect x="40" y="1280" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1299" font-weight="700">C:\Users\w4000\EIW_ЛАБ\english</text>
+  <text class="t small" x="52" y="1317">проект · 384 файла · 44,7 МБ (без .venv и .git)</text>
+  <rect x="40" y="1332" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1351">app.py · core.py · recognition.py · receipt.py</text>
+  <text class="t small" x="52" y="1369">services/ · models/ · tools/ · components/</text>
+  <rect x="40" y="1384" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1403">tests/ — pytest 106 passed · ruff чисто</text>
+  <text class="t small" x="52" y="1421">tools/check_all.py — единый прогон проверок</text>
+  <rect x="40" y="1436" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1455">data/ — knowledge_base.json (19 пунктов, 8 актов)</text>
+  <text class="t small" x="52" y="1473">laws/ · templates/ (3 шаблона) · journal/</text>
+  <rect x="40" y="1488" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1507">docs/evidence/ — доказательства замеров</text>
+  <text class="t small" x="52" y="1525">docs/decision-log.md — журнал решений</text>
+  <rect x="40" y="1540" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1559">docs/requirements-map.md · methodology.md</text>
+  <text class="t small" x="52" y="1577">docs/metrics/ — метрики, разметка, задержки</text>
+  <rect x="40" y="1592" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1611">docs/presentation/neuro-employee-defense.pptx</text>
+  <text class="t small" x="52" y="1629">static/presentation/ — viewer, PDF, 12 PNG, 24 mp3</text>
+  <rect x="40" y="1644" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1663">README.md — витрина (письмо куратору убрано)</text>
+  <text class="t small" x="52" y="1681">AGENTS.md — правила проекта и DSH («Зависания»)</text>
+  <rect x="40" y="1696" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1715">docs/orchestration-scheme.html — эта схема</text>
+  <text class="t small" x="52" y="1733">семантический экран оркестрации (20.12.2026)</text>
+
+  <!-- Колонка 2 -->
+  <text class="t h" x="415" y="1270">Git и приёмка</text>
+  <rect x="415" y="1280" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1299" font-weight="700">GitHub: https://github.com/W402E/neuro-employee</text>
+  <text class="t small" x="427" y="1317">origin/main == origin/diploma/hardening</text>
+  <rect x="415" y="1332" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1351">Последний коммит до турна 34: ef1b77b</text>
+  <text class="t small" x="427" y="1369">(20.12.2026, письмо куратору убрано из README)</text>
+  <rect x="415" y="1384" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1403">Push: $env:GIT_TERMINAL_PROMPT='0'</text>
+  <text class="t small" x="427" y="1421">одна попытка · ≤ 60 с · force-push нельзя</text>
+  <rect x="415" y="1436" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1455">Ветки держать синхронно: main и diploma/hardening</text>
+  <text class="t small" x="427" y="1473">рабочее дерево перед коммитом чистое</text>
+  <rect x="415" y="1488" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1507">check_all.py → compileall, selfcheck, check_base,</text>
+  <text class="t small" x="427" y="1525">schema, pytest; ruff check . — стиль кода</text>
+  <rect x="415" y="1540" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1559">Сверка фактов: текст PDF, xlsx, git log,</text>
+  <text class="t small" x="427" y="1577">доказательства docs/evidence/ — не «на слово»</text>
+  <rect x="415" y="1592" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1611">Страниц в приложении: 14 (sitemap + тесты)</text>
+  <text class="t small" x="427" y="1629">check_base.py — 19 из 19 цитат дословно</text>
+  <rect x="415" y="1644" width="350" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1663">Правило отчёта воркера: в начале и в конце —</text>
+  <text class="t small" x="427" y="1681">№ коммита по счёту, токены/API, место в контексте</text>
+
+  <!-- Колонка 3 -->
+  <text class="t h" x="790" y="1270">DSH — каналы, журнал, настройки</text>
+  <rect x="790" y="1280" width="360" height="78" rx="9" class="chip"/>
+  <text class="t small" x="802" y="1298" font-weight="700">Веб: http://127.0.0.1:3080/?token=…</text>
+  <text class="t small" x="802" y="1316">сессия «Приветствие» · DeepSeek-V4.1-Flash</text>
+  <text class="t small" x="802" y="1334">токен: C:\Users\w4000\AppData\Local\Temp\</text>
+  <text class="t small" x="802" y="1352">dsh_web_restart_out.log</text>
+  <rect x="790" y="1364" width="360" height="74" rx="9" class="chip"/>
+  <text class="t small" x="802" y="1382" font-weight="700">Журнал сессии (zstd):</text>
+  <text class="t small" x="802" y="1400">C:\Users\w4000\.dsh\sessions\--C-Users-w4000-</text>
+  <text class="t small" x="802" y="1418">OneDrive-Desktop-SYSMON--\session-54f67dc5-…\</text>
+  <text class="t small" x="802" y="1436">session.v4.jsonl.zstd</text>
+  <rect x="790" y="1444" width="360" height="58" rx="9" class="chip"/>
+  <text class="t small" x="802" y="1463">Сторож: C:\Users\w4000\AppData\Local\Temp\gigatool\</text>
+  <text class="t small" x="802" y="1481">watch_dsh_q.mjs · распаковка: dsh_unz.mjs</text>
+  <text class="t small" x="802" y="1499">запуск фоном; сообщает о конце турна или вопросе</text>
+  <rect x="790" y="1508" width="360" height="58" rx="9" class="chip"/>
+  <text class="t small" x="802" y="1527">Профиль: C:\Users\w4000\.dsh\profiles\web\cordis.patch.yml</text>
+  <text class="t small" x="802" y="1545">vision-plugin: enabled: false · модель deepseek-flash</text>
+  <text class="t small" x="802" y="1563">плагин не трогаем; свои вызовы Ollama — через Python</text>
+  <rect x="790" y="1572" width="360" height="46" rx="9" class="note"/>
+  <text class="t small" x="802" y="1591" font-weight="700">Сейчас: турн 34 в работе (Tesseract + замеры)</text>
+  <text class="t small" x="802" y="1609">рабочее дерево изменяется — не мешать коммитом</text>
+
+  <!-- Колонка 4 -->
+  <text class="t h" x="1180" y="1270">Модели, материалы, память</text>
+  <rect x="1180" y="1280" width="330" height="62" rx="9" class="chip"/>
+  <text class="t small" x="1192" y="1299" font-weight="700">Ollama: http://127.0.0.1:11434</text>
+  <text class="t small" x="1192" y="1317">qwen2.5:3b (1,9 ГБ) — формулировки ответа</text>
+  <text class="t small" x="1192" y="1335">bge-m3 (1,2 ГБ) — поиск по базе</text>
+  <rect x="1180" y="1348" width="330" height="62" rx="9" class="chip"/>
+  <text class="t small" x="1192" y="1366" font-weight="700">Видящие модели (локально, под замер):</text>
+  <text class="t small" x="1192" y="1384">qwen2.5vl:3b (3,2 ГБ) · qwen3-vl:2b (1,9 ГБ)</text>
+  <text class="t small" x="1192" y="1402">llama3.1:8b (4,9 ГБ) — не используется, удалить</text>
+  <rect x="1180" y="1416" width="330" height="46" rx="9" class="chip"/>
+  <text class="t small" x="1192" y="1435">Tesseract 5.4.0: C:\Program Files\Tesseract-OCR</text>
+  <text class="t small" x="1192" y="1453">rus 3,7 МБ → цель: 5.5.6 + tessdata_best 14,6 МБ</text>
+  <rect x="1180" y="1468" width="330" height="62" rx="9" class="chip"/>
+  <text class="t small" x="1192" y="1487" font-weight="700">Тестовые фото (локально, вне git):</text>
+  <text class="t small" x="1192" y="1505">C:\Users\w4000\OneDrive\скрины (59 файлов)</text>
+  <text class="t small" x="1192" y="1523">…\OneDrive\Pictures\Photos-1-001 (6 фото)</text>
+  <rect x="1180" y="1536" width="330" height="62" rx="9" class="chip"/>
+  <text class="t small" x="1192" y="1555">Память MultiTool: предпочтения пользователя,</text>
+  <text class="t small" x="1192" y="1573">роли, правило контекста; памятка хендоффа</text>
+  <text class="t small" x="1192" y="1591">хранится между сессиями</text>
+  <rect x="1180" y="1604" width="330" height="62" rx="9" class="note"/>
+  <text class="t small" x="1192" y="1623" font-weight="700">Жёсткое правило безопасности:</text>
+  <text class="t small" x="1192" y="1641">не вызывать read_image и office_render</text>
+  <text class="t small" x="1192" y="1659">с картинками; vision-plugin выключен</text>
+
+  <!-- Подвал -->
+  <line x1="40" y1="1770" x2="1495" y2="1770" stroke="#d8e0ea" stroke-width="1"/>
+  <text class="t small" x="40" y="1792">Главная мысль: человек решает, MultiTool оркеструет и проверяет, DSH делает руками, модели помогают, файлы и git всё помнят.</text>
+  <text class="t small" x="40" y="1812">Каждый шаг заканчивается артефактом (файл, замер, коммит) — его можно открыть, проверить и откатить.</text>
+  <text class="t small" x="40" y="1832">Схема-семантический экран · обновлена 20.12.2026 · файл: C:\Users\w4000\EIW_ЛАБ\english\docs\orchestration-scheme.html</text>
+</svg>
+</div>
+</body>
+</html>
