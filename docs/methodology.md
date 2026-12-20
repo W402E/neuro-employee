@@ -235,3 +235,9 @@ Ollama `/api/chat`, по одной картинке за вызов, `temperatu
 сессий) и DSH (через локальный API `session/projections` → `contextPressure`),
 этапы 7.x из `docs/requirements-map.md`, последние решения из `docs/decision-log.md`,
 подсказка по командам MultiTool (клавиша «/»). Токены и секреты в файл не пишутся.
+
+Сервер пульта: `http://127.0.0.1:8502/` — кнопки «Сжать» (MultiTool: `POST
+/session/{id}/summarize` его локального sidecar; порт и пароль берутся из окружения
+процесса MultiTool и в файл не пишутся) и «Компакт» (DSH: команда `/compact` через
+`commands/execute`; во время турна DSH кнопка отказывает). `--once` — собрать файл
+один раз и выйти.

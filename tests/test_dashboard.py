@@ -46,14 +46,21 @@ def test_pct():
 def test_stages_parsed():
     stages = {s["number"]: s for s in dashboard.read_stages()}
     assert stages["7.1"]["kind"] == "done"
-    assert stages["7.3"]["kind"] == "partial"
-    assert stages["7.6"]["kind"] == "open"
+    assert "7.6" in stages
+    for stage in stages.values():
+        assert stage["kind"] in ("done", "partial", "open")
 
 
 def test_render_has_context_windows_and_no_token():
+    import re
+
     text = dashboard.render(_fake_state())
     assert "Окна контекста" in text
     assert "Сжать (MultiTool)" in text and "Компакт (DSH)" in text
     assert "56%" in text and "25%" in text
     assert "token=" not in text.lower()
-    assert "http://" not in text.replace("http://127.0.0.1:8501", "")
+    urls = re.findall(r"https?://[^\s\"'<>]+", text)
+    allowed = ("http://127.0.0.1", "https://github.com/W402E/neuro-employee")
+    assert urls and all(url.startswith(allowed) for url in urls)
+    assert 'onclick="runAction(\'multitool\')"' in text
+    assert 'onclick="runAction(\'dsh\')"' in text

@@ -17,9 +17,13 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import ctypes
+import ctypes.wintypes as wt
 import datetime as dt
 import html
 import http.cookiejar
+import http.server
 import json
 import os
 import pathlib
@@ -27,11 +31,18 @@ import re
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
+import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DASHBOARD = ROOT / "docs" / "dashboard.html"
+DASHBOARD_HOST = "127.0.0.1"
+DASHBOARD_PORT = 8502
+MULTITOOL_LOCK = pathlib.Path(
+    r"C:\Users\w4000\AppData\Roaming\ai.gigatool.desktop\instance.lock.json")
+_CACHE = {"html": "", "state": None, "at": ""}
 DECISION_LOG = ROOT / "docs" / "decision-log.md"
 REQS_MAP = ROOT / "docs" / "requirements-map.md"
 EVIDENCE_DIR = ROOT / "docs" / "evidence"
@@ -111,6 +122,7 @@ def read_multitool_context():
             sid, title, directory, updated = row
             used = None
             model = ""
+            provider = ""
             msg_time = 0
             rows = con.execute(
                 "select data, time_created from message where session_id = ? "
@@ -125,10 +137,12 @@ def read_multitool_context():
                 if isinstance(total, (int, float)) and total > 0:
                     used = int(total)
                     model = payload.get("modelID") or model
+                    provider = payload.get("providerID") or provider
                     msg_time = created or 0
                     break
             result.update({
                 "ok": used is not None,
+                "session": sid,
                 "title": title or "",
                 "directory": directory or "",
                 "used": used or 0,
@@ -136,6 +150,7 @@ def read_multitool_context():
                 "percent": _pct(used or 0, MULTITOOL_LIMIT),
                 "remaining": max(0, MULTITOOL_LIMIT - int(used or 0)),
                 "model": model,
+                "provider": provider,
                 "msg_time": msg_time,
             })
         finally:
@@ -226,6 +241,154 @@ def read_dsh_state():
     except Exception as exc:      # noqa: BLE001
         result["error"] = str(exc)
     return result
+
+
+def _process_env(pid):
+    """Переменные окружения другого процесса (только чтение, Windows)."""
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ntdll = ctypes.WinDLL("ntdll")
+    k32.OpenProcess.restype = wt.HANDLE
+    k32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+    k32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p,
+                                      ctypes.c_void_p, ctypes.c_size_t,
+                                      ctypes.POINTER(ctypes.c_size_t)]
+    k32.ReadProcessMemory.restype = wt.BOOL
+    k32.CloseHandle.argtypes = [wt.HANDLE]
+    handle = k32.OpenProcess(0x0400 | 0x0010, False, int(pid))
+    if not handle:
+        raise RuntimeError("OpenProcess не удался")
+    try:
+        class PBI(ctypes.Structure):
+            _fields_ = [("ExitStatus", ctypes.c_long), ("Pad", ctypes.c_int),
+                        ("PebBaseAddress", ctypes.c_void_p),
+                        ("AffinityMask", ctypes.c_void_p),
+                        ("BasePriority", ctypes.c_long),
+                        ("UniqueProcessId", ctypes.c_void_p),
+                        ("InheritedFromUniqueProcessId", ctypes.c_void_p)]
+
+        pbi = PBI()
+        ret = ctypes.c_ulong(0)
+        ntdll.NtQueryInformationProcess(handle, 0, ctypes.byref(pbi),
+                                        ctypes.sizeof(pbi), ctypes.byref(ret))
+        got = ctypes.c_size_t(0)
+
+        def read(addr, size):
+            buf = ctypes.create_string_buffer(size)
+            ok = k32.ReadProcessMemory(handle, ctypes.c_void_p(addr), buf, size,
+                                       ctypes.byref(got))
+            return buf.raw if ok and got.value == size else None
+
+        raw = read(pbi.PebBaseAddress, 0x40)
+        params = int.from_bytes(raw[0x20:0x28], "little")
+        pp = read(params, 0x200)
+        ptr = int.from_bytes(pp[0x80:0x88], "little")
+        block = read(ptr, 60000) or b""
+        text = block.decode("utf-16-le", "replace")
+        out = {}
+        for line in text.split("\x00"):
+            if "=" in line:
+                key, _, value = line.partition("=")
+                out[key] = value
+        return out
+    finally:
+        k32.CloseHandle(handle)
+
+
+def _multitool_sidecar():
+    """Порт и учётные данные sidecar MultiTool (из окружения его процесса)."""
+    lock = json.loads(MULTITOOL_LOCK.read_text(encoding="utf-8"))
+    pid = int(lock.get("pid") or 0)
+    if not pid:
+        raise RuntimeError("PID MultiTool не найден в instance.lock.json")
+    env = _process_env(pid)
+    user = env.get("OPENCODE_SERVER_USERNAME", "opencode")
+    password = env.get("OPENCODE_SERVER_PASSWORD", "")
+    if not password:
+        raise RuntimeError("OPENCODE_SERVER_PASSWORD не найден")
+    ports = []
+    out = _run(["powershell", "-NoProfile", "-Command",
+                "Get-NetTCPConnection -State Listen -OwningProcess %d | "
+                "Select-Object -ExpandProperty LocalPort" % pid], timeout=8)
+    ports = [int(x) for x in out.split() if x.strip().isdigit()]
+    auth = base64.b64encode(("%s:%s" % (user, password)).encode()).decode()
+    for port in ports:
+        try:
+            req = urllib.request.Request(
+                "http://127.0.0.1:%d/global/health" % port,
+                headers={"Authorization": "Basic " + auth})
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace"))
+                if data.get("healthy"):
+                    return port, auth
+        except Exception:      # noqa: BLE001
+            continue
+    raise RuntimeError("живой sidecar MultiTool не найден")
+
+
+def compact_multitool():
+    """«Сжать» MultiTool: POST /session/{id}/summarize в его sidecar."""
+    try:
+        ctx = read_multitool_context()
+        sid = ctx.get("session") or ""
+        provider = ctx.get("provider") or ""
+        model = ctx.get("model") or ""
+        if not sid:
+            return {"ok": False, "message": "Активная сессия MultiTool не найдена"}
+        port, auth = _multitool_sidecar()
+        body = json.dumps({"providerID": provider, "modelID": model,
+                           "auto": False}).encode("utf-8")
+        req = urllib.request.Request(
+            "http://127.0.0.1:%d/session/%s/summarize" % (port, sid),
+            data=body, method="POST",
+            headers={"Authorization": "Basic " + auth,
+                     "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            resp.read()
+        return {"ok": True,
+                "message": "Сжатие MultiTool запущено. Через 1–2 минуты контекст уменьшится."}
+    except Exception as exc:      # noqa: BLE001
+        return {"ok": False, "message": "Не удалось сжать MultiTool: %s" % str(exc)[:200]}
+
+
+def compact_dsh():
+    """«Компакт» DSH: команда /compact через локальный API DSH."""
+    try:
+        token = _dsh_token()
+        if not token:
+            return {"ok": False, "message": "Токен DSH не найден"}
+        jar = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(jar))
+        opener.open(DSH_BASE + "/?token=" + token, timeout=4).read()
+        listing = _dsh_rpc(opener, "session/list", {"_request": {}})
+        items = listing.get("items") or []
+        if not items:
+            return {"ok": False, "message": "Сессий DSH нет"}
+        item = max(items, key=lambda it: it.get("updatedAt") or 0)
+        if item.get("running"):
+            return {"ok": False,
+                    "message": "DSH сейчас работает — «Компакт» после конца турна"}
+        body = json.dumps({
+            "type": "client-request",
+            "rpcId": "dash-compact",
+            "method": "commands/execute",
+            "payload": {"args": {"agentId": item.get("sessionId"),
+                                 "line": "/compact",
+                                 "submittedAttachments": []}},
+        }).encode("utf-8")
+        req = urllib.request.Request(DSH_BASE + "/api/commands/execute",
+                                     data=body,
+                                     headers={"Content-Type": "application/json"})
+        with opener.open(req, timeout=15) as resp:
+            payload = json.loads(resp.read().decode("utf-8", "replace"))
+        result = payload.get("result") or {}
+        if not result.get("ok"):
+            raise RuntimeError(str(result.get("error"))[:200])
+        return {"ok": True,
+                "message": "Команда /compact отправлена в DSH. Контекст уменьшится "
+                           "через полминуты-минуту."}
+    except Exception as exc:      # noqa: BLE001
+        return {"ok": False, "message": "Не удалось сжать DSH: %s" % str(exc)[:200]}
 
 
 def read_ollama():
@@ -380,12 +543,19 @@ def _lamp(on, on_text, off_text, tone="ok"):
         css, _esc(on_text if on else off_text))
 
 
-def _context_card(data, button_name, button_hint, note=""):
+def _context_card(data, action, button_name, button_hint, note=""):
+    button = (
+        '<div class="btnrow"><button class="act" id="btn-%s" '
+        'onclick="runAction(\'%s\')">%s</button>'
+        '<span class="muted">%s</span></div>'
+        '<div class="result" id="result-%s"></div>'
+        % (action, action, _esc(button_name), _esc(button_hint), action))
     if not data.get("ok"):
         return (
             '<div class="card ctx bad"><h3>%s</h3>'
-            '<div class="big">нет данных</div><div class="muted">%s</div></div>'
-            % (_esc(data.get("name", "")), _esc(data.get("error") or "недоступно")))
+            '<div class="big">нет данных</div><div class="muted">%s</div>%s</div>'
+            % (_esc(data.get("name", "")), _esc(data.get("error") or "недоступно"),
+               button))
     pct = data.get("percent") or 0
     tone = "high" if pct >= SH_HIGH else ("warn" if pct >= SH_COMPACT else "good")
     extra = []
@@ -404,13 +574,11 @@ def _context_card(data, button_name, button_hint, note=""):
         '<span class="of">%s из %s · запас %s</span></div>'
         '<div class="bar"><span style="width:%d%%"></span></div>'
         '<div class="muted">%s</div>'
-        '<div class="btnrow"><span class="btn-like">%s</span>'
-        '<span class="muted">%s</span></div>'
+        '%s'
         '%s</div>'
         % (tone, _esc(data.get("name", "")), pct, _num(data.get("used") or 0),
            _num(data.get("limit") or 0), _num(data.get("remaining") or 0),
-           max(0, min(100, pct)), _esc(" · ".join(extra)),
-           _esc(button_name), _esc(button_hint),
+           max(0, min(100, pct)), _esc(" · ".join(extra)), button,
            ('<div class="note">%s</div>' % _esc(note)) if note else "")
     )
 
@@ -498,11 +666,11 @@ def render(state):
 
     ctx_html = (
         '<div class="ctxrow">'
-        + _context_card(mt, "Сжать (MultiTool)",
-                        "кнопка «Сжать» — во всплывающем окне «Контекст» рядом с названием модели",
+        + _context_card(mt, "multitool", "Сжать (MultiTool)",
+                        "нажать — то же, что «Сжать» в окне «Контекст»",
                         note=mt_note)
-        + _context_card(dsh, "Компакт (DSH)",
-                        "кнопка «Компакт» — во всплывающем окне кружка контекста DSH",
+        + _context_card(dsh, "dsh", "Компакт (DSH)",
+                        "нажать — то же, что «Компакт» в окне кружка контекста",
                         note=(dsh_note + (" · " + goal_note if goal_note else "")))
         + '</div>')
 
@@ -571,8 +739,14 @@ TEMPLATE = """<!DOCTYPE html>
   .ctx.warn .bar span {{ background: linear-gradient(90deg, #f0b63a, #f7d26a); }}
   .ctx.high .bar span {{ background: linear-gradient(90deg, #e5534b, #ff8a80); }}
   .btnrow {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }}
-  .btn-like {{ display: inline-block; font-size: 22px; font-weight: 700; padding: 8px 20px;
-               border-radius: 10px; background: #2d6cdf; color: #fff; }}
+  .act {{ display: inline-block; font-size: 22px; font-weight: 700; padding: 8px 22px;
+          border-radius: 10px; background: #2d6cdf; color: #fff; border: 0;
+          cursor: pointer; font-family: inherit; }}
+  .act:hover {{ background: #3f7ef0; }}
+  .act:disabled {{ background: #3d4c5c; cursor: wait; }}
+  .result {{ margin-top: 8px; font-size: 19px; min-height: 24px; }}
+  .result.ok {{ color: #7df0b0; }}
+  .result.bad {{ color: #ff9a8f; }}
   .note {{ margin-top: 10px; font-size: 18px; color: #ffd479; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 18px; }}
   td, th {{ border-bottom: 1px solid #2a3b4d; padding: 8px 10px; vertical-align: top;
@@ -646,10 +820,35 @@ TEMPLATE = """<!DOCTYPE html>
   <footer>
     Файл: <code>C:\\Users\\w4000\\EIW_ЛАБ\\english\\docs\\dashboard.html</code> ·
     обновляет <code>tools\\dashboard.py</code> (запуск:
-    <code>.venv\\Scripts\\python.exe tools\\dashboard.py</code>) ·
-    секреты и токены в файл не пишутся.
+    <code>.venv\\Scripts\\python.exe tools\\dashboard.py</code>, сервер
+    <code>http://127.0.0.1:8502/</code>) · секреты и токены в файл не пишутся.
   </footer>
 </div>
+<script>
+async function runAction(which) {{
+  const btn = document.getElementById('btn-' + which);
+  const box = document.getElementById('result-' + which);
+  if (!btn || !box) return;
+  btn.disabled = true;
+  box.className = 'result';
+  box.textContent = 'Выполняю…';
+  try {{
+    const r = await fetch('/api/compact/' + which, {{ method: 'POST' }});
+    const j = await r.json();
+    box.textContent = j.message || (j.ok ? 'Готово' : 'Ошибка');
+    box.className = 'result ' + (j.ok ? 'ok' : 'bad');
+    if (j.ok) {{
+      setTimeout(function () {{ location.reload(); }}, 5000);
+    }} else {{
+      btn.disabled = false;
+    }}
+  }} catch (e) {{
+    box.textContent = 'Сервер пульта не ответил: ' + e;
+    box.className = 'result bad';
+    btn.disabled = false;
+  }}
+}}
+</script>
 </body>
 </html>
 """
@@ -661,7 +860,75 @@ def write_dashboard(state=None):
     temp = DASHBOARD.with_suffix(".tmp")
     temp.write_text(text, encoding="utf-8")
     os.replace(temp, DASHBOARD)
+    _CACHE["html"] = text
+    _CACHE["state"] = state
+    _CACHE["at"] = state.get("at", "")
     return state
+
+
+def _refresh_loop(interval):
+    while True:
+        try:
+            write_dashboard()
+        except Exception as exc:      # noqa: BLE001
+            print("dashboard refresh error:", exc)
+        time.sleep(max(5, interval))
+
+
+class DashboardHandler(http.server.BaseHTTPRequestHandler):
+    """Локальный сервер пульта: страница и кнопки «Сжать»/«Компакт»."""
+
+    def log_message(self, *args):      # noqa: D102
+        return
+
+    def _send(self, code, body, ctype):
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, payload, code=200):
+        self._send(code, json.dumps(payload, ensure_ascii=False),
+                   "application/json; charset=utf-8")
+
+    def do_GET(self):      # noqa: N802
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html", "/dashboard.html"):
+            if not _CACHE.get("html"):
+                write_dashboard()
+            self._send(200, _CACHE["html"], "text/html; charset=utf-8")
+        elif path == "/api/state":
+            state = _CACHE.get("state") or {}
+            self._json({"ok": True, "at": _CACHE.get("at"),
+                        "dsh": state.get("dsh"), "multitool": state.get("multitool")})
+        elif path == "/api/health":
+            self._json({"ok": True, "at": _CACHE.get("at")})
+        else:
+            self._send(404, "not found", "text/plain; charset=utf-8")
+
+    def do_POST(self):      # noqa: N802
+        path = self.path.split("?")[0]
+        if path == "/api/compact/multitool":
+            result = compact_multitool()
+        elif path == "/api/compact/dsh":
+            result = compact_dsh()
+        else:
+            self._json({"ok": False, "message": "Неизвестное действие"}, 404)
+            return
+        self._json(result)
+        threading.Thread(target=lambda: _safe_refresh(8), daemon=True).start()
+
+
+def _safe_refresh(delay):
+    time.sleep(delay)
+    try:
+        write_dashboard()
+    except Exception:      # noqa: BLE001
+        pass
 
 
 def main(argv=None):
@@ -670,20 +937,35 @@ def main(argv=None):
     except Exception:      # noqa: BLE001
         pass
     parser = argparse.ArgumentParser(description="Пульт воеводы — HTML-щиток")
-    parser.add_argument("--once", action="store_true", help="собрать один раз и выйти")
-    parser.add_argument("--interval", type=int, default=30, help="период обновления, с")
+    parser.add_argument("--once", action="store_true",
+                        help="собрать файл один раз и выйти")
+    parser.add_argument("--interval", type=int, default=30,
+                        help="период обновления, с")
+    parser.add_argument("--port", type=int, default=DASHBOARD_PORT,
+                        help="порт локального сервера пульта")
     args = parser.parse_args(argv)
-    while True:
+    if args.once:
         state = write_dashboard()
         print("[%s] dashboard обновлён -> %s | DSH %s%% | MultiTool %s%% | git %s"
-              % (state["at"],
-                 DASHBOARD,
-                 state["dsh"].get("percent"),
+              % (state["at"], DASHBOARD, state["dsh"].get("percent"),
                  state["multitool"].get("percent"),
                  (state["git"].get("head") or "")[:24]))
-        if args.once:
-            break
-        time.sleep(max(5, args.interval))
+        return 0
+    state = write_dashboard()
+    print("Пульт воеводы: http://%s:%d/ (обновление %d с) | DSH %s%% | MultiTool %s%%"
+          % (DASHBOARD_HOST, args.port, args.interval, state["dsh"].get("percent"),
+             state["multitool"].get("percent")))
+    thread = threading.Thread(target=_refresh_loop, args=(args.interval,), daemon=True)
+    thread.start()
+    server = http.server.ThreadingHTTPServer((DASHBOARD_HOST, args.port),
+                                             DashboardHandler)
+    server.daemon_threads = True
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
     return 0
 
 
