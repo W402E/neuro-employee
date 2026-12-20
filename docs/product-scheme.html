@@ -84,10 +84,10 @@
 
   <!-- Спорные поля: VLM и человек -->
   <rect x="300" y="330" width="430" height="104" rx="10" class="plan"/>
-  <text class="t h" x="316" y="354">(ПЛАН) VLM-ПРОВЕРКА: qwen2.5vl:3b</text>
-  <text class="t small" x="316" y="376">вырез спорного поля + контекст (поле, документ, цифры/буквы)</text>
-  <text class="t small" x="316" y="396">модель даёт 2–3 варианта прочтения с вероятностью</text>
-  <text class="t small" x="316" y="416">сверка с Tesseract и арифметикой → метка «подтверждено / проверка»</text>
+  <text class="t h" x="316" y="354">VLM-ПРОВЕРКА: qwen2.5vl:3b (vision.py)</text>
+  <text class="t small" x="316" y="376">этапы 0–2 готовы: один вырез → Ollama, temperature 0, кэш</text>
+  <text class="t small" x="316" y="396">Tesseract + VLM + арифметика → метка «подтверждено / проверка»</text>
+  <text class="t small" x="316" y="416">в интерфейсе — план: варианты, контекст, подтверждение</text>
   <path d="M480,282 V306 H470 V326" class="arrow-dash"/>
   <text class="t small" x="488" y="302">conf &lt; 60 или пусто</text>
   <line x1="730" y1="382" x2="798" y2="382" class="arrow-dash"/>
@@ -184,15 +184,16 @@
   <rect x="790" y="992" width="360" height="46" rx="9" class="chip"/>
   <text class="t small" x="802" y="1012">Коды: верны в 26 из 30 · пропущено 4</text>
   <text class="t small" x="802" y="1030">ложных 1 · отказы 4 из 4</text>
-  <rect x="1165" y="992" width="345" height="46" rx="9" class="chip"/>
+  <rect x="1165" y="992" width="345" height="62" rx="9" class="chip"/>
   <text class="t small" x="1177" y="1012">Задержка: медиана 5,38 с · p95 12,50 с</text>
   <text class="t small" x="1177" y="1030">холодный/тёплый: 6,96 / 4,95 с (19.12)</text>
+  <text class="t small" x="1177" y="1048">VLM этап 0: 61,7 / 25,2 с · 5 из 5 фото</text>
 
   <!-- 5. Где что лежит -->
   <text class="t sec" x="40" y="1086">5. ГДЕ ЧТО ЛЕЖИТ (код продукта)</text>
   <rect x="40" y="1106" width="370" height="54" rx="9" class="chip"/>
-  <text class="t small" x="52" y="1126" font-weight="700">recognition.py · doc_fields.py · receipt.py</text>
-  <text class="t small" x="52" y="1144">codes.py · table_grid.py · doc_fields.py</text>
+  <text class="t small" x="52" y="1126" font-weight="700">recognition.py · vision.py · receipt.py</text>
+  <text class="t small" x="52" y="1144">doc_fields.py · codes.py · table_grid.py</text>
   <rect x="425" y="1106" width="370" height="54" rx="9" class="chip"/>
   <text class="t small" x="437" y="1126" font-weight="700">core.py · services/ · models/</text>
   <text class="t small" x="437" y="1144">поиск, ответ модели, документ, правила, акт, docgen</text>
@@ -203,7 +204,7 @@
   <text class="t small" x="1177" y="1126" font-weight="700">docs/metrics/ · docs/evidence/</text>
   <text class="t small" x="1177" y="1144">отчёты F1, замеры OCR/VLM, разметка, задержки</text>
   <rect x="40" y="1170" width="370" height="54" rx="9" class="chip"/>
-  <text class="t small" x="52" y="1190" font-weight="700">tests/ — 111 тестов · tests/corpus_local/ (вне git)</text>
+  <text class="t small" x="52" y="1190" font-weight="700">tests/ — 124 теста · tests/corpus_local/ (вне git)</text>
   <text class="t small" x="52" y="1208">личные фото пользователя — только локально</text>
   <rect x="425" y="1170" width="370" height="54" rx="9" class="chip"/>
   <text class="t small" x="437" y="1190" font-weight="700">tools/metrics.py · ocr_benchmark.py · vision_benchmark.py</text>
@@ -217,7 +218,7 @@
 
   <line x1="40" y1="1280" x2="1520" y2="1280" stroke="#d8e0ea" stroke-width="1"/>
   <text class="t small" x="40" y="1302">Лист 2 — внутренности дипломного продукта «Нейросотрудникѣ»; лист 1 (оркестрация и роли) — docs\orchestration-scheme.html.</text>
-  <text class="t small" x="40" y="1322">План (жёлтое): VLM-проверка полей, контекст и журнал подтверждений, «адвокат квитанции». Сейчас работает всё синее и зелёное.</text>
+  <text class="t small" x="40" y="1322">План (жёлтое): интерфейс VLM (контекст, варианты, ручное подтверждение) и «адвокат квитанции». vision.py (этапы 0–2) готов, в интерфейс пока не включён.</text>
   <text class="t small" x="40" y="1342">Обновлено 20.12.2026 · файл: C:\Users\w4000\EIW_ЛАБ\english\docs\product-scheme.html</text>
 </svg>
 </div>

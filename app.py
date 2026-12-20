@@ -2110,6 +2110,33 @@ def show_scheme():
         pass
 
 
+def show_extra_schemes():
+    """Два листа-схемы в конце карты сайта: оркестрация и внутри продукта."""
+    items = [
+        ("orchestration-scheme.html", "Лист 1 — оркестрация (HTML)",
+         "схема-оркестрация.html"),
+        ("product-scheme.html", "Лист 2 — внутри продукта (HTML)",
+         "схема-продукт.html"),
+    ]
+    have = []
+    for name, label, file_name in items:
+        path_2 = os.path.join(app_root(), "docs", name)
+        if os.path.exists(path_2):
+            have.append((path_2, label, file_name))
+    if not have:
+        return
+    st.markdown("### Схемы работы: два листа")
+    st.caption("Нажмите кнопку — файл HTML скачается; откройте его в браузере "
+               "двойным щелчком. Лист 1 — оркестрация, лист 2 — внутри продукта.")
+    cols_2 = st.columns(len(have))
+    for place, (path_2, label, file_name) in enumerate(have):
+        with cols_2[place]:
+            with open(path_2, "rb") as handle:
+                st.download_button(label, handle.read(), file_name=file_name,
+                                   mime="text/html",
+                                   key="extra_scheme_%d" % place)
+
+
 def page_map():
     """Карта сайта: большая горизонтальная карта в нижней части страницы."""
     st.subheader("Карта сайта — 14 страниц")
@@ -2119,6 +2146,7 @@ def page_map():
         try:
             st.markdown(build(), unsafe_allow_html=True)
             show_scheme()
+            show_extra_schemes()
             return
         except Exception:      # noqa: BLE001 — модуль карты старой версии
             pass
@@ -2126,10 +2154,12 @@ def page_map():
     if not show_tree(size_2="tall", fallback_prefix="map_page", columns_2=4, big=True):
         st.markdown("**Карта недоступна — те же страницы кнопками**")
         show_scheme()
+        show_extra_schemes()
         return
     st.markdown("**Если ссылки не открываются — те же страницы кнопками**")
     map_buttons(columns=4, prefix="map_page_k")
     show_scheme()
+    show_extra_schemes()
 
 
 def metal_background():
