@@ -6,13 +6,14 @@ import recognition
 
 def test_limits_are_set():
     assert limits.MAX_PAGES == 30
-    assert limits.MAX_RENDER_DPI == 200
+    assert limits.MAX_RENDER_DPI == 300
     assert limits.OCR_TIMEOUT_SECONDS == 120
+    assert limits.TARGET_PIXELS == 3508
 
 
 def test_render_factor_respects_dpi_limit():
     assert limits.render_factor(1000) <= limits.MAX_RENDER_DPI / 72.0 + 1e-9
-    assert limits.render_factor(10000) <= 0.2 + 1e-9
+    assert limits.render_factor(10000) <= limits.TARGET_PIXELS / 10000 + 1e-9
     assert limits.render_factor(0) > 0
 
 

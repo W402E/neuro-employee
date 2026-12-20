@@ -1,0 +1,11 @@
+Корпус: C:\Users\w4000\EIW_ЛАБ\english\tests\corpus
+Документов: 34
+  damaged      2
+  incomplete   3
+  pdf_text     10
+  photo        6
+  qr           3
+  scan         8
+  wrong_type   2
+
+Корпус в порядке: состав совпадает, похожих на ПДн последовательностей не найдено.

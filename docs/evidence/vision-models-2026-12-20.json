@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-20T14:02:18",
+  "models": [
+    "qwen3-vl:2b",
+    "qwen2.5vl:3b"
+  ],
+  "images": 2,
+  "prompt": "Это фото документа. Ответь по-русски, кратко, до 12 строк: 1) что это за документ; 2) если есть таблица — назови столбцы и 3–5 строк с цифрами; 3) если есть рукописные цифры — назови их отдельно. Не пиши фамилии, адреса и длинные номера. Если не видно — скажи «не видно».",
+  "prompt_qwen3_vl": "Это фото документа. Ответь по-русски, кратко, до 12 строк: 1) что это за документ; 2) если есть таблица — назови столбцы и 3–5 строк с цифрами; 3) если есть рукописные цифры — назови их отдельно. Не пиши фамилии, адреса и длинные номера. Если не видно — скажи «не видно». /no_think",
+  "results": [
+    {
+      "status": "ok",
+      "seconds": 107.76249380002264,
+      "answer_source": "thinking",
+      "characters": 1137,
+      "digits": 121,
+      "lines": 5,
+      "thinking_characters": 1137,
+      "model": "qwen3-vl:2b",
+      "photo": "local_photo_01"
+    },
+    {
+      "status": "ok",
+      "seconds": 60.8266588000115,
+      "answer_source": "thinking",
+      "characters": 1264,
+      "digits": 47,
+      "lines": 6,
+      "thinking_characters": 1264,
+      "model": "qwen3-vl:2b",
+      "photo": "local_photo_02"
+    },
+    {
+      "status": "ok",
+      "seconds": 152.28410369995981,
+      "answer_source": "content",
+      "characters": 1007,
+      "digits": 2,
+      "lines": 63,
+      "thinking_characters": 0,
+      "model": "qwen2.5vl:3b",
+      "photo": "local_photo_01"
+    },
+    {
+      "status": "ok",
+      "seconds": 159.29677940008696,
+      "answer_source": "content",
+      "characters": 1052,
+      "digits": 2,
+      "lines": 86,
+      "thinking_characters": 0,
+      "model": "qwen2.5vl:3b",
+      "photo": "local_photo_02"
+    }
+  ]
+}

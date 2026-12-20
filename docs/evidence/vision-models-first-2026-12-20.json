@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-20T13:51:45",
+  "models": [
+    "qwen3-vl:2b",
+    "qwen2.5vl:3b"
+  ],
+  "images": 2,
+  "prompt": "Это фото документа. Ответь по-русски, кратко, до 12 строк: 1) что это за документ; 2) если есть таблица — назови столбцы и 3–5 строк с цифрами; 3) если есть рукописные цифры — назови их отдельно. Не пиши фамилии, адреса и длинные номера. Если не видно — скажи «не видно».",
+  "results": [
+    {
+      "status": "ok",
+      "seconds": 79.48236799996812,
+      "answer_source": "thinking",
+      "characters": 507,
+      "digits": 10,
+      "lines": 4,
+      "thinking_characters": 507,
+      "model": "qwen3-vl:2b",
+      "photo": "local_photo_01"
+    },
+    {
+      "status": "ok",
+      "seconds": 18.335914900060743,
+      "answer_source": "thinking",
+      "characters": 515,
+      "digits": 0,
+      "lines": 3,
+      "thinking_characters": 515,
+      "model": "qwen3-vl:2b",
+      "photo": "local_photo_02"
+    },
+    {
+      "status": "ok",
+      "seconds": 106.45099190005567,
+      "answer_source": "content",
+      "characters": 347,
+      "digits": 2,
+      "lines": 19,
+      "thinking_characters": 0,
+      "model": "qwen2.5vl:3b",
+      "photo": "local_photo_01"
+    },
+    {
+      "status": "ok",
+      "seconds": 28.494307899964042,
+      "answer_source": "content",
+      "characters": 385,
+      "digits": 2,
+      "lines": 21,
+      "thinking_characters": 0,
+      "model": "qwen2.5vl:3b",
+      "photo": "local_photo_02"
+    }
+  ]
+}

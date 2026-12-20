@@ -9,5 +9,6 @@ _cmd_*.txt
 _scratch/
 tests/corpus_local/
 .venv/
+.tools/
 .pytest_cache/
 .ruff_cache/

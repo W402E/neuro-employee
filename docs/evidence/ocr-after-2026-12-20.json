@@ -1,0 +1,798 @@
+{
+  "date": "2026-12-20T13:39:39",
+  "tesseract": {
+    "path": "C:\\Users\\w4000\\EIW_ЛАБ\\english\\.tools\\tesseract-5.5.6\\tesseract.exe",
+    "version": "tesseract v5.5.6.20261219"
+  },
+  "corpus": "C:\\Users\\w4000\\EIW_ЛАБ\\english\\tests\\corpus",
+  "documents": [
+    {
+      "doc_id": "scan_300_01",
+      "group": "scan",
+      "seconds": 1.4422632000641897,
+      "angle": 0,
+      "characters": 227,
+      "cer": 0.01762114537444934,
+      "wer": 0.08823529411764706,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_300_02",
+      "group": "scan",
+      "seconds": 3.7906595000531524,
+      "angle": 0,
+      "characters": 223,
+      "cer": 0.017937219730941704,
+      "wer": 0.09375,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_300_03",
+      "group": "scan",
+      "seconds": 1.3558706999756396,
+      "angle": 0,
+      "characters": 231,
+      "cer": 0.004329004329004329,
+      "wer": 0.06060606060606061,
+      "fields": {
+        "recipient": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_300_04",
+      "group": "scan",
+      "seconds": 3.6697131000692025,
+      "angle": 0,
+      "characters": 229,
+      "cer": 0.021834061135371178,
+      "wer": 0.15625,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_150_05",
+      "group": "scan",
+      "seconds": 1.391967699979432,
+      "angle": 0,
+      "characters": 230,
+      "cer": 0.013043478260869565,
+      "wer": 0.029411764705882353,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_150_06",
+      "group": "scan",
+      "seconds": 3.6987369999988005,
+      "angle": 0,
+      "characters": 224,
+      "cer": 0.017857142857142856,
+      "wer": 0.09375,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_150_07",
+      "group": "scan",
+      "seconds": 1.389422299922444,
+      "angle": 0,
+      "characters": 234,
+      "cer": 0.0,
+      "wer": 0.0,
+      "fields": {
+        "recipient": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "scan_150_08",
+      "group": "scan",
+      "seconds": 3.791337199974805,
+      "angle": 0,
+      "characters": 229,
+      "cer": 0.017467248908296942,
+      "wer": 0.09090909090909091,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_01",
+      "group": "photo",
+      "seconds": 1.1808344000019133,
+      "angle": 0,
+      "characters": 230,
+      "cer": 0.034782608695652174,
+      "wer": 0.08823529411764706,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_02",
+      "group": "photo",
+      "seconds": 1.1868047000607476,
+      "angle": 0,
+      "characters": 224,
+      "cer": 0.017857142857142856,
+      "wer": 0.09375,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_03",
+      "group": "photo",
+      "seconds": 1.4203520000446588,
+      "angle": 0,
+      "characters": 234,
+      "cer": 0.008547008547008548,
+      "wer": 0.029411764705882353,
+      "fields": {
+        "recipient": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 1
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_04",
+      "group": "photo",
+      "seconds": 1.3413675000192598,
+      "angle": 0,
+      "characters": 229,
+      "cer": 0.017467248908296942,
+      "wer": 0.06060606060606061,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_05",
+      "group": "photo",
+      "seconds": 1.1736099000554532,
+      "angle": 0,
+      "characters": 230,
+      "cer": 0.021739130434782608,
+      "wer": 0.058823529411764705,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    {
+      "doc_id": "photo_06",
+      "group": "photo",
+      "seconds": 1.3478821000317112,
+      "angle": 0,
+      "characters": 223,
+      "cer": 0.02242152466367713,
+      "wer": 0.0625,
+      "fields": {
+        "recipient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "inn": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "kpp": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "account": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "total": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "period": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        "address": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "scan": {
+      "documents": 8,
+      "cer": 0.013683634373289545,
+      "wer": 0.07575757575757576,
+      "characters": 1827,
+      "fields": {
+        "micro": [
+          1.0,
+          0.875,
+          0.9333333333333333
+        ],
+        "macro": [
+          1.0,
+          0.875,
+          0.9047619047619048
+        ],
+        "counts": [
+          49,
+          0,
+          7
+        ],
+        "per_field": {
+          "recipient": [
+            1.0,
+            0.25,
+            0.4
+          ],
+          "inn": [
+            1.0,
+            0.875,
+            0.9333333333333333
+          ],
+          "kpp": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "account": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "total": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "period": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "address": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "seconds_total": 20.529970700037666,
+      "seconds_median": 2.555988150066696
+    },
+    "photo": {
+      "documents": 6,
+      "cer": 0.020437956204379562,
+      "wer": 0.06532663316582915,
+      "characters": 1370,
+      "fields": {
+        "micro": [
+          0.96875,
+          0.7380952380952381,
+          0.8378378378378379
+        ],
+        "macro": [
+          0.9714285714285714,
+          0.7380952380952381,
+          0.8018552875695732
+        ],
+        "counts": [
+          31,
+          1,
+          11
+        ],
+        "per_field": {
+          "recipient": [
+            1.0,
+            0.16666666666666666,
+            0.2857142857142857
+          ],
+          "inn": [
+            1.0,
+            0.6666666666666666,
+            0.8
+          ],
+          "kpp": [
+            0.8,
+            0.6666666666666666,
+            0.7272727272727272
+          ],
+          "account": [
+            1.0,
+            0.6666666666666666,
+            0.8
+          ],
+          "total": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "period": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "address": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "seconds_total": 7.650850600213744,
+      "seconds_median": 1.2640861000400037
+    }
+  },
+  "local_photos": [
+    {
+      "photo": "local_photo_01",
+      "seconds": 3.782656900002621,
+      "angle": 180,
+      "characters": 463,
+      "digits": 54,
+      "lines": 12
+    },
+    {
+      "photo": "local_photo_02",
+      "seconds": 12.875554200029,
+      "angle": 0,
+      "characters": 4130,
+      "digits": 217,
+      "lines": 46
+    }
+  ]
+}

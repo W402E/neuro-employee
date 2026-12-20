@@ -319,7 +319,7 @@ def to_markdown(report, status="измерено"):
         "`docs/metrics/annotation-guide.md` (раздел 9).",
         "",
     ]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def template_markdown():
