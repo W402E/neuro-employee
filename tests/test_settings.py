@@ -23,6 +23,8 @@ def test_defaults_without_environment(monkeypatch):
     assert settings.ollama_text_model() == "qwen2.5:3b"
     assert settings.ollama_vector_model() == "bge-m3"
     assert settings.tesseract_path().endswith("tesseract.exe")
+    assert settings.vision_enabled() is True
+    assert settings.vision_model() == "qwen2.5vl:3b"
     assert settings.max_upload_mb() == 50
     assert Path(settings.data_dir()).name == "data"
     assert Path(settings.temp_dir()).is_dir()
@@ -34,6 +36,8 @@ def test_environment_overrides_defaults(monkeypatch):
     monkeypatch.setenv("OLLAMA_TEXT_MODEL", "test-text-model")
     monkeypatch.setenv("OLLAMA_VECTOR_MODEL", "test-vector-model")
     monkeypatch.setenv("TESSERACT_PATH", r"D:\Tesseract\tesseract.exe")
+    monkeypatch.setenv("ENABLE_VISION", "0")
+    monkeypatch.setenv("VISION_MODEL", "test-vision-model")
     monkeypatch.setenv("MAX_UPLOAD_MB", "77")
     monkeypatch.setenv("DATA_DIR", r"D:\data")
     monkeypatch.setenv("TEMP_DIR", str(Path.cwd()))
@@ -43,6 +47,8 @@ def test_environment_overrides_defaults(monkeypatch):
     assert settings.ollama_text_model() == "test-text-model"
     assert settings.ollama_vector_model() == "test-vector-model"
     assert settings.tesseract_path() == r"D:\Tesseract\tesseract.exe"
+    assert settings.vision_enabled() is False
+    assert settings.vision_model() == "test-vision-model"
     assert settings.max_upload_mb() == 77
     assert settings.data_dir() == r"D:\data"
     assert settings.temp_dir() == str(Path.cwd())

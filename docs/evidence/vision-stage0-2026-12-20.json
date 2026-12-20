@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-20T16:44:41",
+  "model": "qwen2.5vl:3b",
+  "calls": 10,
+  "cold_seconds": [
+    61.70930099999532
+  ],
+  "warm_seconds": [
+    21.35481309995521,
+    49.89017259993125,
+    19.17694599996321,
+    58.307427300023846,
+    22.298001499962993,
+    59.29899410007056,
+    25.19984369992744,
+    54.55957080004737,
+    22.840332800056785
+  ],
+  "warm_median": 25.19984369992744,
+  "photos": [
+    {
+      "photo": "local_photo_02",
+      "seconds": [
+        61.70930099999532,
+        21.35481309995521
+      ],
+      "lines": [
+        21,
+        21
+      ],
+      "numbers": [
+        20,
+        20
+      ],
+      "repeat_match": true,
+      "repeated_numbers": 8,
+      "union_numbers": 8,
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "photo": "local_photo_03",
+      "seconds": [
+        49.89017259993125,
+        19.17694599996321
+      ],
+      "lines": [
+        7,
+        7
+      ],
+      "numbers": [
+        18,
+        18
+      ],
+      "repeat_match": true,
+      "repeated_numbers": 12,
+      "union_numbers": 12,
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "photo": "local_photo_04",
+      "seconds": [
+        58.307427300023846,
+        22.298001499962993
+      ],
+      "lines": [
+        26,
+        26
+      ],
+      "numbers": [
+        26,
+        26
+      ],
+      "repeat_match": true,
+      "repeated_numbers": 3,
+      "union_numbers": 3,
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "photo": "local_photo_05",
+      "seconds": [
+        59.29899410007056,
+        25.19984369992744
+      ],
+      "lines": [
+        32,
+        32
+      ],
+      "numbers": [
+        31,
+        31
+      ],
+      "repeat_match": true,
+      "repeated_numbers": 2,
+      "union_numbers": 2,
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "photo": "local_photo_06",
+      "seconds": [
+        54.55957080004737,
+        22.840332800056785
+      ],
+      "lines": [
+        19,
+        19
+      ],
+      "numbers": [
+        28,
+        28
+      ],
+      "repeat_match": true,
+      "repeated_numbers": 24,
+      "union_numbers": 24,
+      "statuses": [
+        "ok",
+        "ok"
+      ]
+    }
+  ],
+  "selection_calls": 10,
+  "accuracy": null,
+  "accuracy_note": "эталона для рукописных цифр нет; считана повторяемость"
+}

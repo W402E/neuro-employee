@@ -19,6 +19,8 @@ ENV_NAMES = (
     "DATA_DIR",
     "TEMP_DIR",
     "LOG_LEVEL",
+    "ENABLE_VISION",
+    "VISION_MODEL",
 )
 
 
@@ -37,6 +39,15 @@ def ollama_text_model():
 
 def ollama_vector_model():
     return _env("OLLAMA_VECTOR_MODEL", "bge-m3")
+
+
+def vision_enabled():
+    value = _env("ENABLE_VISION", "1").strip().lower()
+    return value not in ("0", "false", "no", "off", "нет")
+
+
+def vision_model():
+    return _env("VISION_MODEL", "qwen2.5vl:3b")
 
 
 def tesseract_path():

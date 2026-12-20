@@ -42,6 +42,7 @@ receipt.py       чтение квитанции и проверка её ари
 table_grid.py    таблица на изображении: сетка по линиям, клетки, текст
 doc_fields.py    поля документа: без служебных блоков, с проверкой кодов (экран «Документ»)
 recognition.py   текст с фото и скана (Tesseract, 4 поворота, OSD, 300 dpi)
+vision.py        видящий модуль на локальной Ollama (этапы 0–2)
 codes.py         QR, штрих-коды, сверка кодов по классификаторам
 glossary.py      библиотека сокращений с вариантами значений
 layout_editor.py редактор раскладки
@@ -114,6 +115,12 @@ ollama pull bge-m3
 поля, поиск по базе, коды, бланки, расчёт — всё на месте; формулировку ответа модели
 заменяет понятное сообщение.
 
+Видящий модуль `vision.py` (этапы 0–2) использует ту же локальную Ollama и модель
+`qwen2.5vl:3b`; вызов — одна вырезанная картинка, `temperature=0`. Первый (холодный)
+вызов ждёт 180 с, последующие — 90 с; `keep_alive` — `10m`; есть прогрев `warm_up()`.
+Без Ollama модуль тихо выключен. Включается `ENABLE_VISION=1` / `ENABLE_VISION=0`,
+модель задаётся `VISION_MODEL`.
+
 **Tesseract 5 (распознавание фото), по желанию.** Приложение сначала ищет локальную
 сборку `.tools\tesseract-5.5.6\tesseract.exe` (её можно положить в проект, вне git),
 затем `C:\Program Files\Tesseract-OCR\tesseract.exe` и `tesseract` в PATH. Путь можно
@@ -130,9 +137,9 @@ ollama pull bge-m3
 кнопка «Показать пример» показывает встроенный пример акта, как раньше.
 
 **Настройки.** Переменные окружения описаны в `.env.example`: `OLLAMA_URL`,
-`OLLAMA_TEXT_MODEL`, `OLLAMA_VECTOR_MODEL`, `TESSERACT_PATH`, `MAX_UPLOAD_MB`,
-`DATA_DIR`, `TEMP_DIR`, `LOG_LEVEL`, `NEURO_DEMO`. Приоритет: переменная окружения →
-значение по умолчанию.
+`OLLAMA_TEXT_MODEL`, `OLLAMA_VECTOR_MODEL`, `TESSERACT_PATH`, `ENABLE_VISION`,
+`VISION_MODEL`, `MAX_UPLOAD_MB`, `DATA_DIR`, `TEMP_DIR`, `LOG_LEVEL`, `NEURO_DEMO`.
+Приоритет: переменная окружения → значение по умолчанию.
 Сам файл `.env` приложение не читает — задавайте переменные в Windows/PowerShell или
 скопируйте значения оттуда вручную. На точные версии окружения есть `requirements.lock`
 (собран на Python 3.12.5 / Windows 15.12.2026).
