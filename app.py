@@ -37,6 +37,7 @@ import glossary            # noqa: E402
 import laws                # noqa: E402
 import reader                # noqa: E402
 import receipt             # noqa: E402
+import receipt_advocate   # noqa: E402
 import schema              # noqa: E402
 import sitemap             # noqa: E402
 import title_page            # noqa: E402
@@ -1731,13 +1732,7 @@ def page_owner():
     with tabs_2[0]:
         page_calc(short=True, prefix="owner")
     with tabs_2[1]:
-        st.markdown("**Сверка квитанции** — здесь будет сравнение расчёта с пришедшей бумагой.")
-        st.markdown("* нужно **фото или файл квитанции** — поля прочитаем тем же правилом, "
-                    "что и в акте (услуга, сумма, период);\n"
-                    "* по каждой услуге покажем: по расчёту · в квитанции · разница в рублях;\n"
-                    "* расхождение объясним по закону, с номером пункта.")
-        st.info("Пока квитанции нет, раздел ждёт образца. Словами его не заполнить — "
-                "нужен настоящий файл или фото.")
+        page_receipt_advocate()
     with tabs_2[2]:
         page_claim()
     with st.expander("План развития"):
@@ -1746,6 +1741,50 @@ def page_owner():
                     "* считать перерасчёт за некачественную услугу по приложению № 1 "
                     "(в базе уже есть пункты 14 и 15);\n"
                     "* вести историю начислений по месяцам.")
+
+
+def page_receipt_advocate():
+    """Сверка квитанций: разбор из «Документа» → таблица-образец и категории."""
+    st.markdown("**Сверка квитанций** — берёт разбор из раздела «Документ».")
+    st.caption("Квитанция из «Документа» → строки, категории, объём × тариф и сумма.")
+    if st.button("Сверка квитанций", key="owner_receipt_check"):
+        st.session_state["owner_receipt_requested"] = True
+        st.session_state["owner_manual_rows"] = []
+        st.session_state.pop("owner_manual_doc", None)
+    if not st.session_state.get("owner_receipt_requested"):
+        st.info("Сначала разберите квитанцию в разделе «Документ», затем нажмите кнопку.")
+        return
+
+    docs = st.session_state.get("doc_tray", [])
+    active = doc_tray.active_doc(docs, st.session_state.get("doc_active"))
+    if active is None:
+        st.info("Квитанция не найдена. Откройте «Документ», загрузите фото или PDF "
+                "квитанции и вернитесь сюда.")
+        return
+
+    text_2 = str((active.get("result") or {}).get("text") or "")
+    field_2 = receipt.parse_receipt(text_2)
+    manual = st.session_state.setdefault("owner_manual_rows", [])
+    if st.session_state.get("owner_manual_doc") != active.get("id"):
+        manual.clear()
+        st.session_state["owner_manual_doc"] = active.get("id")
+    result_2 = receipt_advocate.analyze(text_2, field=field_2, manual_rows=manual)
+    st.caption("Источник: раздел «Документ». Числа считает код, не модель.")
+    st.markdown(receipt_advocate.render_html(result_2), unsafe_allow_html=True)
+
+    with st.expander("Рукописная дописка (этап «а» — вручную)"):
+        st.caption("В этапе «а» строку вписывает человек; она помечается «ручная строка». "
+                   "Автопрочтение — следующий шаг 7.6.")
+        manual_name_2 = st.text_input("Что написано от руки", key="owner_manual_name")
+        manual_amount_2 = st.number_input("Сумма, ₽", min_value=0.0, step=0.01,
+                                          format="%.2f", key="owner_manual_amount")
+        if st.button("Добавить рукописную строку", key="owner_manual_add"):
+            try:
+                manual.append(receipt_advocate.manual_row(manual_name_2, manual_amount_2))
+            except ValueError as problem:
+                st.warning(str(problem))
+            else:
+                st.rerun()
 
 
 def page_calc(short=False, prefix="calc"):
