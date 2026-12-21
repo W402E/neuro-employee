@@ -51,6 +51,15 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert "✥" in text
     assert "+ поле" in text and "+ строка" in text
     assert "Удалить" in text
+    assert text.count('class="save-sheet"') == 1
+    assert text.count('class="finish-sheet"') == 1
+    assert text.count('class="fix-sheet"') == 1
+    assert "Загрузить прогресс" in text
+    assert "Лист завершён" in text and "Исправить" in text
+    assert "localStorage" in text and "beforeunload" in text
+    assert "vision-reference-progress.json" in text
+    assert "vision-reference-done-" in text
+    assert "save-sheet" in text and "save-state" in text and "notice" in text
     assert "Сохранить JSON" in text and "Скачать CSV" in text
     assert "vision-reference-filled.json" in text
     assert "vision-reference-filled.csv" in text
@@ -60,6 +69,27 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert "«не видно»" in text
     assert "ПДн не вписывайте" in text
     assert "vision-stage0" not in text and "round1" not in text
+
+
+def test_v3_save_restore_and_finish_handlers(tmp_path):
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)])
+    text = target.read_text(encoding="utf-8")
+    assert "localStorage.setItem" in text
+    assert "localStorage.getItem" in text
+    assert "beforeunload" in text
+    assert "scheduleAutosave" in text
+    assert "saveSheet" in text
+    assert "finishSheet" in text
+    assert "fixSheet" in text
+    assert "loadProgressFile" in text
+    assert "status: 'done'" in text
+    assert "date: date" in text
+    assert "vision-reference-done-" in text
+    assert "vision-reference-progress.json" in text
+    assert "Восстановлено из сохранения" in text
+    assert "Исправить" in text
 
 
 def test_html_form_can_render_initial_rows(tmp_path):

@@ -119,6 +119,72 @@ def test_apply_writes_rect_and_orientation(tmp_path):
     assert rows[1]["rect"] == '{"x":0.2,"y":0.1,"w":0.4,"h":0.3}'
 
 
+def _done(path, photo, rows):
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["photo"] = photo
+        item["status"] = "done"
+        item["date"] = "2026-12-21T10:00:00+03:00"
+        items.append(item)
+    path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_apply_reads_done_folder_and_is_idempotent(tmp_path):
+    form = _form(tmp_path)
+    raw = tmp_path / "raw"
+    _raw(raw, "photo_02", ["1. 10\n2. 20", "1. 10\n2. 20"])
+    _raw(raw, "photo_03", ["1. 30", "1. 30"])
+    done = tmp_path / "vision-reference-done"
+    done.mkdir()
+    _done(done / "vision-reference-done-photo_02.json", "photo_02", [
+        {"field": "сумма", "value": "10 000", "note": "",
+         "rect": {"x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4}, "orientation": 90},
+        {"field": "итог", "value": "20 000", "note": "",
+         "rect": {"x": 0.2, "y": 0.1, "w": 0.4, "h": 0.3}, "orientation": 90},
+    ])
+    _done(done / "vision-reference-done-photo_03.json", "photo_03", [
+        {"field": "показание", "value": "30 000", "note": "",
+         "rect": {"x": 0.3, "y": 0.3, "w": 0.2, "h": 0.2}, "orientation": 0},
+    ])
+    report = tmp_path / "accuracy.md"
+    first = apply_reference(done, form_path=form, raw_dir=raw, report_path=report)
+    assert first["status"] == "ok"
+    assert first["fill"]["filled"] == 3
+    rows = read_reference_rows(form)
+    assert len([row for row in rows if row["photo"] == "photo_02" and row["field"]]) == 2
+    assert len([row for row in rows if row["photo"] == "photo_03" and row["field"]]) == 1
+    second = apply_reference(done, form_path=form, raw_dir=raw, report_path=report)
+    assert second["status"] == "ok"
+    assert second["fill"]["filled"] == 3
+    rows = read_reference_rows(form)
+    assert len([row for row in rows if row["photo"] == "photo_02" and row["field"]]) == 2
+    assert len([row for row in rows if row["photo"] == "photo_03" and row["field"]]) == 1
+
+
+def test_apply_reads_separate_done_files(tmp_path):
+    form = _form(tmp_path)
+    raw = tmp_path / "raw"
+    _raw(raw, "photo_02", ["1. 10", "1. 10"])
+    first_file = _done(tmp_path / "first.json", "photo_02", [
+        {"field": "сумма", "value": "10", "note": "",
+         "rect": {"x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}, "orientation": 0},
+    ])
+    second_file = _done(tmp_path / "second.json", "photo_03", [
+        {"field": "показание", "value": "20", "note": "",
+         "rect": {"x": 0.2, "y": 0.2, "w": 0.3, "h": 0.3}, "orientation": 90},
+    ])
+    report = tmp_path / "accuracy.md"
+    result = apply_reference([first_file, second_file], form_path=form,
+                             raw_dir=raw, report_path=report)
+    assert result["status"] == "ok"
+    assert result["fill"]["filled"] == 2
+    rows = read_reference_rows(form)
+    assert len([row for row in rows if row["photo"] == "photo_02" and row["field"]]) == 1
+    assert len([row for row in rows if row["photo"] == "photo_03" and row["field"]]) == 1
+
+
 def test_apply_keeps_duplicate_fields_in_order(tmp_path):
     form = _form(tmp_path)
     items = [

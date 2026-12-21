@@ -26,13 +26,25 @@ PHOTO_NUMBERS = (2, 3, 4, 5, 6)
 INITIAL_ROWS = 0
 MAX_WIDTH = 1400
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-TITLE = "Эталон полей и цифр — 5 фото"
+TITLE = "Эталон полей и цифр — 5 фото (v3)"
 DEFAULT_RECT = {"x": 0.05, "y": 0.05, "w": 0.35, "h": 0.15}
 CORNERS = ("nw", "ne", "sw", "se")
 
 CSS = """
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.notice { padding: 9px 14px; margin: 8px 0; border-radius: 9px; border-left: 4px solid #2e7d32;
+  background: #eef8ef; color: #1f4f22; }
+.notice.warn { border-left-color: #b86b00; background: #fff4e6; color: #6b3c00; }
+.notice:empty { display: none; }
+.save-state { color: #42566a; font-size: 15px; }
+.sheet-status { display: inline-block; padding: 2px 9px; border-radius: 10px;
+  background: #e8eef5; color: #31475c; font-size: 14px; font-weight: 600; }
+.photo-card.done .sheet-status { background: #e4f2e6; color: #245b2b; }
+.photo-card.done input { background: #f1f4f7; color: #566575; }
+.save-help { margin: 8px 0 0; color: #4b5b6b; font-size: 14px; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
 body {
   margin: 0; padding: 18px; background: #f5f7fa; color: #17212b;
   font-family: "Segoe UI", Arial, sans-serif; font-size: 18px; line-height: 1.45;
@@ -112,7 +124,12 @@ JS = r"""
   const DEFAULT_RECT = {x: 0.05, y: 0.05, w: 0.35, h: 0.15};
   const MIN_SIZE = 0.005;
   const HANDLE_RADIUS = 7;
+  const STORAGE_KEY = 'vision-reference-form-v3';
+  const PROGRESS_FILE = 'vision-reference-progress.json';
+  const DONE_PREFIX = 'vision-reference-done-';
   let drag = null;
+  let dirty = false;
+  let autosaveTimer = null;
 
   function clamp(value, low, high) {
     return Math.max(low, Math.min(high, value));
@@ -145,6 +162,285 @@ JS = r"""
     if (!rect) return '—';
     return 'x=' + rect.x.toFixed(4) + '; y=' + rect.y.toFixed(4) +
       '; w=' + rect.w.toFixed(4) + '; h=' + rect.h.toFixed(4);
+  }
+
+  function sectionRows(section, includeEmpty) {
+    const orientation = Number(section.dataset.orientation || 0);
+    const out = [];
+    section.querySelectorAll('tbody tr').forEach(function (row) {
+      const field = row.querySelector('.field').value.trim();
+      const value = row.querySelector('.value').value.trim();
+      const note = row.querySelector('.note').value.trim();
+      if (!includeEmpty && !field && !value && !note) return;
+      out.push({
+        photo: section.dataset.photo,
+        field: field,
+        value: value,
+        note: note,
+        rect: roundRect(row._rect || section._draft || DEFAULT_RECT),
+        orientation: orientation
+      });
+    });
+    return out;
+  }
+
+  function sectionState(section) {
+    const status = section.dataset.status === 'done' ? 'done' : 'in_progress';
+    return {
+      orientation: Number(section.dataset.orientation || 0),
+      draft: roundRect(section._draft || DEFAULT_RECT),
+      status: status,
+      doneAt: section.dataset.doneAt || '',
+      rows: sectionRows(section, true)
+    };
+  }
+
+  function progressState() {
+    const sheets = {};
+    document.querySelectorAll('section.photo-card').forEach(function (section) {
+      sheets[section.dataset.photo] = sectionState(section);
+    });
+    return {
+      version: 3,
+      kind: 'vision-reference-progress',
+      savedAt: new Date().toISOString(),
+      sheets: sheets
+    };
+  }
+
+  function updateSaveState(text) {
+    const node = document.getElementById('save-state');
+    if (node) node.textContent = text;
+  }
+
+  function notify(text, kind) {
+    const node = document.getElementById('notice');
+    if (!node) return;
+    node.textContent = text;
+    node.className = 'notice' + (kind === 'warn' ? ' warn' : '');
+    node.hidden = !text;
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressState()));
+      dirty = false;
+      updateSaveState('Сохранено в браузере: ' + new Date().toLocaleTimeString());
+      return true;
+    } catch (error) {
+      dirty = true;
+      updateSaveState('Автосохранение в браузере недоступно. Нажмите «Сохранить» на листе.');
+      return false;
+    }
+  }
+
+  function scheduleAutosave() {
+    dirty = true;
+    if (autosaveTimer) clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(function () {
+      autosaveTimer = null;
+      saveLocal();
+    }, 250);
+  }
+
+  function flushAutosave() {
+    if (autosaveTimer) {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+    }
+    if (dirty) saveLocal();
+  }
+
+  function downloadProgress() {
+    download(PROGRESS_FILE, JSON.stringify(progressState(), null, 2) + '\n',
+      'application/json;charset=utf-8');
+  }
+
+  function doneRows(section) {
+    const date = section.dataset.doneAt || new Date().toISOString();
+    return sectionRows(section, false).map(function (row) {
+      return {
+        photo: row.photo,
+        field: row.field,
+        value: row.value,
+        note: row.note,
+        rect: row.rect,
+        orientation: row.orientation,
+        status: 'done',
+        date: date
+      };
+    });
+  }
+
+  function downloadDone(section) {
+    const name = DONE_PREFIX + section.dataset.photo + '.json';
+    download(name, JSON.stringify(doneRows(section), null, 2) + '\n',
+      'application/json;charset=utf-8');
+  }
+
+  function applyStatus(section, done) {
+    section.dataset.status = done ? 'done' : 'in_progress';
+    section.classList.toggle('done', done);
+    section.querySelectorAll('input').forEach(function (input) {
+      input.readOnly = done;
+    });
+    section.querySelectorAll(
+      'button.add-field, button.add-row, button.delete-row, button.rotate, button.finish-sheet'
+    ).forEach(function (button) { button.disabled = done; });
+    const finish = section.querySelector('button.finish-sheet');
+    if (finish) finish.hidden = done;
+    const fix = section.querySelector('button.fix-sheet');
+    if (fix) fix.hidden = !done;
+    const status = section.querySelector('.sheet-status');
+    if (status) status.textContent = done ? 'лист завершён' : 'в работе';
+  }
+
+  function finishSheet(section) {
+    section.dataset.doneAt = new Date().toISOString();
+    applyStatus(section, true);
+    saveLocal();
+    downloadDone(section);
+    notify('Лист завершён. Файл ' + DONE_PREFIX + section.dataset.photo +
+      '.json скачан. Положите его в tests\\corpus_local\\vision-reference-done\\ '
+      + 'и запустите tools\\vision_reference_apply.py.', 'ok');
+  }
+
+  function fixSheet(section) {
+    applyStatus(section, false);
+    section.dataset.doneAt = '';
+    saveLocal();
+    notify('Лист снова в работе. Старый файл завершённого листа замените после нового завершения.',
+      'warn');
+  }
+
+  function saveSheet(section) {
+    const saved = saveLocal();
+    downloadProgress();
+    notify(saved
+      ? 'Лист сохранён в браузере; файл прогресса скачан. Его можно загрузить кнопкой «Загрузить прогресс».'
+      : 'Файл прогресса скачан; браузер сохранить не смог. Держите файл на диске.',
+      saved ? 'ok' : 'warn');
+  }
+
+  function clearSection(section) {
+    section.querySelectorAll('tbody tr').forEach(function (row) { row.remove(); });
+    section.dataset.orientation = '0';
+    section.dataset.doneAt = '';
+    section._draft = Object.assign({}, DEFAULT_RECT);
+    applyStatus(section, false);
+    const label = section.querySelector('.orientation-label');
+    if (label) label.textContent = 'Поворот: 0°';
+    applyView(section);
+  }
+
+  function applySheetState(section, state) {
+    const rows = Array.isArray(state.rows) ? state.rows : [];
+    const first = rows[0] || {};
+    const orientation = Number(state.orientation != null ? state.orientation
+      : (first.orientation || 0));
+    section.querySelectorAll('tbody tr').forEach(function (row) { row.remove(); });
+    section.dataset.orientation = String(orientation);
+    section.dataset.doneAt = state.doneAt || first.date || '';
+    section._draft = state.draft ? Object.assign({}, state.draft)
+      : Object.assign({}, DEFAULT_RECT);
+    rows.forEach(function (rowState) {
+      const row = makeRow(section, rowState);
+      section.querySelector('tbody').appendChild(row);
+    });
+    applyStatus(section, state.status === 'done' ||
+      rows.some(function (row) { return row.status === 'done'; }));
+    const label = section.querySelector('.orientation-label');
+    if (label) label.textContent = 'Поворот: ' + orientation + '°';
+    applyView(section);
+  }
+
+  function restoreFromData(data, clearAll) {
+    let count = 0;
+    if (data && data.sheets && typeof data.sheets === 'object') {
+      if (clearAll) {
+        document.querySelectorAll('section.photo-card').forEach(clearSection);
+      }
+      document.querySelectorAll('section.photo-card').forEach(function (section) {
+        const state = data.sheets[section.dataset.photo];
+        if (state) {
+          applySheetState(section, state);
+          count += 1;
+        }
+      });
+      return count;
+    }
+    if (Array.isArray(data)) {
+      const groups = {};
+      data.forEach(function (row) {
+        if (!row || !row.photo) return;
+        (groups[row.photo] = groups[row.photo] || []).push(row);
+      });
+      Object.keys(groups).forEach(function (photo) {
+        const section = Array.from(document.querySelectorAll('section.photo-card'))
+          .find(function (item) { return item.dataset.photo === photo; });
+        if (!section) return;
+        const rows = groups[photo];
+        const first = rows[0] || {};
+        applySheetState(section, {
+          orientation: first.orientation || 0,
+          draft: DEFAULT_RECT,
+          status: rows.some(function (row) { return row.status === 'done'; })
+            ? 'done' : 'in_progress',
+          doneAt: first.date || '',
+          rows: rows
+        });
+        count += 1;
+      });
+      return count;
+    }
+    if (data && Array.isArray(data.rows) && data.photo) {
+      const section = Array.from(document.querySelectorAll('section.photo-card'))
+        .find(function (item) { return item.dataset.photo === data.photo; });
+      if (section) {
+        applySheetState(section, data);
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function loadProgressFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const data = JSON.parse(reader.result);
+        const count = restoreFromData(data, !!(data && data.sheets));
+        if (!count) {
+          notify('В файле не найдено листов эталона.', 'warn');
+          return;
+        }
+        saveLocal();
+        notify('Загружено листов: ' + count + '. Файл прогресса прочитан.', 'ok');
+      } catch (error) {
+        notify('Файл прогресса не прочитан: это не JSON формы эталона.', 'warn');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function autoRestore() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (error) { return false; }
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      const count = restoreFromData(data, true);
+      if (count) {
+        dirty = false;
+        updateSaveState('Восстановлено из сохранения: ' + (data.savedAt || '—'));
+        notify('Найдено сохранение в браузере — разметка восстановлена.', 'ok');
+        return true;
+      }
+    } catch (error) {
+      notify('Сохранение в браузере не прочитано. Загрузите файл прогресса.', 'warn');
+    }
+    return false;
   }
 
   function viewFor(section) {
@@ -233,9 +529,10 @@ JS = r"""
     svg.innerHTML = markup;
   }
 
-  function makeRow(section) {
+  function makeRow(section, state) {
     const row = document.createElement('tr');
-    row._rect = Object.assign({}, section._draft || DEFAULT_RECT);
+    row._rect = state && state.rect ? Object.assign({}, state.rect)
+      : Object.assign({}, section._draft || DEFAULT_RECT);
     row.dataset.rect = JSON.stringify(row._rect);
     const labels = [['field', 'Поле'], ['value', 'Значение'], ['note', 'Примечание']];
     labels.forEach(function (pair) {
@@ -247,6 +544,7 @@ JS = r"""
       input.spellcheck = false;
       input.placeholder = pair[0] === 'field' ? 'поле' : (pair[0] === 'value' ? 'значение' : '');
       input.setAttribute('aria-label', pair[1] + ', ' + section.dataset.photo);
+      input.value = state && state[pair[0]] != null ? String(state[pair[0]]) : '';
       cell.appendChild(input);
       row.appendChild(cell);
     });
@@ -274,6 +572,7 @@ JS = r"""
     body.appendChild(row);
     renderOverlay(section);
     updateStatus();
+    scheduleAutosave();
     if (focusField) {
       const input = row.querySelector('.field');
       if (input) input.focus();
@@ -283,22 +582,7 @@ JS = r"""
   function rows() {
     const out = [];
     document.querySelectorAll('section.photo-card').forEach(function (section) {
-      const orientation = Number(section.dataset.orientation || 0);
-      section.querySelectorAll('tbody tr').forEach(function (row) {
-        const field = row.querySelector('.field').value.trim();
-        const value = row.querySelector('.value').value.trim();
-        const note = row.querySelector('.note').value.trim();
-        if (!field && !value && !note) return;
-        const rect = row._rect || section._draft || DEFAULT_RECT;
-        out.push({
-          photo: section.dataset.photo,
-          field: field,
-          value: value,
-          note: note,
-          rect: roundRect(rect),
-          orientation: orientation
-        });
-      });
+      sectionRows(section, false).forEach(function (item) { out.push(item); });
     });
     return out;
   }
@@ -371,15 +655,19 @@ JS = r"""
     }
     drag.section._draft = fromDisplay(rect, drag.orientation);
     renderOverlay(drag.section);
+    scheduleAutosave();
   }
 
   function endDrag(event) {
     if (!drag || (event && event.pointerId !== drag.pointerId)) return;
     try { drag.svg.releasePointerCapture(drag.pointerId); } catch (ignore) { /* уже отпущено */ }
     drag = null;
+    scheduleAutosave();
   }
 
   function setupSection(section) {
+    section.dataset.status = section.dataset.status || 'in_progress';
+    section.dataset.doneAt = section.dataset.doneAt || '';
     section.querySelectorAll('tbody tr').forEach(function (row) {
       if (row.dataset.rect) {
         try { row._rect = JSON.parse(row.dataset.rect); } catch (ignore) { /* старый HTML */ }
@@ -394,6 +682,7 @@ JS = r"""
     const svg = section.querySelector('.overlay');
     if (svg) {
       svg.addEventListener('pointerdown', function (event) {
+        if (section.classList.contains('done')) return;
         const target = event.target.closest('[data-handle]');
         if (!target) return;
         event.preventDefault();
@@ -414,6 +703,7 @@ JS = r"""
     } else {
       applyView(section);
     }
+    applyStatus(section, false);
   }
 
   document.addEventListener('click', function (event) {
@@ -426,6 +716,22 @@ JS = r"""
       const label = section.querySelector('.orientation-label');
       if (label) label.textContent = 'Поворот: ' + section.dataset.orientation + '°';
       applyView(section);
+      scheduleAutosave();
+      return;
+    }
+    const saveSheetButton = event.target.closest('button.save-sheet');
+    if (saveSheetButton) {
+      saveSheet(saveSheetButton.closest('section.photo-card'));
+      return;
+    }
+    const finish = event.target.closest('button.finish-sheet');
+    if (finish) {
+      finishSheet(finish.closest('section.photo-card'));
+      return;
+    }
+    const fix = event.target.closest('button.fix-sheet');
+    if (fix) {
+      fixSheet(fix.closest('section.photo-card'));
       return;
     }
     const add = event.target.closest('button.add-field, button.add-row');
@@ -440,13 +746,18 @@ JS = r"""
       remove.closest('tr').remove();
       renderOverlay(section);
       updateStatus();
+      scheduleAutosave();
     }
   });
 
-  document.addEventListener('input', updateStatus);
+  document.addEventListener('input', function () {
+    updateStatus();
+    scheduleAutosave();
+  });
 
   const saveJson = document.getElementById('save-json');
   if (saveJson) saveJson.addEventListener('click', function () {
+    flushAutosave();
     download('vision-reference-filled.json', JSON.stringify(rows(), null, 2) + '\n',
       'application/json;charset=utf-8');
   });
@@ -462,8 +773,29 @@ JS = r"""
       'text/csv;charset=utf-8');
   });
 
+  const loadButton = document.getElementById('load-progress-button');
+  const loadInput = document.getElementById('load-progress');
+  if (loadButton && loadInput) {
+    loadButton.addEventListener('click', function () { loadInput.click(); });
+    loadInput.addEventListener('change', function () {
+      if (loadInput.files && loadInput.files[0]) loadProgressFile(loadInput.files[0]);
+      loadInput.value = '';
+    });
+  }
+
+  window.addEventListener('beforeunload', function (event) {
+    flushAutosave();
+    if (dirty) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
+  window.addEventListener('pagehide', flushAutosave);
+
   document.querySelectorAll('section.photo-card').forEach(setupSection);
+  const restored = autoRestore();
   updateStatus();
+  if (!restored) updateSaveState('Автосохранение включено');
 })();
 """
 
@@ -570,6 +902,7 @@ def _section_html(photo, payload, rows_per_photo):
       <button type="button" class="rotate" data-dir="-1"
               aria-label="Повернуть {photo} на 90 градусов против часовой">↺ 90°</button>
       <span class="orientation-label">Поворот: 0°</span>
+      <span class="sheet-status">в работе</span>
     </div>
   </div>
   <div class="image-stage">
@@ -593,7 +926,12 @@ def _section_html(photo, payload, rows_per_photo):
   </div>
   <div class="photo-actions">
     <button type="button" class="add-row">+ строка</button>
+    <button type="button" class="save-sheet">Сохранить</button>
+    <button type="button" class="finish-sheet">Лист завершён</button>
+    <button type="button" class="fix-sheet" hidden>Исправить</button>
   </div>
+  <p class="save-help">Готовый лист: скачанный JSON положите в tests\\corpus_local\\vision-reference-done\\
+    и запустите tools\\vision_reference_apply.py. Можно передать файл или папку аргументом.</p>
 </section>""".format(
         photo=html.escape(photo, quote=True), src=payload["uri"],
         width=payload["width"], height=payload["height"], rows=rows)
@@ -629,14 +967,22 @@ def build(output=TARGET, photos=None, photos_dir=PHOTOS_DIR, numbers=PHOTO_NUMBE
        края рамки и линии считаются границами поля.</p>
     <p class="warn">ПДн не вписывайте: ФИО, адрес, телефон, паспорт, длинный номер.
        Для таких полей напишите «ПДн/номер» без значения.</p>
+    <p><b>Сохранение.</b> «Сохранить» на листе запоминает его в браузере и скачивает файл
+       прогресса; изменения также автосохраняются. «Загрузить прогресс» вернёт все листы из
+       файла; «Лист завершён» скачает готовый JSON для папки
+       tests\\corpus_local\\vision-reference-done\\ и запуска tools\\vision_reference_apply.py.</p>
     <p>Ответы VLM и Tesseract здесь не показываются: эталон независимый.
        Фото встроены в файл, интернет не нужен.</p>
   </div>
   <div class="toolbar">
     <button type="button" id="save-json" class="primary">Сохранить JSON</button>
     <button type="button" id="save-csv">Скачать CSV</button>
+    <button type="button" id="load-progress-button">Загрузить прогресс</button>
+    <input type="file" id="load-progress" accept=".json,application/json" hidden>
     <span id="status">Заполнено строк: 0</span>
+    <span id="save-state" class="save-state">Автосохранение включено</span>
   </div>
+  <div id="notice" class="notice" hidden></div>
 </header>
 <main>{sections}</main>
 <footer>Локальный файл. rect — x,y,w,h в долях исходного фото; orientation — 0/90/180/270

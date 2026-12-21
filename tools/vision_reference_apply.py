@@ -98,21 +98,106 @@ def normalize_orientation(value):
     return angle
 
 
-def load_items(path):
-    with Path(path).open(encoding="utf-8") as handle:
-        data = json.load(handle)
-    if not isinstance(data, list):
-        raise ValueError("JSON должен быть списком строк")
+def _items_from_data(data):
+    """Строки из списка, файла листа, строки или общего файла прогресса."""
+    rows = []
+    if isinstance(data, list):
+        rows.extend(data)
+    elif isinstance(data, dict):
+        if isinstance(data.get("sheets"), dict):
+            for photo, sheet in data["sheets"].items():
+                if not isinstance(sheet, dict):
+                    continue
+                for raw in sheet.get("rows") or []:
+                    if not isinstance(raw, dict):
+                        continue
+                    row = dict(raw)
+                    if not row.get("photo"):
+                        row["photo"] = photo
+                    if row.get("orientation") is None and sheet.get("orientation") is not None:
+                        row["orientation"] = sheet.get("orientation")
+                    if not row.get("status") and sheet.get("status"):
+                        row["status"] = sheet.get("status")
+                    if not row.get("date") and sheet.get("doneAt"):
+                        row["date"] = sheet.get("doneAt")
+                    rows.append(row)
+        elif isinstance(data.get("rows"), list):
+            for raw in data["rows"]:
+                if not isinstance(raw, dict):
+                    continue
+                row = dict(raw)
+                if not row.get("photo"):
+                    row["photo"] = data.get("photo")
+                if row.get("orientation") is None and data.get("orientation") is not None:
+                    row["orientation"] = data.get("orientation")
+                if not row.get("status") and data.get("status"):
+                    row["status"] = data.get("status")
+                if not row.get("date") and data.get("date"):
+                    row["date"] = data.get("date")
+                rows.append(row)
+        elif data.get("photo"):
+            rows.append(data)
     items = []
-    for raw in data:
+    for raw in rows:
         if not isinstance(raw, dict):
             continue
-        item = {name: clean(raw.get(name)) for name in ("photo", "field", "value", "note")}
+        item = {name: clean(raw.get(name))
+                for name in ("photo", "field", "value", "note", "status", "date")}
         item["rect"] = normalize_rect(raw.get("rect"))
         item["orientation"] = normalize_orientation(raw.get("orientation"))
         if any(item.values()):
             items.append(item)
     return items
+
+
+def load_items(path):
+    with Path(path).open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    return _items_from_data(data)
+
+
+def _merge_items(items):
+    """Убрать точные повторы строк (например, из двух файлов одного листа)."""
+    seen = set()
+    merged = []
+    for item in items:
+        key = (item.get("photo"), item.get("field"), item.get("value"),
+               item.get("note"), item.get("rect"), item.get("orientation"))
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append(item)
+    return merged
+
+
+def collect_files(sources):
+    """Путь, папка (все *.json) или несколько путей → список файлов."""
+    values = list(sources) if isinstance(sources, (list, tuple, set)) else [sources]
+    files = []
+    seen = set()
+    missing = []
+    for source in values:
+        path = Path(source)
+        if path.is_dir():
+            candidates = sorted(path.glob("*.json"))
+        elif path.is_file():
+            candidates = [path]
+        else:
+            candidates = []
+            missing.append(path)
+        for candidate in candidates:
+            key = str(candidate.resolve())
+            if key not in seen:
+                seen.add(key)
+                files.append(candidate)
+    return files, missing
+
+
+def load_items_from_files(files):
+    items = []
+    for path in files:
+        items.extend(load_items(path))
+    return _merge_items(items)
 
 
 def fill_workbook(form_path, items):
@@ -366,12 +451,19 @@ def write_report(report_path, reference_by_photo, rows_with_field, rows_with_num
 
 def apply_reference(json_path, form_path=FORM, raw_dir=RAW_DIR, report_path=REPORT,
                     model=MODEL):
-    """Заполнить книгу и, если есть числа и ответы VLM, собрать отчёт."""
-    source = Path(json_path)
-    if not source.is_file():
-        return {"status": "unfilled", "message": "эталон не заполнен: нет JSON %s" % source}
+    """Заполнить книгу и, если есть числа и ответы VLM, собрать отчёт.
+
+    json_path — файл, папка с *.json или несколько файлов/папок.
+    """
+    files, missing = collect_files(json_path)
+    if missing:
+        return {"status": "unfilled",
+                "message": "эталон не заполнен: нет JSON %s" % ", ".join(str(item) for item in missing)}
+    if not files:
+        return {"status": "unfilled",
+                "message": "эталон не заполнен: нет JSON (папка пуста или не найдена)"}
     try:
-        items = load_items(source)
+        items = load_items_from_files(files)
     except (OSError, ValueError, json.JSONDecodeError) as problem:
         return {"status": "error", "message": "JSON не прочитан: %s" % problem}
     if not items:
@@ -394,7 +486,8 @@ def apply_reference(json_path, form_path=FORM, raw_dir=RAW_DIR, report_path=REPO
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("json_path", help="заполненный vision-reference-filled.json")
+    parser.add_argument("json_path", nargs="+",
+                        help="JSON, папка vision-reference-done или несколько файлов/папок")
     parser.add_argument("--form", default=str(FORM))
     parser.add_argument("--raw-dir", default=str(RAW_DIR))
     parser.add_argument("--report", default=str(REPORT))

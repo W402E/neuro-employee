@@ -18,3 +18,5 @@ docs/metrics/vision-reference-form.html
 docs/metrics/vision-reference-filled.json
 docs/metrics/vision-reference-filled.csv
 docs/metrics/vision-reference-2026-12-20-filled.xlsx
+vision-reference-progress*.json
+vision-reference-done-*.json
