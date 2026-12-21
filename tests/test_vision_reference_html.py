@@ -71,6 +71,30 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert "vision-stage0" not in text and "round1" not in text
 
 
+def test_v4_floating_panel_controls(tmp_path):
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)])
+    text = target.read_text(encoding="utf-8")
+    assert text.count('class="annot-panel"') == 1
+    assert text.count('class="panel-value"') == 1
+    assert text.count('class="panel-add"') == 1
+    assert text.count('class="panel-undo"') == 1
+    assert text.count('class="panel-recent"') == 1
+    assert "Панель разметки" in text
+    assert "Поле" in text and "Значение" in text and "Примечание" in text
+    assert "+ Добавить строку" in text
+    assert "Следующая строка" in text
+    assert "Отменить последнюю" in text
+    assert "Две последние строки" in text
+    assert "function panelAdd" in text
+    assert "function panelUndo" in text
+    assert "function updatePanel" in text
+    assert "panel: panelValues(section)" in text
+    assert "const panel = state.panel || {}" in text
+    assert "Две последние строки" in text
+
+
 def test_v3_save_restore_and_finish_handlers(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "form.html"

@@ -34,7 +34,7 @@
 
 Форма эталона: `docs/metrics/vision-reference-2026-12-20.xlsx` — 5 фото (photo_02–photo_06), 50 строк «поле — значение», значения пустые. После заполнения считается точность; пока она не считалась. Повторяемость 5 из 5 не заменяет эталон.
 
-Визуальная форма с фото (v3): `tools/build_vision_reference_html.py` → локальный `docs/metrics/vision-reference-form.html` (вне git; поворот фото, рамка-поле, `rect`/`orientation`, сохранение в браузере, файл прогресса, завершённые листы). Заполненный JSON или папку/файлы завершённых листов переносит в XLSX и считает точность `tools/vision_reference_apply.py`; пока JSON нет, отчёт не создаётся.
+Визуальная форма с фото (v4): `tools/build_vision_reference_html.py` → локальный `docs/metrics/vision-reference-form.html` (вне git; поворот фото, рамка-поле, `rect`/`orientation`, sticky-панель разметки, сохранение в браузере, файл прогресса, завершённые листы). Заполненный JSON или папку/файлы завершённых листов переносит в XLSX и считает точность `tools/vision_reference_apply.py`; пока JSON нет, отчёт не создаётся.
 
 ## Границы
 

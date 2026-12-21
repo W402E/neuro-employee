@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Визуальная форма эталона v2: поворот фото и рамка-поле.
+"""Визуальная форма эталона v4: поворот, рамка-поле и плавающая панель разметки.
 
 HTML самодостаточный: фото встроены как base64 data URI, внешних ссылок нет.
 Ответы VLM и Tesseract в форму не попадают — эталон заполняет человек.
@@ -7,6 +7,7 @@ HTML самодостаточный: фото встроены как base64 dat
 Координаты рамки (rect) — доли ИСХОДНОГО (неповёрнутого) фото. orientation —
 поворот по часовой стрелке (0/90/180/270), который пользователь выбрал для чтения.
 На экране рамка пересчитывается по orientation; при сохранении — обратно.
+Панель разметки sticky, хранит ввод и показывает две последние строки.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ PHOTO_NUMBERS = (2, 3, 4, 5, 6)
 INITIAL_ROWS = 0
 MAX_WIDTH = 1400
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-TITLE = "Эталон полей и цифр — 5 фото (v3)"
+TITLE = "Эталон полей и цифр — 5 фото (v4)"
 DEFAULT_RECT = {"x": 0.05, "y": 0.05, "w": 0.35, "h": 0.15}
 CORNERS = ("nw", "ne", "sw", "se")
 
@@ -44,6 +45,28 @@ CSS = """
 .photo-card.done .sheet-status { background: #e4f2e6; color: #245b2b; }
 .photo-card.done input { background: #f1f4f7; color: #566575; }
 .save-help { margin: 8px 0 0; color: #4b5b6b; font-size: 14px; }
+.annot-panel {
+  position: sticky; top: 64px; z-index: 30; margin: 0 0 10px; padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.98); border: 2px solid #a9c1d9; border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(20, 40, 60, 0.18);
+}
+.panel-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
+  margin-bottom: 6px; font-size: 15px; color: #31475c; }
+.panel-frame { font: 13px Consolas, monospace; color: #4b5b6b; }
+.panel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.panel-row label { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px;
+  color: #31475c; font-size: 14px; }
+.panel-row label.panel-value-wrap { flex: 1.4 1 200px; }
+.panel-row input { width: 100%; padding: 7px; }
+.panel-row button { white-space: nowrap; }
+.panel-add { background: #1f5f99; border-color: #1f5f99; color: #ffffff; font-weight: 600; }
+.panel-undo { border-color: #b06565; color: #7a1f1f; }
+.panel-recent { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  margin-top: 8px; font-size: 14px; color: #31475c; }
+.recent-label { font-weight: 600; }
+.recent-item { background: #f1f5f9; border: 1px solid #d7e0ea; border-radius: 8px;
+  padding: 2px 8px; }
+.recent-empty { color: #6b7b8c; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 body {
   margin: 0; padding: 18px; background: #f5f7fa; color: #17212b;
@@ -114,7 +137,8 @@ input {
 .photo-actions { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
 footer { padding: 10px 0 28px; color: #4b5b6b; }
 @media print {
-  .toolbar, .photo-actions, .frame-tools, .photo-tools, .delete-row, button { display: none; }
+  .toolbar, .photo-actions, .frame-tools, .photo-tools, .annot-panel,
+  .delete-row, button { display: none; }
   body { background: #fff; }
 }
 """
@@ -184,6 +208,94 @@ JS = r"""
     return out;
   }
 
+  function fixedRows(section) {
+    return Array.from(section.querySelectorAll('tbody tr')).filter(function (row) {
+      return row.querySelector('.field').value.trim() ||
+        row.querySelector('.value').value.trim() ||
+        row.querySelector('.note').value.trim();
+    });
+  }
+
+  function panelValues(section) {
+    return {
+      field: section.querySelector('.panel-field').value.trim(),
+      value: section.querySelector('.panel-value').value.trim(),
+      note: section.querySelector('.panel-note').value.trim()
+    };
+  }
+
+  function updatePanel(section) {
+    const recent = section.querySelector('.panel-recent');
+    if (!recent) return;
+    recent.textContent = '';
+    const label = document.createElement('span');
+    label.className = 'recent-label';
+    label.textContent = 'Две последние строки:';
+    recent.appendChild(label);
+    const rows = fixedRows(section).slice(-2);
+    if (!rows.length) {
+      const empty = document.createElement('span');
+      empty.className = 'recent-empty';
+      empty.textContent = 'пока нет';
+      recent.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (row) {
+      const item = document.createElement('span');
+      item.className = 'recent-item';
+      const field = row.querySelector('.field').value.trim() || '—';
+      const value = row.querySelector('.value').value.trim() || '—';
+      item.textContent = field + ' — ' + value;
+      recent.appendChild(item);
+    });
+  }
+
+  function panelAdd(section) {
+    const values = panelValues(section);
+    if (!values.field && !values.value && !values.note) {
+      notify('Впишите значение для текущей рамки.', 'warn');
+      section.querySelector('.panel-value').focus();
+      return;
+    }
+    const row = makeRow(section, {
+      field: values.field, value: values.value, note: values.note,
+      rect: section._draft || DEFAULT_RECT
+    });
+    section.querySelector('tbody').appendChild(row);
+    section.querySelector('.panel-value').value = '';
+    section.querySelector('.panel-note').value = '';
+    renderOverlay(section);
+    updateStatus();
+    updatePanel(section);
+    scheduleAutosave();
+    section.querySelector('.panel-value').focus();
+  }
+
+  function panelUndo(section) {
+    const rows = fixedRows(section);
+    if (!rows.length) {
+      notify('Отменять нечего: строк ещё нет.', 'warn');
+      return;
+    }
+    const row = rows[rows.length - 1];
+    const state = {
+      field: row.querySelector('.field').value,
+      value: row.querySelector('.value').value,
+      note: row.querySelector('.note').value,
+      rect: row._rect || section._draft || DEFAULT_RECT
+    };
+    row.remove();
+    section._draft = Object.assign({}, state.rect);
+    section.querySelector('.panel-field').value = state.field;
+    section.querySelector('.panel-value').value = state.value;
+    section.querySelector('.panel-note').value = state.note;
+    renderOverlay(section);
+    updateStatus();
+    updatePanel(section);
+    scheduleAutosave();
+    section.querySelector('.panel-value').focus();
+  }
+
   function sectionState(section) {
     const status = section.dataset.status === 'done' ? 'done' : 'in_progress';
     return {
@@ -191,6 +303,7 @@ JS = r"""
       draft: roundRect(section._draft || DEFAULT_RECT),
       status: status,
       doneAt: section.dataset.doneAt || '',
+      panel: panelValues(section),
       rows: sectionRows(section, true)
     };
   }
@@ -201,7 +314,7 @@ JS = r"""
       sheets[section.dataset.photo] = sectionState(section);
     });
     return {
-      version: 3,
+      version: 4,
       kind: 'vision-reference-progress',
       savedAt: new Date().toISOString(),
       sheets: sheets
@@ -285,7 +398,8 @@ JS = r"""
       input.readOnly = done;
     });
     section.querySelectorAll(
-      'button.add-field, button.add-row, button.delete-row, button.rotate, button.finish-sheet'
+      'button.add-field, button.add-row, button.delete-row, button.rotate, button.finish-sheet, ' +
+      'button.panel-add, button.panel-undo'
     ).forEach(function (button) { button.disabled = done; });
     const finish = section.querySelector('button.finish-sheet');
     if (finish) finish.hidden = done;
@@ -327,10 +441,14 @@ JS = r"""
     section.dataset.orientation = '0';
     section.dataset.doneAt = '';
     section._draft = Object.assign({}, DEFAULT_RECT);
+    section.querySelector('.panel-field').value = '';
+    section.querySelector('.panel-value').value = '';
+    section.querySelector('.panel-note').value = '';
     applyStatus(section, false);
     const label = section.querySelector('.orientation-label');
     if (label) label.textContent = 'Поворот: 0°';
     applyView(section);
+    updatePanel(section);
   }
 
   function applySheetState(section, state) {
@@ -343,6 +461,10 @@ JS = r"""
     section.dataset.doneAt = state.doneAt || first.date || '';
     section._draft = state.draft ? Object.assign({}, state.draft)
       : Object.assign({}, DEFAULT_RECT);
+    const panel = state.panel || {};
+    section.querySelector('.panel-field').value = panel.field != null ? String(panel.field) : '';
+    section.querySelector('.panel-value').value = panel.value != null ? String(panel.value) : '';
+    section.querySelector('.panel-note').value = panel.note != null ? String(panel.note) : '';
     rows.forEach(function (rowState) {
       const row = makeRow(section, rowState);
       section.querySelector('tbody').appendChild(row);
@@ -352,6 +474,7 @@ JS = r"""
     const label = section.querySelector('.orientation-label');
     if (label) label.textContent = 'Поворот: ' + orientation + '°';
     applyView(section);
+    updatePanel(section);
   }
 
   function restoreFromData(data, clearAll) {
@@ -496,6 +619,10 @@ JS = r"""
     const view = section._view;
     if (!svg || !view) return;
     const orientation = Number(section.dataset.orientation || 0);
+    const frameLabel = section.querySelector('.panel-frame');
+    if (frameLabel) {
+      frameLabel.textContent = 'Рамка: ' + formatRect(section._draft || DEFAULT_RECT);
+    }
 
     let markup = '';
     section.querySelectorAll('tbody tr').forEach(function (row, index) {
@@ -572,6 +699,7 @@ JS = r"""
     body.appendChild(row);
     renderOverlay(section);
     updateStatus();
+    updatePanel(section);
     scheduleAutosave();
     if (focusField) {
       const input = row.querySelector('.field');
@@ -704,6 +832,7 @@ JS = r"""
       applyView(section);
     }
     applyStatus(section, false);
+    updatePanel(section);
   }
 
   document.addEventListener('click', function (event) {
@@ -740,17 +869,30 @@ JS = r"""
       addRow(section, add.classList.contains('add-field'));
       return;
     }
+    const panelAddButton = event.target.closest('button.panel-add');
+    if (panelAddButton) {
+      panelAdd(panelAddButton.closest('section.photo-card'));
+      return;
+    }
+    const panelUndoButton = event.target.closest('button.panel-undo');
+    if (panelUndoButton) {
+      panelUndo(panelUndoButton.closest('section.photo-card'));
+      return;
+    }
     const remove = event.target.closest('button.delete-row');
     if (remove) {
       const section = remove.closest('section.photo-card');
       remove.closest('tr').remove();
       renderOverlay(section);
       updateStatus();
+      updatePanel(section);
       scheduleAutosave();
     }
   });
 
   document.addEventListener('input', function () {
+    const section = event.target.closest('section.photo-card');
+    if (section) updatePanel(section);
     updateStatus();
     scheduleAutosave();
   });
@@ -905,6 +1047,26 @@ def _section_html(photo, payload, rows_per_photo):
       <span class="sheet-status">в работе</span>
     </div>
   </div>
+  <div class="annot-panel">
+    <div class="panel-title"><b>Панель разметки</b>
+      <span class="panel-frame">Рамка: —</span></div>
+    <div class="panel-row">
+      <label>Поле
+        <input class="panel-field" type="text" autocomplete="off" spellcheck="false"
+               placeholder="поле"></label>
+      <label class="panel-value-wrap">Значение
+        <input class="panel-value" type="text" autocomplete="off" spellcheck="false"
+               placeholder="что видно в рамке"></label>
+      <label>Примечание
+        <input class="panel-note" type="text" autocomplete="off" spellcheck="false"
+               placeholder=""></label>
+      <button type="button" class="panel-add"
+              title="Добавить строку; Следующая строка — после добавления">+ Добавить строку</button>
+      <button type="button" class="panel-undo"
+              title="Удалить последнюю строку и вернуть её в панель">Отменить последнюю</button>
+    </div>
+    <div class="panel-recent" aria-live="polite"></div>
+  </div>
   <div class="image-stage">
     <img src="{src}" class="photo-source" alt="" hidden>
     <canvas class="photo-canvas" width="{width}" height="{height}" role="img"
@@ -971,6 +1133,9 @@ def build(output=TARGET, photos=None, photos_dir=PHOTOS_DIR, numbers=PHOTO_NUMBE
        прогресса; изменения также автосохраняются. «Загрузить прогресс» вернёт все листы из
        файла; «Лист завершён» скачает готовый JSON для папки
        tests\\corpus_local\\vision-reference-done\\ и запуска tools\\vision_reference_apply.py.</p>
+    <p><b>Панель разметки.</b> Введите значение (при желании поле и примечание) и нажмите
+       «+ Добавить строку» — строка уйдёт в таблицу, а две последние останутся в панели.
+       «Отменить последнюю» удалит последнюю строку и вернёт её в панель.</p>
     <p>Ответы VLM и Tesseract здесь не показываются: эталон независимый.
        Фото встроены в файл, интернет не нужен.</p>
   </div>
