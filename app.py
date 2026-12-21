@@ -2065,14 +2065,41 @@ def page_tariffs():
     for title_name, address, hint in OFFICIAL:
         st.markdown("* [%s](%s) — %s" % (title_name, address, hint))
     st.divider()
+    tariff_records = receipt_advocate.load_tariff_registry()
+    regions = sorted({str(item.get("region") or "") for item in tariff_records})
+    region_text = ", ".join(regions) if regions else "нет"
+    tariff_state = ("**есть** — %d записей: %s" % (len(tariff_records), region_text)
+                    if tariff_records else
+                    "**нет** — официального реестра тарифов в data/ нет")
     st.markdown("**Что вписано в программу сейчас:**")
     st.markdown("| Что | Состояние |\n|---|---|\n"
                 "| Формулы расчёта (приложение № 2 ПП 354) | **есть** — 8 разделов, 24 формулы |\n"
                 "| Перерасчёт за некачественную услугу (приложение № 1) | **есть** — пункты 14 и 15 |\n"
-                "| Тарифы и нормативы региона | **нет** — нужен ваш регион и официальная таблица |\n"
-                "| Льготы и компенсации | **нет** — нужен перечень региона |")
-    st.info("Назовите город или регион — подберу официальные акты о тарифах и нормативах "
-            "и впишу их в программу со ссылками и датами.")
+                "| Тарифы и нормативы региона | %s |\n"
+                "| Льготы и компенсации | **нет** — нужен перечень региона |" % tariff_state)
+    if tariff_records:
+        st.success("Тарифы сверяются по официальному реестру. Не подтверждённый тариф "
+                   "остаётся «тариф не проверен», а не «не совпал».")
+        rows_2 = [{
+            "Регион": item.get("region", ""),
+            "Услуга": item.get("service", ""),
+            "Единица": item.get("unit", ""),
+            "Значение": item.get("value"),
+            "Поставщик": item.get("provider", ""),
+            "С 1": item.get("effective_from", ""),
+            "По": item.get("effective_to", ""),
+            "Акт и дата": item.get("source_date", ""),
+            "Проверен": item.get("checked_at", ""),
+            "Источник": item.get("source_url", ""),
+        } for item in tariff_records]
+        with st.expander("Показать реестр тарифов (%d записей)" % len(tariff_records)):
+            st.dataframe(pd.DataFrame(rows_2), hide_index=True, width="stretch")
+        st.caption("В реестре — только официальные публикации; у каждой записи есть ссылка "
+                   "и дата проверки. Горячая вода в Туле и Москве — двухкомпонентная; "
+                   "тарифы на отопление и горячую воду зависят от поставщика.")
+    else:
+        st.info("Назовите город или регион — подберу официальные акты о тарифах и нормативах "
+                "и впишу их в программу со ссылками и датами.")
 
 
 def tree_markup(size="tall", title="Схема сайта", big=False):

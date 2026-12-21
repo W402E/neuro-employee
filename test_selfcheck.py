@@ -44,7 +44,7 @@ def test_codes():
 def test_check_base():
     import check_base
     result = check_base.verify()
-    check("все цитаты базы дословны", result["exact"] == result["total"] and result["total"] == 19,
+    check("все цитаты базы дословны", result["exact"] == result["total"] and result["total"] == 24,
           "%s из %s" % (result["exact"], result["total"]))
 
 

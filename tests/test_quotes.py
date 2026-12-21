@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Цитаты базы: 19 из 19 и падение при подмене текста."""
+"""Цитаты базы: 24 из 24 и падение при подмене текста."""
 import json
 from pathlib import Path
 
@@ -8,8 +8,8 @@ import check_base
 
 def test_all_quotes_exact():
     result = check_base.verify()
-    assert result["total"] == 19
-    assert result["exact"] == 19
+    assert result["total"] == 24
+    assert result["exact"] == 24
     assert not result["mismatches"]
 
 
