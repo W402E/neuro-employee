@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Визуальная HTML-форма эталона v2: поворот, рамка, JSON/CSV, без внешних ссылок."""
+"""Визуальная HTML-форма эталона v5: поворот, рамка, JSON/CSV, без внешних ссылок."""
 import base64
 import io
 import re
@@ -48,7 +48,8 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert 'data-dir="1"' in text and 'data-dir="-1"' in text
     assert 'class="overlay"' in text
     assert 'class="draft-frame"' in text and 'data-handle' in text
-    assert "✥" in text
+    assert "✥" not in text and "move-handle" not in text
+    assert 'data-handle="move"' in text
     assert "+ поле" in text and "+ строка" in text
     assert "Удалить" in text
     assert text.count('class="save-sheet"') == 1
@@ -71,7 +72,7 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert "vision-stage0" not in text and "round1" not in text
 
 
-def test_v4_floating_panel_controls(tmp_path):
+def test_v5_floating_panel_controls(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "form.html"
     build(target, photos=[("photo_02", photo)])
@@ -93,6 +94,25 @@ def test_v4_floating_panel_controls(tmp_path):
     assert "panel: panelValues(section)" in text
     assert "const panel = state.panel || {}" in text
     assert "Две последние строки" in text
+
+
+def test_v5_enter_adds_and_no_move_handle(tmp_path):
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)])
+    text = target.read_text(encoding="utf-8")
+    assert "✥" not in text
+    assert "move-handle" not in text
+    assert 'data-handle="move"' in text
+    assert "stroke-width: 1.5" in text
+    assert "за саму область" in text
+    assert "Enter в поле «Значение»" in text
+    assert "document.addEventListener('keydown'" in text
+    assert "event.key !== 'Enter'" in text
+    assert "event.isComposing" in text
+    assert "event.target.closest('input.panel-value')" in text
+    assert "panelAdd(section)" in text
+    assert "version: 5" in text
 
 
 def test_v3_save_restore_and_finish_handlers(tmp_path):

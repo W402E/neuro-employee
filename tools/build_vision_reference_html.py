@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Визуальная форма эталона v4: поворот, рамка-поле и плавающая панель разметки.
+"""Визуальная форма эталона v5: поворот, рамка-поле и плавающая панель разметки.
 
 HTML самодостаточный: фото встроены как base64 data URI, внешних ссылок нет.
 Ответы VLM и Tesseract в форму не попадают — эталон заполняет человек.
@@ -7,6 +7,8 @@ HTML самодостаточный: фото встроены как base64 dat
 Координаты рамки (rect) — доли ИСХОДНОГО (неповёрнутого) фото. orientation —
 поворот по часовой стрелке (0/90/180/270), который пользователь выбрал для чтения.
 На экране рамка пересчитывается по orientation; при сохранении — обратно.
+Рамка двигается за саму область, уголки меняют размер; крестика-ручки нет.
+Enter в поле «Значение» делает то же, что «+ Добавить строку».
 Панель разметки sticky, хранит ввод и показывает две последние строки.
 """
 from __future__ import annotations
@@ -27,7 +29,7 @@ PHOTO_NUMBERS = (2, 3, 4, 5, 6)
 INITIAL_ROWS = 0
 MAX_WIDTH = 1400
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-TITLE = "Эталон полей и цифр — 5 фото (v4)"
+TITLE = "Эталон полей и цифр — 5 фото (v5)"
 DEFAULT_RECT = {"x": 0.05, "y": 0.05, "w": 0.35, "h": 0.15}
 CORNERS = ("nw", "ne", "sw", "se")
 
@@ -107,16 +109,11 @@ button.delete-row { border-color: #b06565; color: #7a1f1f; padding: 5px 9px; fon
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .overlay .row-frame { fill: rgba(192, 106, 0, 0.04); stroke: #c06a00; stroke-width: 2;
   stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; pointer-events: none; }
-.overlay .draft-frame { fill: rgba(31, 95, 153, 0.12); stroke: #1f5f99; stroke-width: 3;
+.overlay .draft-frame { fill: rgba(31, 95, 153, 0.10); stroke: #1f5f99; stroke-width: 1.5;
   vector-effect: non-scaling-stroke; pointer-events: all; cursor: move; }
-.overlay .draft-frame:hover { fill: rgba(31, 95, 153, 0.18); }
-.overlay .handle, .overlay .move-handle { pointer-events: all; }
-.overlay .handle text, .overlay .move-handle text {
-  font-family: "Segoe UI", Arial, sans-serif; user-select: none;
-}
-.overlay .handle { cursor: nwse-resize; }
+.overlay .draft-frame:hover { fill: rgba(31, 95, 153, 0.16); }
+.overlay .handle { pointer-events: all; cursor: nwse-resize; }
 .overlay .handle[data-handle="ne"], .overlay .handle[data-handle="sw"] { cursor: nesw-resize; }
-.overlay .move-handle { cursor: move; }
 .frame-tools { margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .hint { color: #455668; font-size: 15px; }
 .table-wrap { overflow-x: auto; }
@@ -314,7 +311,7 @@ JS = r"""
       sheets[section.dataset.photo] = sectionState(section);
     });
     return {
-      version: 4,
+      version: 5,
       kind: 'vision-reference-progress',
       savedAt: new Date().toISOString(),
       sheets: sheets
@@ -640,19 +637,12 @@ JS = r"""
     const y = display.y * view.h;
     const w = display.w * view.w;
     const h = display.h * view.h;
-    const centerX = x + w / 2;
-    const moveY = y + Math.min(18, Math.max(12, h / 2));
     markup += '<rect class="draft-frame" data-handle="move" x="' + x + '" y="' + y +
       '" width="' + w + '" height="' + h + '"></rect>';
     markup += handleMarkup(x, y, 'nw');
     markup += handleMarkup(x + w, y, 'ne');
     markup += handleMarkup(x, y + h, 'sw');
     markup += handleMarkup(x + w, y + h, 'se');
-    markup += '<g class="move-handle" data-handle="move">' +
-      '<circle cx="' + centerX + '" cy="' + moveY + '" r="18" fill="transparent"></circle>' +
-      '<circle cx="' + centerX + '" cy="' + moveY + '" r="12" fill="#1f5f99"></circle>' +
-      '<text x="' + centerX + '" y="' + moveY + '" text-anchor="middle" ' +
-      'dominant-baseline="central" fill="#ffffff" font-size="14">✥</text></g>';
     svg.innerHTML = markup;
   }
 
@@ -897,6 +887,16 @@ JS = r"""
     scheduleAutosave();
   });
 
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    const input = event.target.closest('input.panel-value');
+    if (!input) return;
+    const section = input.closest('section.photo-card');
+    if (!section || section.classList.contains('done')) return;
+    event.preventDefault();
+    panelAdd(section);
+  });
+
   const saveJson = document.getElementById('save-json');
   if (saveJson) saveJson.addEventListener('click', function () {
     flushAutosave();
@@ -1076,7 +1076,7 @@ def _section_html(photo, payload, rows_per_photo):
   </div>
   <div class="frame-tools">
     <button type="button" class="add-field">+ поле</button>
-    <span class="hint">Рамку тяните за любую точку или за ручку ✥; размер — уголками.
+    <span class="hint">Рамку тяните за саму область; размер — уголками.
       Синяя рамка — новая строка, оранжевые — уже добавленные. Линии таблицы в рамке
       считаются границами поля.</span>
   </div>
@@ -1124,7 +1124,7 @@ def build(output=TARGET, photos=None, photos_dir=PHOTOS_DIR, numbers=PHOTO_NUMBE
        подходит и печатный, и рукописный текст. Одна строка — одно поле.</p>
     <p>Поверните фото кнопкой, чтобы текст читался. Последний поворот сохранится
        как правильная ориентация чтения этого фото (orientation). Рамка движется
-       за любую точку или за ручку ✥, размер меняется уголками.</p>
+       за саму область, размер меняется уголками.</p>
     <p>Если не читается — напишите <b>«не видно»</b>. Если в рамке линии таблицы,
        края рамки и линии считаются границами поля.</p>
     <p class="warn">ПДн не вписывайте: ФИО, адрес, телефон, паспорт, длинный номер.
@@ -1134,8 +1134,8 @@ def build(output=TARGET, photos=None, photos_dir=PHOTOS_DIR, numbers=PHOTO_NUMBE
        файла; «Лист завершён» скачает готовый JSON для папки
        tests\\corpus_local\\vision-reference-done\\ и запуска tools\\vision_reference_apply.py.</p>
     <p><b>Панель разметки.</b> Введите значение (при желании поле и примечание) и нажмите
-       «+ Добавить строку» — строка уйдёт в таблицу, а две последние останутся в панели.
-       «Отменить последнюю» удалит последнюю строку и вернёт её в панель.</p>
+       «+ Добавить строку» или Enter в поле «Значение» — строка уйдёт в таблицу, а две
+       последние останутся в панели. «Отменить последнюю» удалит последнюю строку и вернёт её в панель.</p>
     <p>Ответы VLM и Tesseract здесь не показываются: эталон независимый.
        Фото встроены в файл, интернет не нужен.</p>
   </div>
