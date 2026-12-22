@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Визуальная форма эталона v5: поворот, рамка-поле и плавающая панель разметки.
+"""Визуальная форма эталона v6: поворот, рамка-поле и плавающая панель разметки.
 
 HTML самодостаточный: фото встроены как base64 data URI, внешних ссылок нет.
 Ответы VLM и Tesseract в форму не попадают — эталон заполняет человек.
@@ -7,8 +7,8 @@ HTML самодостаточный: фото встроены как base64 dat
 Координаты рамки (rect) — доли ИСХОДНОГО (неповёрнутого) фото. orientation —
 поворот по часовой стрелке (0/90/180/270), который пользователь выбрал для чтения.
 На экране рамка пересчитывается по orientation; при сохранении — обратно.
-Рамка двигается за саму область, уголки меняют размер; крестика-ручки нет.
-Enter в поле «Значение» делает то же, что «+ Добавить строку».
+Рамка двигается за саму область; размер меняет один маленький уголок справа внизу.
+Крестика-ручки нет. Enter в поле «Значение» делает то же, что «+ Добавить строку».
 Панель разметки sticky, хранит ввод и показывает две последние строки.
 """
 from __future__ import annotations
@@ -29,9 +29,9 @@ PHOTO_NUMBERS = (2, 3, 4, 5, 6)
 INITIAL_ROWS = 0
 MAX_WIDTH = 1400
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-TITLE = "Эталон полей и цифр — 5 фото (v5)"
+TITLE = "Эталон полей и цифр — 5 фото (v6)"
 DEFAULT_RECT = {"x": 0.05, "y": 0.05, "w": 0.35, "h": 0.15}
-CORNERS = ("nw", "ne", "sw", "se")
+CORNERS = ("se",)
 
 CSS = """
 :root { color-scheme: light; }
@@ -113,7 +113,6 @@ button.delete-row { border-color: #b06565; color: #7a1f1f; padding: 5px 9px; fon
   vector-effect: non-scaling-stroke; pointer-events: all; cursor: move; }
 .overlay .draft-frame:hover { fill: rgba(31, 95, 153, 0.16); }
 .overlay .handle { pointer-events: all; cursor: nwse-resize; }
-.overlay .handle[data-handle="ne"], .overlay .handle[data-handle="sw"] { cursor: nesw-resize; }
 .frame-tools { margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .hint { color: #455668; font-size: 15px; }
 .table-wrap { overflow-x: auto; }
@@ -144,7 +143,8 @@ JS = r"""
 (function () {
   const DEFAULT_RECT = {x: 0.05, y: 0.05, w: 0.35, h: 0.15};
   const MIN_SIZE = 0.005;
-  const HANDLE_RADIUS = 7;
+  const HANDLE_RADIUS = 4;
+  const HANDLE_HIT_RADIUS = 7;
   const STORAGE_KEY = 'vision-reference-form-v3';
   const PROGRESS_FILE = 'vision-reference-progress.json';
   const DONE_PREFIX = 'vision-reference-done-';
@@ -311,7 +311,7 @@ JS = r"""
       sheets[section.dataset.photo] = sectionState(section);
     });
     return {
-      version: 5,
+      version: 6,
       kind: 'vision-reference-progress',
       savedAt: new Date().toISOString(),
       sheets: sheets
@@ -605,9 +605,10 @@ JS = r"""
 
   function handleMarkup(cx, cy, name) {
     return '<g class="handle" data-handle="' + name + '">' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="18" fill="transparent"></circle>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + HANDLE_HIT_RADIUS +
+      '" fill="transparent"></circle>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + HANDLE_RADIUS + '" ' +
-      'fill="#ffffff" stroke="#1f5f99" stroke-width="3"></circle>' +
+      'fill="#ffffff" fill-opacity="0.85" stroke="#1f5f99" stroke-width="1.5"></circle>' +
       '</g>';
   }
 
@@ -639,9 +640,6 @@ JS = r"""
     const h = display.h * view.h;
     markup += '<rect class="draft-frame" data-handle="move" x="' + x + '" y="' + y +
       '" width="' + w + '" height="' + h + '"></rect>';
-    markup += handleMarkup(x, y, 'nw');
-    markup += handleMarkup(x + w, y, 'ne');
-    markup += handleMarkup(x, y + h, 'sw');
     markup += handleMarkup(x + w, y + h, 'se');
     svg.innerHTML = markup;
   }
@@ -1076,7 +1074,7 @@ def _section_html(photo, payload, rows_per_photo):
   </div>
   <div class="frame-tools">
     <button type="button" class="add-field">+ поле</button>
-    <span class="hint">Рамку тяните за саму область; размер — уголками.
+    <span class="hint">Рамку тяните за саму область; размер — маленьким уголком справа внизу.
       Синяя рамка — новая строка, оранжевые — уже добавленные. Линии таблицы в рамке
       считаются границами поля.</span>
   </div>
@@ -1124,7 +1122,7 @@ def build(output=TARGET, photos=None, photos_dir=PHOTOS_DIR, numbers=PHOTO_NUMBE
        подходит и печатный, и рукописный текст. Одна строка — одно поле.</p>
     <p>Поверните фото кнопкой, чтобы текст читался. Последний поворот сохранится
        как правильная ориентация чтения этого фото (orientation). Рамка движется
-       за саму область, размер меняется уголками.</p>
+       за саму область, размер меняет один маленький уголок справа внизу.</p>
     <p>Если не читается — напишите <b>«не видно»</b>. Если в рамке линии таблицы,
        края рамки и линии считаются границами поля.</p>
     <p class="warn">ПДн не вписывайте: ФИО, адрес, телефон, паспорт, длинный номер.

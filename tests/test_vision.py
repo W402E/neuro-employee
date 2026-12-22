@@ -181,7 +181,8 @@ def test_context_is_added_to_prompt(monkeypatch):
 
     monkeypatch.setattr(vision, "_post_chat", fake_post)
     context = {"document_type": "квитанция", "field": "показание",
-               "source": "строка таблицы", "character_type": "цифры"}
+               "source": "строка таблицы", "character_type": "цифры",
+               "meaning": "смысл листка"}
     first = vision.read_crop(b"context-a", context=context, use_cache=False)
     second = vision.read_crop(b"context-a",
                               context={"document_type": "квитанция",
@@ -190,6 +191,7 @@ def test_context_is_added_to_prompt(monkeypatch):
     assert second["status"] == "ok"
     assert "вид документа — квитанция" in captured[0]["messages"][0]["content"]
     assert "поле — показание" in captured[0]["messages"][0]["content"]
+    assert "о чём документ — смысл листка" in captured[0]["messages"][0]["content"]
     assert len(captured) == 2
 
 

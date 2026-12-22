@@ -51,6 +51,7 @@ CONTEXT_LABELS = (
     ("field", "поле"),
     ("source", "откуда"),
     ("character_type", "тип знаков"),
+    ("meaning", "о чём документ"),
 )
 LABEL_CONFIRMED = "подтверждено"
 LABEL_CHECK = "нужна проверка"
@@ -165,7 +166,7 @@ def _base_payload(messages, keep_alive=KEEP_ALIVE, num_predict=NUM_PREDICT):
 
 
 def context_text(context):
-    """Строка контекста для промпта; без ПДн — только вид, поле, источник, знаки."""
+    """Строка контекста для промпта; без ПДн — вид, поле, источник, знаки, смысл."""
     parts = []
     for key, label in CONTEXT_LABELS:
         value = (context or {}).get(key)

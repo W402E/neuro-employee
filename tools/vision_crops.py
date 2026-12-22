@@ -84,17 +84,18 @@ def _cache(path):
     return None
 
 
-def _read_vlm(crop_path, cache_path, force, prompt):
+def _read_vlm(crop_path, cache_path, force, prompt, context=None):
     model = settings.vision_model()
+    resolved_prompt = vision.prompt_with_context(prompt, context)
     cached = None if force else _cache(cache_path)
     if (cached and cached.get("status") in ("ok", "empty")
             and cached.get("model") == model
-            and cached.get("prompt") == prompt):
+            and cached.get("prompt") == resolved_prompt):
         return cached
     payload = crop_path.read_bytes()
     started = time.perf_counter()
     result = vision.read_crop(payload, kind="reference_crop", prompt=prompt,
-                              use_cache=True)
+                              context=context, use_cache=True)
     entry = {
         "status": result.get("status"),
         "error": result.get("error"),
@@ -102,7 +103,8 @@ def _read_vlm(crop_path, cache_path, force, prompt):
         "cached": bool(result.get("cached")),
         "text": result.get("text") or "",
         "model": result.get("model") or "",
-        "prompt": prompt,
+        "prompt": resolved_prompt,
+        "context": context or None,
     }
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(entry, ensure_ascii=False, indent=2),
@@ -131,6 +133,25 @@ def _read_tess(crop_path, cache_path, force, mode="page"):
     return entry
 
 
+def sheet_context(rows):
+    """Смысловой контекст только из текстовых строк самого листка."""
+    labels = []
+    for row in rows:
+        value = str(row.get("value") or "").strip()
+        if not value or any(ch.isdigit() for ch in value):
+            continue
+        if len(value) > 120:
+            continue
+        if value not in labels:
+            labels.append(value)
+    if not labels:
+        return ""
+    return ("Текст с самого листка: " + "; ".join(labels) + ". "
+            "Правила: «/» — разделитель (например, систола/диастола), не ошибка; "
+            "в вырезе может быть часть соседнего поля — бери только своё значение; "
+            "случайная помарка — не точка и не цифра.")
+
+
 def _sets(expected_text, observed_text):
     expected = set(extract_numbers(expected_text))
     observed = set(extract_numbers(observed_text, strip_lists=True))
@@ -151,7 +172,7 @@ def _unique_metric(expected, observed):
     }
 
 
-def measure(rows, source, crops, variant, margin, force, prompt=PROMPT):
+def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=None):
     run = OUT / "run"
     crops_dir = OUT / ("crops_" + variant)
     crops_dir.mkdir(parents=True, exist_ok=True)
@@ -171,7 +192,7 @@ def measure(rows, source, crops, variant, margin, force, prompt=PROMPT):
         target = crops_dir / ("row_%02d.png" % number)
         image.crop(box).save(target)
         vlm = _read_vlm(target, run / ("vlm_%s_row_%02d.json" % (variant, number)),
-                        force, prompt)
+                        force, prompt, context)
         tess = _read_tess(target, run / ("tess_%s_row_%02d.json" % (variant, number)),
                           force, mode="page")
         tess_digits = _read_tess(
@@ -312,6 +333,8 @@ def main():
                         help="модель Ollama; иначе VISION_MODEL/умолчание")
     parser.add_argument("--prompt", default="", help="текст промпта; иначе базовый")
     parser.add_argument("--prompt-file", default="", help="файл с текстом промпта")
+    parser.add_argument("--sheet-context", action="store_true",
+                        help="добавить контекст и правила из текстовых строк листка")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
@@ -322,6 +345,11 @@ def main():
         prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
     prompt = prompt or PROMPT
     rows = json.loads(Path(args.reference).read_text(encoding="utf-8"))
+    context = None
+    if args.sheet_context:
+        meaning = sheet_context(rows)
+        if meaning:
+            context = {"meaning": meaning}
     limit = len(rows) if not args.limit else min(args.limit, len(rows))
     source = Image.open(PHOTO).convert("RGB")
     oriented = {}
@@ -343,6 +371,7 @@ def main():
     print("эталон: строк %d; фото: %dx%d; вырезов %d" % (
         len(rows), source.width, source.height, len(crops)))
     print("запас: %d%%; минимум %d px" % (round(args.margin * 100), MIN_MARGIN_PX))
+    print("контекст листка:", "да" if context else "нет")
     if crops:
         print("размеры вырезов: %dx%d … %dx%d" % (
             min(item["size"][0] for item in crops), min(item["size"][1] for item in crops),
@@ -353,12 +382,14 @@ def main():
     warm = vision.warm_up()
     print("прогрев:", warm.get("status"), "секунд:", round(warm.get("seconds") or 0, 2))
     records, unique = measure(rows[:limit], oriented, crops, args.variant,
-                              args.margin, args.force, prompt=prompt)
+                              args.margin, args.force, prompt=prompt, context=context)
     data = summary(records, unique)
     data["variant"] = args.variant
     data["margin"] = args.margin
     data["model"] = settings.vision_model()
     data["prompt"] = prompt
+    data["sheet_context"] = bool(context)
+    data["context"] = context or None
     (OUT / ("summary_%s.json" % args.variant)).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({key: data[key] for key in

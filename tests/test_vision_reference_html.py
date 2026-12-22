@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Визуальная HTML-форма эталона v5: поворот, рамка, JSON/CSV, без внешних ссылок."""
+"""Визуальная HTML-форма эталона v6: один уголок, поворот, JSON/CSV, без внешних ссылок."""
 import base64
 import io
 import re
@@ -72,7 +72,7 @@ def test_html_form_is_local_and_starts_empty(tmp_path):
     assert "vision-stage0" not in text and "round1" not in text
 
 
-def test_v5_floating_panel_controls(tmp_path):
+def test_v6_floating_panel_controls(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "form.html"
     build(target, photos=[("photo_02", photo)])
@@ -96,7 +96,7 @@ def test_v5_floating_panel_controls(tmp_path):
     assert "Две последние строки" in text
 
 
-def test_v5_enter_adds_and_no_move_handle(tmp_path):
+def test_v6_enter_adds_and_no_move_handle(tmp_path):
     photo = _synthetic(tmp_path / "tiny.jpg")
     target = tmp_path / "form.html"
     build(target, photos=[("photo_02", photo)])
@@ -112,7 +112,24 @@ def test_v5_enter_adds_and_no_move_handle(tmp_path):
     assert "event.isComposing" in text
     assert "event.target.closest('input.panel-value')" in text
     assert "panelAdd(section)" in text
-    assert "version: 5" in text
+    assert "version: 6" in text
+
+
+def test_v6_one_small_bottom_right_corner(tmp_path):
+    photo = _synthetic(tmp_path / "tiny.jpg")
+    target = tmp_path / "form.html"
+    build(target, photos=[("photo_02", photo)])
+    text = target.read_text(encoding="utf-8")
+    assert text.count("markup += handleMarkup(") == 1
+    assert "handleMarkup(x + w, y + h, 'se')" in text
+    for name in ("nw", "ne", "sw"):
+        assert "handleMarkup(x, y, '%s')" % name not in text
+        assert 'data-handle="%s"' % name not in text
+    assert "const HANDLE_RADIUS = 4;" in text
+    assert "const HANDLE_HIT_RADIUS = 7;" in text
+    assert 'fill-opacity="0.85"' in text
+    assert "маленьким уголком справа внизу" in text
+    assert "один маленький уголок справа внизу" in text
 
 
 def test_v3_save_restore_and_finish_handlers(tmp_path):
