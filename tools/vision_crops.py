@@ -1,21 +1,23 @@
 # -*- coding: utf-8 -*-
-r"""Замер по вырезам эталона photo_06: qwen2.5vl:3b + Tesseract.
+r"""Замер по вырезам эталона photo_06: qwen2.5vl:3b / gemma3:4b + Tesseract.
 
 Вход — ручной эталон (39 строк: rect, orientation, field, value, note) и фото.
 Для каждой строки делается вырез по rect с поворотом orientation; вариант с запасом
-вокруг рамки и без запаса. Вырезы и сырые ответы остаются в `tests/corpus_local/`
+вокруг рамки и без запаса. Модель и промпт можно задать явно; сырые ответы лежат
+отдельно по варианту. Вырезы и сырые ответы остаются в `tests/corpus_local/`
 (вне git). В stdout и итоговую сводку идут только идентификаторы, счётчики и доли;
 значения, поля и примечания не печатаются.
 
 Запуск:
     .venv\Scripts\python.exe tools\vision_crops.py --limit 2
-    .venv\Scripts\python.exe tools\vision_crops.py
+    .venv\Scripts\python.exe tools\vision_crops.py --variant gemma3 --model gemma3:4b
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import os
 import statistics
 import sys
 import time
@@ -28,6 +30,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import recognition                      # noqa: E402
+import settings                         # noqa: E402
 import vision                           # noqa: E402
 from tools.vision_reference_apply import extract_numbers  # noqa: E402
 
@@ -81,13 +84,16 @@ def _cache(path):
     return None
 
 
-def _read_vlm(crop_path, cache_path, force):
+def _read_vlm(crop_path, cache_path, force, prompt):
+    model = settings.vision_model()
     cached = None if force else _cache(cache_path)
-    if cached and cached.get("status") in ("ok", "empty"):
+    if (cached and cached.get("status") in ("ok", "empty")
+            and cached.get("model") == model
+            and cached.get("prompt") == prompt):
         return cached
     payload = crop_path.read_bytes()
     started = time.perf_counter()
-    result = vision.read_crop(payload, kind="reference_crop", prompt=PROMPT,
+    result = vision.read_crop(payload, kind="reference_crop", prompt=prompt,
                               use_cache=True)
     entry = {
         "status": result.get("status"),
@@ -96,6 +102,7 @@ def _read_vlm(crop_path, cache_path, force):
         "cached": bool(result.get("cached")),
         "text": result.get("text") or "",
         "model": result.get("model") or "",
+        "prompt": prompt,
     }
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(entry, ensure_ascii=False, indent=2),
@@ -144,7 +151,7 @@ def _unique_metric(expected, observed):
     }
 
 
-def measure(rows, source, crops, variant, margin, force):
+def measure(rows, source, crops, variant, margin, force, prompt=PROMPT):
     run = OUT / "run"
     crops_dir = OUT / ("crops_" + variant)
     crops_dir.mkdir(parents=True, exist_ok=True)
@@ -163,7 +170,8 @@ def measure(rows, source, crops, variant, margin, force):
         box = crop_box(row["rect"], angle, image.width, image.height, margin)
         target = crops_dir / ("row_%02d.png" % number)
         image.crop(box).save(target)
-        vlm = _read_vlm(target, run / ("vlm_%s_row_%02d.json" % (variant, number)), force)
+        vlm = _read_vlm(target, run / ("vlm_%s_row_%02d.json" % (variant, number)),
+                        force, prompt)
         tess = _read_tess(target, run / ("tess_%s_row_%02d.json" % (variant, number)),
                           force, mode="page")
         tess_digits = _read_tess(
@@ -299,10 +307,20 @@ def main():
     parser.add_argument("--reference", default=str(REFERENCE))
     parser.add_argument("--margin", type=float, default=MARGIN_FRACTION)
     parser.add_argument("--variant", default="margin",
-                        help="имя варианта: margin или tight")
+                        help="имя варианта: margin, tight, gemma3, consensus_qwen…")
+    parser.add_argument("--model", default="",
+                        help="модель Ollama; иначе VISION_MODEL/умолчание")
+    parser.add_argument("--prompt", default="", help="текст промпта; иначе базовый")
+    parser.add_argument("--prompt-file", default="", help="файл с текстом промпта")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
+    if args.model:
+        os.environ["VISION_MODEL"] = args.model
+    prompt = args.prompt.strip()
+    if args.prompt_file:
+        prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
+    prompt = prompt or PROMPT
     rows = json.loads(Path(args.reference).read_text(encoding="utf-8"))
     limit = len(rows) if not args.limit else min(args.limit, len(rows))
     source = Image.open(PHOTO).convert("RGB")
@@ -335,10 +353,12 @@ def main():
     warm = vision.warm_up()
     print("прогрев:", warm.get("status"), "секунд:", round(warm.get("seconds") or 0, 2))
     records, unique = measure(rows[:limit], oriented, crops, args.variant,
-                              args.margin, args.force)
+                              args.margin, args.force, prompt=prompt)
     data = summary(records, unique)
     data["variant"] = args.variant
     data["margin"] = args.margin
+    data["model"] = settings.vision_model()
+    data["prompt"] = prompt
     (OUT / ("summary_%s.json" % args.variant)).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({key: data[key] for key in
