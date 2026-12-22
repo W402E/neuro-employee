@@ -2,6 +2,7 @@
 """Кэш замеров по вырезам не смешивает модели и промпты."""
 import json
 
+import vision
 from tools import vision_crops as crops
 
 
@@ -22,6 +23,8 @@ def test_vlm_cache_respects_model_prompt_and_context(tmp_path, monkeypatch):
     second = crops._read_vlm(crop, cache, False, "prompt-1")
     assert first["text"] == "1"
     assert second["text"] == "1"
+    assert first["context_warning"] == vision.CONTEXT_WARNING
+    assert second["context_warning"] == vision.CONTEXT_WARNING
     assert calls == [("prompt-1", None)]
     third = crops._read_vlm(crop, cache, False, "prompt-2")
     assert third["prompt"] == "prompt-2"
@@ -36,9 +39,10 @@ def test_vlm_cache_respects_model_prompt_and_context(tmp_path, monkeypatch):
     monkeypatch.setattr(crops.settings, "vision_model", lambda: "model-a")
     context = {"meaning": "контекст листка"}
     calls.clear()
-    crops._read_vlm(crop, cache, False, "prompt-2", context)
+    with_context = crops._read_vlm(crop, cache, False, "prompt-2", context)
     crops._read_vlm(crop, cache, False, "prompt-2", context)
     assert calls == [("prompt-2", context)]
+    assert with_context["context_warning"] is None
 
 
 def test_sheet_context_uses_only_text_from_sheet():

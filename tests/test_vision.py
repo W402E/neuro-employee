@@ -192,7 +192,51 @@ def test_context_is_added_to_prompt(monkeypatch):
     assert "вид документа — квитанция" in captured[0]["messages"][0]["content"]
     assert "поле — показание" in captured[0]["messages"][0]["content"]
     assert "о чём документ — смысл листка" in captured[0]["messages"][0]["content"]
+    assert first["context_warning"] is None
+    assert second["context_warning"] == vision.CONTEXT_WARNING
     assert len(captured) == 2
+
+
+def test_context_warning_requires_meaning():
+    assert vision.context_warning(None) == vision.CONTEXT_WARNING
+    assert vision.context_warning({}) == vision.CONTEXT_WARNING
+    assert vision.context_warning({"document_type": "квитанция"}) == vision.CONTEXT_WARNING
+    assert vision.context_warning({"meaning": "  "}) == vision.CONTEXT_WARNING
+    assert vision.context_warning({"meaning": "смысл листка"}) == ""
+
+
+def test_read_crop_warns_without_context(monkeypatch):
+    monkeypatch.setattr(vision, "is_enabled", lambda: True)
+    monkeypatch.setattr(vision, "_engine_live", lambda: True)
+    captured = []
+
+    def fake_post(payload, timeout):
+        captured.append(payload)
+        return fake_response("100")
+
+    monkeypatch.setattr(vision, "_post_chat", fake_post)
+    result = vision.read_crop(b"no-context", use_cache=False)
+    assert result["status"] == "ok"
+    assert result["context_warning"] == vision.CONTEXT_WARNING
+    assert vision.CONTEXT_WARNING not in captured[0]["messages"][0]["content"]
+
+
+def test_read_variants_passes_context_to_crop(monkeypatch):
+    captured = []
+
+    def fake_crop(image_bytes, kind="digits", prompt=None, context=None,
+                  use_cache=True):
+        captured.append(context)
+        return {"status": "ok", "text": '{"variants": [{"value": "12"}]}',
+                "crop_hash": "a" * 64, "kind": kind, "seconds": 0.1,
+                "cached": False, "model": "test", "crop_id": "a" * 12,
+                "error": None,
+                "context_warning": vision.context_warning(context) or None}
+
+    monkeypatch.setattr(vision, "read_crop", fake_crop)
+    result = vision.read_variants(b"image", context={"meaning": "смысл листка"})
+    assert captured == [{"meaning": "смысл листка"}]
+    assert result["context_warning"] is None
 
 
 def test_parse_variants_keeps_model_probabilities_honest():

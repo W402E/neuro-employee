@@ -4,7 +4,9 @@ r"""VISION — локальный видящий модуль и перекрё�
 Один вызов — одна вырезанная картинка, локальная Ollama /api/chat, temperature 0.
 Первый (холодный) вызов ждёт 180 секунд, последующие — 90; keep_alive 10m.
 Кэш — по хэшу выреза, модели и промпту. Без Ollama модуль тихо выключен.
-В журнал идут только идентификатор выреза, тип, длительность и код ошибки.
+Смысл документа (`meaning`) обязателен: без него ответ идёт с предупреждением
+«Контекст не задан: есть ли контекст для этого документа?». В журнал идут только
+идентификатор выреза, тип, длительность и код ошибки.
 """
 import base64
 import hashlib
@@ -55,6 +57,7 @@ CONTEXT_LABELS = (
 )
 LABEL_CONFIRMED = "подтверждено"
 LABEL_CHECK = "нужна проверка"
+CONTEXT_WARNING = "Контекст не задан: есть ли контекст для этого документа?"
 
 LOGGER = logging_utils.get_logger("vision")
 _CACHE = OrderedDict()
@@ -177,6 +180,20 @@ def context_text(context):
     return "Контекст: " + "; ".join(parts) + ". Учитывай контекст, не придумывай."
 
 
+def context_warning(context):
+    """Смысл документа обязателен; без него — вопрос, а не выдуманный контекст."""
+    meaning = (context or {}).get("meaning") if isinstance(context, dict) else None
+    if meaning is not None and str(meaning).strip():
+        return ""
+    return CONTEXT_WARNING
+
+
+def _with_context_warning(result, context):
+    warning = context_warning(context)
+    result["context_warning"] = warning or None
+    return result
+
+
 def prompt_with_context(prompt, context=None):
     extra = context_text(context)
     return prompt + ("\n\n" + extra if extra else "")
@@ -210,27 +227,34 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
     """Одна вырезанная картинка → один ответ локальной видящей модели."""
     started = time.perf_counter()
     if not image_bytes:
-        return {"status": "error", "error": "empty_image", "text": "",
-                "seconds": 0.0, "cached": False, "model": settings.vision_model()}
+        return _with_context_warning({
+            "status": "error", "error": "empty_image", "text": "",
+            "seconds": 0.0, "cached": False, "model": settings.vision_model(),
+        }, context)
     model = settings.vision_model()
     prompt = prompt_with_context(prompt or DEFAULT_PROMPT, context)
     digest = hashlib.sha256(image_bytes).hexdigest()
     crop_id = digest[:12]
     key = (digest, model, prompt)
     if not is_enabled():
-        result = {"status": "disabled", "error": "disabled", "text": "",
-                  "seconds": 0.0, "cached": False, "model": model}
+        result = _with_context_warning({
+            "status": "disabled", "error": "disabled", "text": "",
+            "seconds": 0.0, "cached": False, "model": model,
+        }, context)
         _log_call(crop_id, kind, model, False, 0.0, "disabled", "disabled")
         return result
     if use_cache:
         cached = _cache_get(key)
         if cached is not None:
-            result = dict(cached, cached=True, seconds=0.0)
+            result = _with_context_warning(
+                dict(cached, cached=True, seconds=0.0), context)
             _log_call(crop_id, kind, model, True, 0.0, result["status"], result.get("error"))
             return result
     if not _engine_live():
-        result = {"status": "unavailable", "error": "unavailable", "text": "",
-                  "seconds": 0.0, "cached": False, "model": model}
+        result = _with_context_warning({
+            "status": "unavailable", "error": "unavailable", "text": "",
+            "seconds": 0.0, "cached": False, "model": model,
+        }, context)
         _log_call(crop_id, kind, model, False, 0.0, "unavailable", "unavailable")
         return result
     messages = [{
@@ -244,8 +268,10 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
     except Exception as problem:      # noqa: BLE001 — ошибка модели не роняет приложение
         error = _error_code(problem)
         seconds = time.perf_counter() - started
-        result = {"status": "error", "error": error, "text": "",
-                  "seconds": seconds, "cached": False, "model": model}
+        result = _with_context_warning({
+            "status": "error", "error": error, "text": "",
+            "seconds": seconds, "cached": False, "model": model,
+        }, context)
         _log_call(crop_id, kind, model, False, seconds, "error", error)
         return result
     message = data.get("message") or {}
@@ -253,7 +279,7 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
     status = "ok" if text else "empty"
     seconds = time.perf_counter() - started
     _mark_warm()
-    result = {
+    result = _with_context_warning({
         "status": status,
         "error": None if text else "empty",
         "text": text,
@@ -263,7 +289,7 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
         "crop_id": crop_id,
         "crop_hash": digest,
         "kind": kind,
-    }
+    }, context)
     if status == "ok":
         _cache_put(key, dict(result))
     _log_call(crop_id, kind, model, False, seconds, status, result["error"])
@@ -323,8 +349,8 @@ def parse_variants(text):
 
 def read_variants(image_bytes, kind="digits", context=None, use_cache=True):
     """2–3 варианта прочтения одним вызовом; вероятности — только от модели."""
-    prompt = prompt_with_context(VARIANT_PROMPT, context)
-    raw = read_crop(image_bytes, kind=kind, prompt=prompt, context=None,
+    prompt = VARIANT_PROMPT
+    raw = read_crop(image_bytes, kind=kind, prompt=prompt, context=context,
                     use_cache=use_cache)
     if raw["status"] not in ("ok", "empty"):
         return {**raw, "variants": [],
@@ -614,4 +640,5 @@ def review_handwriting(image_bytes, field, context=None, volume=None, tariff=Non
         "seconds": variants.get("seconds"),
         "cached": variants.get("cached"),
         "model": variants.get("model"),
+        "context_warning": variants.get("context_warning"),
     }

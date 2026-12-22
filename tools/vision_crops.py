@@ -4,8 +4,10 @@ r"""Замер по вырезам эталона photo_06: qwen2.5vl:3b / gemma
 Вход — ручной эталон (39 строк: rect, orientation, field, value, note) и фото.
 Для каждой строки делается вырез по rect с поворотом orientation; вариант с запасом
 вокруг рамки и без запаса. Модель и промпт можно задать явно; сырые ответы лежат
-отдельно по варианту. Вырезы и сырые ответы остаются в `tests/corpus_local/`
-(вне git). В stdout и итоговую сводку идут только идентификаторы, счётчики и доли;
+отдельно по варианту. Смысловой контекст листка передаётся всегда; если его нет,
+скрипт печатает предупреждение «Контекст не задан: есть ли контекст для этого
+документа?». Вырезы и сырые ответы остаются в `tests/corpus_local/` (вне git).
+В stdout и итоговую сводку идут только идентификаторы, счётчики и доли;
 значения, поля и примечания не печатаются.
 
 Запуск:
@@ -87,10 +89,12 @@ def _cache(path):
 def _read_vlm(crop_path, cache_path, force, prompt, context=None):
     model = settings.vision_model()
     resolved_prompt = vision.prompt_with_context(prompt, context)
+    warning = vision.context_warning(context)
     cached = None if force else _cache(cache_path)
     if (cached and cached.get("status") in ("ok", "empty")
             and cached.get("model") == model
             and cached.get("prompt") == resolved_prompt):
+        cached["context_warning"] = warning or None
         return cached
     payload = crop_path.read_bytes()
     started = time.perf_counter()
@@ -105,6 +109,7 @@ def _read_vlm(crop_path, cache_path, force, prompt, context=None):
         "model": result.get("model") or "",
         "prompt": resolved_prompt,
         "context": context or None,
+        "context_warning": warning or None,
     }
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(entry, ensure_ascii=False, indent=2),
@@ -372,6 +377,8 @@ def main():
         len(rows), source.width, source.height, len(crops)))
     print("запас: %d%%; минимум %d px" % (round(args.margin * 100), MIN_MARGIN_PX))
     print("контекст листка:", "да" if context else "нет")
+    if not context:
+        print(vision.CONTEXT_WARNING)
     if crops:
         print("размеры вырезов: %dx%d … %dx%d" % (
             min(item["size"][0] for item in crops), min(item["size"][1] for item in crops),
@@ -390,6 +397,7 @@ def main():
     data["prompt"] = prompt
     data["sheet_context"] = bool(context)
     data["context"] = context or None
+    data["context_warning"] = vision.context_warning(context) or None
     (OUT / ("summary_%s.json" % args.variant)).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({key: data[key] for key in
