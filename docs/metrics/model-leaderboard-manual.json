@@ -16,5 +16,23 @@
     "date": "23.12.2026",
     "source": "МОНИТОР.txt (пользователь)",
     "note": "внешний сервис, вне приложения; использован txt пользователя, данные не отправлялись."
+  },
+  {
+    "kind": "single",
+    "model": "qwen3-vl:4b-instruct",
+    "prompt": "P_LINES",
+    "context": "да",
+    "photo": "photo_06",
+    "numeric_rows": 30,
+    "confirmed": null,
+    "recall": 0.962962962962963,
+    "precision": 0.962962962962963,
+    "exact_rows": 28,
+    "unique_matched": 26,
+    "unique_reference": 27,
+    "median_seconds": 113.489,
+    "date": "23.12.2026",
+    "source": "summary_qwen3_vl_4b_instruct_lines.json (целая страница)",
+    "note": "целая страница; P_LINES"
   }
 ]

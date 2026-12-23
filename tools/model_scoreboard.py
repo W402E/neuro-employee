@@ -33,6 +33,7 @@ PROMPT_IDS = {
     "consensus_qwen": "P1",
     "consensus_qwen_context": "P1",
     "qwen3vl4b": "P1",
+    "qwen3vl4binstruct": "P1",
     "consensus_gemma": "P2",
     "consensus_gemma_context": "P2",
 }

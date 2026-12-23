@@ -92,6 +92,9 @@ def _folder(tmp_path):
     _summary(tmp_path / "summary_qwen3vl4b.json", "qwen3vl4b",
              model="qwen3-vl:4b", matched=3, observed=4,
              exact=2, seconds=1_700_000_250)
+    _summary(tmp_path / "summary_qwen3vl4binstruct.json", "qwen3vl4binstruct",
+             model="qwen3-vl:4b-instruct", matched=4, observed=4,
+             exact=2, seconds=1_700_000_260)
     _consensus(tmp_path / "summary_consensus.json", context=False,
                confirmed=1, correct=1, matched=3, seconds=1_700_000_300)
     _consensus(tmp_path / "summary_consensus_nocontext_corrected.json",
@@ -110,6 +113,7 @@ def test_collect_maps_prompts_models_context_and_deduplicates(tmp_path):
     assert ("qwen2.5vl:3b", "P0", "да") in models
     assert ("gemma3:4b", "P0", "нет") in models
     assert ("qwen3-vl:4b", "P1", "нет") in models
+    assert ("qwen3-vl:4b-instruct", "P1", "нет") in models
     assert ("консенсус", "P1+P2", "нет") in models
     assert ("консенсус", "P1+P2", "да") in models
     assert ("Tesseract PSM6", "—", "—") in models
