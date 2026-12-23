@@ -32,6 +32,7 @@ PROMPT_IDS = {
     "gemma_context": "P0",
     "consensus_qwen": "P1",
     "consensus_qwen_context": "P1",
+    "qwen3vl4b": "P1",
     "consensus_gemma": "P2",
     "consensus_gemma_context": "P2",
 }
@@ -65,6 +66,15 @@ def _single_row(path, data, photo):
     unique = vlm.get("unique") or {}
     prompt = PROMPT_IDS.get(variant, "—")
     model = str(data.get("model") or FALLBACK_MODELS.get(variant) or "—")
+    note = ""
+    if variant == "qwen3vl4b":
+        parts = []
+        if data.get("num_predict"):
+            parts.append("лимит %s" % data["num_predict"])
+        errors = (data.get("vlm_statuses") or {}).get("error", 0)
+        if errors:
+            parts.append("ошибок %s" % errors)
+        note = "thinking" + ("; " + "; ".join(parts) if parts else "")
     return {
         "kind": "single",
         "model": model,
@@ -81,6 +91,7 @@ def _single_row(path, data, photo):
         "median_seconds": data.get("vlm_median_seconds"),
         "date": _file_date(path),
         "source": Path(path).name,
+        "note": note,
         "_variant": variant,
     }
 
@@ -276,8 +287,8 @@ def _leaders(rows):
         names = "; ".join(
             "%s %s, контекст %s" % (row["model"], row["prompt"], row["context"])
             for row in by_exact)
-        lines.append("Среди локальных моделей (вырезы) больше всего полностью верных "
-                     "строк — **%d из %s**: %s." % (
+        lines.append("Среди локальных строк больше всего полностью верных строк — "
+                     "**%d из %s**: %s." % (
                          best_exact, by_exact[0]["numeric_rows"], names))
     for row in external:
         lines.append("Внешний ориентир (целая страница) — **%s**: **%s из %s** "
@@ -292,7 +303,7 @@ def _leaders(rows):
         names = "; ".join(
             "%s %s, контекст %s" % (row["model"], row["prompt"], row["context"])
             for row in by_precision)
-        lines.append("Лучшая точность среди одиночных моделей (вырезы) — **%s**: %s." % (
+        lines.append("Лучшая точность среди одиночных моделей — **%s**: %s." % (
             _num(best_precision), names))
     consensus = [row for row in models if row["kind"] == "consensus"]
     for row in consensus:
@@ -361,8 +372,8 @@ def render(rows, photo=PHOTO, as_of=None):
         "* **Внешний ориентир** — ручная строка из "
         "`docs/metrics/model-leaderboard-manual.json`; это не вызов приложения, "
         "данные взяты из сохранённого текста пользователя. Внешняя строка — по "
-        "целой странице; локальные строки — по вырезам, это ориентир, а не тот же "
-        "вход.",
+        "целой странице; локальные строки — по вырезам, если в примечании не указано "
+        "иное; это ориентир, а не тот же вход.",
         "* В отчёт не входят значения, названия полей, примечания и имена.",
         "",
         "## Границы",

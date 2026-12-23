@@ -89,6 +89,9 @@ def _folder(tmp_path):
     _summary(tmp_path / "summary_qwen_context.json", "qwen_context",
              context=True, model="qwen2.5vl:3b", matched=3, observed=4,
              exact=1, seconds=1_700_000_200)
+    _summary(tmp_path / "summary_qwen3vl4b.json", "qwen3vl4b",
+             model="qwen3-vl:4b", matched=3, observed=4,
+             exact=2, seconds=1_700_000_250)
     _consensus(tmp_path / "summary_consensus.json", context=False,
                confirmed=1, correct=1, matched=3, seconds=1_700_000_300)
     _consensus(tmp_path / "summary_consensus_nocontext_corrected.json",
@@ -106,6 +109,7 @@ def test_collect_maps_prompts_models_context_and_deduplicates(tmp_path):
     assert ("qwen2.5vl:3b", "P0", "нет") in models
     assert ("qwen2.5vl:3b", "P0", "да") in models
     assert ("gemma3:4b", "P0", "нет") in models
+    assert ("qwen3-vl:4b", "P1", "нет") in models
     assert ("консенсус", "P1+P2", "нет") in models
     assert ("консенсус", "P1+P2", "да") in models
     assert ("Tesseract PSM6", "—", "—") in models
@@ -161,6 +165,24 @@ def test_manual_external_row_is_added_and_marked(tmp_path):
     assert "| ocr2edit AI OCR, Германия | — | — | photo_06 |" in text
     assert "внешний сервис, данные не отправлялись" in text
     assert "Внешний ориентир" in text
+
+
+def test_manual_local_row_is_counted_as_local(tmp_path):
+    _folder(tmp_path)
+    manual = tmp_path / "manual-local.json"
+    manual.write_text(json.dumps([{
+        "model": "qwen3-vl:4b", "kind": "single",
+        "prompt": "P_LINES", "context": "да", "photo": "photo_06",
+        "numeric_rows": 2, "exact_rows": 2, "recall": 0.9,
+        "precision": 0.9, "unique_matched": 9, "unique_reference": 10,
+        "date": "23.12.2026", "source": "summary_qwen3vl4b_page.json",
+        "note": "целая страница",
+    }], ensure_ascii=False), encoding="utf-8")
+    rows = board.collect(tmp_path, photo="photo_06", manual=manual)
+    assert any(row["source"] == "summary_qwen3vl4b_page.json" for row in rows)
+    text = board.render(rows, photo="photo_06", as_of="23.12.2026")
+    assert "| qwen3-vl:4b | P_LINES | да | photo_06 |" in text
+    assert "Среди локальных строк" in text
 
 
 def test_main_rebuilds_file_in_one_command(tmp_path):

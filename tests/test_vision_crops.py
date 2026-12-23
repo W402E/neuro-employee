@@ -11,7 +11,8 @@ def test_vlm_cache_respects_model_prompt_and_context(tmp_path, monkeypatch):
     crop.write_bytes(b"crop")
     calls = []
 
-    def fake_read(payload, kind=None, prompt=None, context=None, use_cache=True):
+    def fake_read(payload, kind=None, prompt=None, context=None, use_cache=True,
+                  num_predict=None):
         calls.append((prompt, context))
         return {"status": "ok", "text": "1", "model": "model-a",
                 "cached": False, "error": None}
@@ -43,6 +44,26 @@ def test_vlm_cache_respects_model_prompt_and_context(tmp_path, monkeypatch):
     crops._read_vlm(crop, cache, False, "prompt-2", context)
     assert calls == [("prompt-2", context)]
     assert with_context["context_warning"] is None
+
+
+def test_vlm_cache_respects_num_predict(tmp_path, monkeypatch):
+    crop = tmp_path / "crop.png"
+    crop.write_bytes(b"crop")
+    calls = []
+
+    def fake_read(payload, kind=None, prompt=None, context=None, use_cache=True,
+                  num_predict=None):
+        calls.append(num_predict)
+        return {"status": "ok", "text": "1", "model": "model-a",
+                "cached": False, "error": None}
+
+    monkeypatch.setattr(crops.settings, "vision_model", lambda: "model-a")
+    monkeypatch.setattr(crops.vision, "read_crop", fake_read)
+    cache = tmp_path / "cache.json"
+    crops._read_vlm(crop, cache, False, "prompt", num_predict=512)
+    crops._read_vlm(crop, cache, False, "prompt", num_predict=512)
+    crops._read_vlm(crop, cache, False, "prompt", num_predict=1024)
+    assert calls == [512, 1024]
 
 
 def test_sheet_context_uses_only_text_from_sheet():

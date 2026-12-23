@@ -86,20 +86,22 @@ def _cache(path):
     return None
 
 
-def _read_vlm(crop_path, cache_path, force, prompt, context=None):
+def _read_vlm(crop_path, cache_path, force, prompt, context=None, num_predict=None):
     model = settings.vision_model()
     resolved_prompt = vision.prompt_with_context(prompt, context)
     warning = vision.context_warning(context)
     cached = None if force else _cache(cache_path)
     if (cached and cached.get("status") in ("ok", "empty")
             and cached.get("model") == model
-            and cached.get("prompt") == resolved_prompt):
+            and cached.get("prompt") == resolved_prompt
+            and cached.get("num_predict") == num_predict):
         cached["context_warning"] = warning or None
         return cached
     payload = crop_path.read_bytes()
     started = time.perf_counter()
     result = vision.read_crop(payload, kind="reference_crop", prompt=prompt,
-                              context=context, use_cache=True)
+                              context=context, use_cache=True,
+                              num_predict=num_predict)
     entry = {
         "status": result.get("status"),
         "error": result.get("error"),
@@ -110,6 +112,7 @@ def _read_vlm(crop_path, cache_path, force, prompt, context=None):
         "prompt": resolved_prompt,
         "context": context or None,
         "context_warning": warning or None,
+        "num_predict": num_predict,
     }
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(entry, ensure_ascii=False, indent=2),
@@ -177,7 +180,8 @@ def _unique_metric(expected, observed):
     }
 
 
-def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=None):
+def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=None,
+            num_predict=None):
     run = OUT / "run"
     crops_dir = OUT / ("crops_" + variant)
     crops_dir.mkdir(parents=True, exist_ok=True)
@@ -197,7 +201,7 @@ def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=
         target = crops_dir / ("row_%02d.png" % number)
         image.crop(box).save(target)
         vlm = _read_vlm(target, run / ("vlm_%s_row_%02d.json" % (variant, number)),
-                        force, prompt, context)
+                        force, prompt, context, num_predict=num_predict)
         tess = _read_tess(target, run / ("tess_%s_row_%02d.json" % (variant, number)),
                           force, mode="page")
         tess_digits = _read_tess(
@@ -340,6 +344,8 @@ def main():
     parser.add_argument("--prompt-file", default="", help="файл с текстом промпта")
     parser.add_argument("--sheet-context", action="store_true",
                         help="добавить контекст и правила из текстовых строк листка")
+    parser.add_argument("--num-predict", type=int, default=0,
+                        help="лимит токенов ответа; 0 — штатный 192")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
@@ -389,7 +395,8 @@ def main():
     warm = vision.warm_up()
     print("прогрев:", warm.get("status"), "секунд:", round(warm.get("seconds") or 0, 2))
     records, unique = measure(rows[:limit], oriented, crops, args.variant,
-                              args.margin, args.force, prompt=prompt, context=context)
+                              args.margin, args.force, prompt=prompt, context=context,
+                              num_predict=args.num_predict or None)
     data = summary(records, unique)
     data["variant"] = args.variant
     data["margin"] = args.margin
@@ -398,6 +405,7 @@ def main():
     data["sheet_context"] = bool(context)
     data["context"] = context or None
     data["context_warning"] = vision.context_warning(context) or None
+    data["num_predict"] = args.num_predict or None
     (OUT / ("summary_%s.json" % args.variant)).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({key: data[key] for key in

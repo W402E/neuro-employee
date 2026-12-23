@@ -236,7 +236,7 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
     prompt = prompt_with_context(prompt or DEFAULT_PROMPT, context)
     digest = hashlib.sha256(image_bytes).hexdigest()
     crop_id = digest[:12]
-    key = (digest, model, prompt)
+    key = (digest, model, prompt, NUM_PREDICT if num_predict is None else int(num_predict))
     if not is_enabled():
         result = _with_context_warning({
             "status": "disabled", "error": "disabled", "text": "",

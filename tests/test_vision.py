@@ -117,6 +117,21 @@ def test_read_crop_sends_one_image_and_caches(monkeypatch):
     assert payloads[0]["keep_alive"] == "10m"
 
 
+def test_cache_respects_output_limit(monkeypatch):
+    monkeypatch.setattr(vision, "is_enabled", lambda: True)
+    monkeypatch.setattr(vision, "_engine_live", lambda: True)
+    calls = []
+    monkeypatch.setattr(vision, "_post_chat",
+                        lambda payload, timeout: calls.append(1) or fake_response("1"))
+    first = vision.read_crop(b"cache-limit", num_predict=512)
+    second = vision.read_crop(b"cache-limit", num_predict=512)
+    third = vision.read_crop(b"cache-limit", num_predict=1024)
+    assert first["cached"] is False
+    assert second["cached"] is True
+    assert third["cached"] is False
+    assert len(calls) == 2
+
+
 def test_read_crop_accepts_page_limits(monkeypatch):
     monkeypatch.setattr(vision, "is_enabled", lambda: True)
     monkeypatch.setattr(vision, "_engine_live", lambda: True)
