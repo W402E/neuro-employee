@@ -117,6 +117,25 @@ def test_read_crop_sends_one_image_and_caches(monkeypatch):
     assert payloads[0]["keep_alive"] == "10m"
 
 
+def test_read_crop_accepts_page_limits(monkeypatch):
+    monkeypatch.setattr(vision, "is_enabled", lambda: True)
+    monkeypatch.setattr(vision, "_engine_live", lambda: True)
+    payloads = []
+    timeouts = []
+
+    def fake_post(payload, timeout):
+        payloads.append(payload)
+        timeouts.append(timeout)
+        return fake_response("готово")
+
+    monkeypatch.setattr(vision, "_post_chat", fake_post)
+    result = vision.read_crop(b"page", prompt="page", use_cache=False,
+                              num_predict=512, timeout=300)
+    assert result["status"] == "ok"
+    assert payloads[0]["options"]["num_predict"] == 512
+    assert timeouts == [300]
+
+
 def test_timeouts_are_cold_then_warm(monkeypatch):
     monkeypatch.setattr(vision, "is_enabled", lambda: True)
     monkeypatch.setattr(vision, "_engine_live", lambda: True)

@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "external",
+    "model": "ocr2edit AI OCR, Германия",
+    "prompt": "—",
+    "context": "—",
+    "photo": "photo_06",
+    "numeric_rows": 30,
+    "confirmed": null,
+    "recall": 0.962962962962963,
+    "precision": 0.962962962962963,
+    "exact_rows": 29,
+    "unique_matched": 26,
+    "unique_reference": 27,
+    "median_seconds": null,
+    "date": "23.12.2026",
+    "source": "МОНИТОР.txt (пользователь)",
+    "note": "внешний сервис, вне приложения; использован txt пользователя, данные не отправлялись."
+  }
+]

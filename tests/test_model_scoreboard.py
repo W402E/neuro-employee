@@ -130,7 +130,7 @@ def test_render_has_columns_leaders_and_no_values(tmp_path):
     for title in ("Модель / инструмент", "Промпт", "Контекст", "Фото",
                   "Строк с числами", "Полнота", "Точность",
                   "Ошибок (1 − точность)", "Полностью верных строк",
-                  "Уникальных чисел", "Медиана вызова", "Дата"):
+                  "Уникальных чисел", "Медиана вызова", "Дата", "Примечание"):
         assert title in text
     assert "Tesseract PSM6" in text
     assert "Tesseract цифры" in text
@@ -142,6 +142,27 @@ def test_render_has_columns_leaders_and_no_values(tmp_path):
     assert "Поле" not in text
 
 
+def test_manual_external_row_is_added_and_marked(tmp_path):
+    _folder(tmp_path)
+    manual = tmp_path / "manual.json"
+    manual.write_text(json.dumps([{
+        "model": "ocr2edit AI OCR, Германия", "kind": "external",
+        "prompt": "—", "context": "—", "photo": "photo_06",
+        "numeric_rows": 30, "exact_rows": 29, "recall": 0.9,
+        "precision": 0.9, "unique_matched": 9, "unique_reference": 10,
+        "date": "23.12.2026", "source": "МОНИТОР.txt (пользователь)",
+        "note": "внешний сервис, данные не отправлялись",
+    }], ensure_ascii=False), encoding="utf-8")
+    rows = board.collect(tmp_path, photo="photo_06", manual=manual)
+    external = [row for row in rows if row["kind"] == "external"]
+    assert len(external) == 1
+    assert external[0]["source"] == "МОНИТОР.txt (пользователь)"
+    text = board.render(rows, photo="photo_06", as_of="23.12.2026")
+    assert "| ocr2edit AI OCR, Германия | — | — | photo_06 |" in text
+    assert "внешний сервис, данные не отправлялись" in text
+    assert "Внешний ориентир" in text
+
+
 def test_main_rebuilds_file_in_one_command(tmp_path):
     _folder(tmp_path)
     output = tmp_path / "leaderboard.md"
@@ -149,6 +170,7 @@ def test_main_rebuilds_file_in_one_command(tmp_path):
         "--source", str(tmp_path),
         "--output", str(output),
         "--photo", "photo_06",
+        "--manual", "",
         "--as-of", "22.12.2026",
     ])
     assert result == 0

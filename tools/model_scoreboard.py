@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
 
 SOURCE = ROOT / "tests" / "corpus_local" / "vision-crops-2026-12-21"
 OUTPUT = ROOT / "docs" / "metrics" / "model-leaderboard.md"
+MANUAL = ROOT / "docs" / "metrics" / "model-leaderboard-manual.json"
 PHOTO = "photo_06"
 PROMPT_IDS = {
     "margin": "P0",
@@ -153,8 +154,34 @@ def _key(row):
     return (row["kind"], row["model"], row["prompt"], row["context"], row["photo"])
 
 
-def collect(source_dir, photo=PHOTO):
-    """Собрать строки из summary_*.json; повторы одной схемы — свежая дата."""
+def _manual_row(item, photo):
+    """Ручная строка-ориентир: внешний сервис или замер, которого нет в сводках."""
+    if not isinstance(item, dict) or not item.get("model"):
+        return None
+    if item.get("photo") and item.get("photo") != photo:
+        return None
+    return {
+        "kind": str(item.get("kind") or "external"),
+        "model": str(item["model"]),
+        "prompt": str(item.get("prompt") or "—"),
+        "context": str(item.get("context") or "—"),
+        "photo": photo,
+        "numeric_rows": item.get("numeric_rows"),
+        "confirmed": item.get("confirmed"),
+        "recall": _ratio(item.get("recall")),
+        "precision": _ratio(item.get("precision")),
+        "exact_rows": item.get("exact_rows"),
+        "unique_matched": item.get("unique_matched"),
+        "unique_reference": item.get("unique_reference"),
+        "median_seconds": item.get("median_seconds"),
+        "date": str(item.get("date") or "—"),
+        "source": str(item.get("source") or ""),
+        "note": str(item.get("note") or ""),
+    }
+
+
+def collect(source_dir, photo=PHOTO, manual=None):
+    """Собрать строки из summary_*.json и ручного файла-ориентира."""
     source_dir = Path(source_dir)
     summaries = []
     for path in sorted(source_dir.glob("summary*.json")):
@@ -185,6 +212,13 @@ def collect(source_dir, photo=PHOTO):
         rows.append(_tess_row(path, data, photo, "Tesseract PSM6", "tess"))
         rows.append(_tess_row(path, data, photo, "Tesseract цифры", "tess_digits",
                               digits=True))
+    if manual:
+        manual_rows = _read(manual)
+        if isinstance(manual_rows, list):
+            for item in manual_rows:
+                row = _manual_row(item, photo)
+                if row is not None:
+                    rows.append(row)
     return rows
 
 
@@ -214,41 +248,51 @@ def _table(rows):
     lines = [
         "| Модель / инструмент | Промпт | Контекст | Фото | Строк с числами | "
         "Подтверждено | Полнота | Точность | Ошибок (1 − точность) | "
-        "Полностью верных строк | Уникальных чисел | Медиана вызова | Дата |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "Полностью верных строк | Уникальных чисел | Медиана вызова | Дата | "
+        "Примечание |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
     ]
     for row in rows:
-        lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
-            row["model"], row["prompt"], row["context"], row["photo"],
-            _integer(row["numeric_rows"]), _integer(row["confirmed"]),
-            _num(row["recall"]), _num(row["precision"]),
-            _percent(_error(row["precision"])), _integer(row["exact_rows"]),
-            _unique(row), _seconds(row["median_seconds"]), row["date"],
-        ))
+        lines.append(
+            "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                row["model"], row["prompt"], row["context"], row["photo"],
+                _integer(row["numeric_rows"]), _integer(row["confirmed"]),
+                _num(row["recall"]), _num(row["precision"]),
+                _percent(_error(row["precision"])), _integer(row["exact_rows"]),
+                _unique(row), _seconds(row["median_seconds"]), row["date"],
+                row.get("note") or "—",
+            ))
     return lines
 
 
 def _leaders(rows):
     models = [row for row in rows if row["kind"] != "tesseract"]
-    if not models:
-        return []
-    best_exact = max((row["exact_rows"] or 0) for row in models)
-    by_exact = [row for row in models if (row["exact_rows"] or 0) == best_exact]
-    singles = [row for row in models if row["kind"] == "single"]
+    local = [row for row in models if row["kind"] in ("single", "consensus")]
+    external = [row for row in models if row["kind"] == "external"]
     lines = []
-    if by_exact:
+    if local:
+        best_exact = max((row["exact_rows"] or 0) for row in local)
+        by_exact = [row for row in local if (row["exact_rows"] or 0) == best_exact]
         names = "; ".join(
             "%s %s, контекст %s" % (row["model"], row["prompt"], row["context"])
             for row in by_exact)
-        lines.append("Больше всего полностью верных строк — **%d из %s**: %s." % (
-            best_exact, by_exact[0]["numeric_rows"], names))
+        lines.append("Среди локальных моделей (вырезы) больше всего полностью верных "
+                     "строк — **%d из %s**: %s." % (
+                         best_exact, by_exact[0]["numeric_rows"], names))
+    for row in external:
+        lines.append("Внешний ориентир (целая страница) — **%s**: **%s из %s** "
+                     "полностью верных строк, точность прочитанных чисел **%s**. %s" % (
+                         row["model"], _integer(row["exact_rows"]),
+                         _integer(row["numeric_rows"]), _num(row["precision"]),
+                         row.get("note") or ""))
+    singles = [row for row in local if row["kind"] == "single"]
     if singles:
         best_precision = max((row["precision"] or 0) for row in singles)
         by_precision = [row for row in singles if (row["precision"] or 0) == best_precision]
         names = "; ".join(
             "%s %s, контекст %s" % (row["model"], row["prompt"], row["context"])
             for row in by_precision)
-        lines.append("Лучшая точность среди одиночных моделей — **%s**: %s." % (
+        lines.append("Лучшая точность среди одиночных моделей (вырезы) — **%s**: %s." % (
             _num(best_precision), names))
     consensus = [row for row in models if row["kind"] == "consensus"]
     for row in consensus:
@@ -280,8 +324,8 @@ def render(rows, photo=PHOTO, as_of=None):
     lines = [
         "# Лидерборд распознавания — %s" % photo,
         "",
-        "Собрано: %s. Источник — сохранённые сводки `summary_*.json`; модели не "
-        "вызывались. Пересборка одной командой:" % as_of,
+        "Собрано: %s. Источник — сохранённые сводки `summary_*.json` и ручной файл "
+        "ориентиров; модели не вызывались. Пересборка одной командой:" % as_of,
         "",
         "```bat",
         r".venv\Scripts\python.exe tools\model_scoreboard.py",
@@ -314,6 +358,11 @@ def render(rows, photo=PHOTO, as_of=None):
         "вызова нет (два вызова моделей), поэтому прочерк.",
         "* **Tesseract** смысловой контекст не использует; в таблице один замер "
         "на фото, время — по сохранённым кэшам вызовов.",
+        "* **Внешний ориентир** — ручная строка из "
+        "`docs/metrics/model-leaderboard-manual.json`; это не вызов приложения, "
+        "данные взяты из сохранённого текста пользователя. Внешняя строка — по "
+        "целой странице; локальные строки — по вырезам, это ориентир, а не тот же "
+        "вход.",
         "* В отчёт не входят значения, названия полей, примечания и имена.",
         "",
         "## Границы",
@@ -337,8 +386,8 @@ def render(rows, photo=PHOTO, as_of=None):
     return "\n".join(lines)
 
 
-def build(source_dir=SOURCE, output=OUTPUT, photo=PHOTO, as_of=None):
-    rows = collect(source_dir, photo=photo)
+def build(source_dir=SOURCE, output=OUTPUT, photo=PHOTO, as_of=None, manual=MANUAL):
+    rows = collect(source_dir, photo=photo, manual=manual)
     target = Path(output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(render(rows, photo=photo, as_of=as_of), encoding="utf-8")
@@ -350,10 +399,13 @@ def main(argv=None):
     parser.add_argument("--source", default=str(SOURCE))
     parser.add_argument("--output", default=str(OUTPUT))
     parser.add_argument("--photo", default=PHOTO)
+    parser.add_argument("--manual", default=str(MANUAL),
+                        help="JSON ручных строк-ориентиров; пустая строка — без них")
     parser.add_argument("--as-of", default="")
     args = parser.parse_args(argv)
     rows, target = build(source_dir=args.source, output=args.output,
-                         photo=args.photo, as_of=args.as_of or None)
+                         photo=args.photo, as_of=args.as_of or None,
+                         manual=args.manual or None)
     print("лидерборд: %s; строк: %d" % (target, len(rows)))
     return 0
 

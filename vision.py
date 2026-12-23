@@ -223,7 +223,8 @@ def warm_up():
             "model": settings.vision_model()}
 
 
-def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=True):
+def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=True,
+              num_predict=None, timeout=None):
     """Одна вырезанная картинка → один ответ локальной видящей модели."""
     started = time.perf_counter()
     if not image_bytes:
@@ -262,9 +263,10 @@ def read_crop(image_bytes, kind="digits", prompt=None, context=None, use_cache=T
         "content": prompt,
         "images": [base64.b64encode(image_bytes).decode("ascii")],
     }]
-    payload = _base_payload(messages)
+    payload = _base_payload(
+        messages, num_predict=NUM_PREDICT if num_predict is None else int(num_predict))
     try:
-        data = _post_chat(payload, _timeout_for_call())
+        data = _post_chat(payload, timeout if timeout is not None else _timeout_for_call())
     except Exception as problem:      # noqa: BLE001 — ошибка модели не роняет приложение
         error = _error_code(problem)
         seconds = time.perf_counter() - started
