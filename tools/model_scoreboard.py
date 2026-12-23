@@ -34,6 +34,7 @@ PROMPT_IDS = {
     "consensus_qwen_context": "P1",
     "qwen3vl4b": "P1",
     "qwen3vl4binstruct": "P1",
+    "gigachat": "P1",
     "consensus_gemma": "P2",
     "consensus_gemma_context": "P2",
 }
@@ -67,7 +68,7 @@ def _single_row(path, data, photo):
     unique = vlm.get("unique") or {}
     prompt = PROMPT_IDS.get(variant, "—")
     model = str(data.get("model") or FALLBACK_MODELS.get(variant) or "—")
-    note = ""
+    note = str(data.get("note") or "")
     if variant == "qwen3vl4b":
         parts = []
         if data.get("num_predict"):

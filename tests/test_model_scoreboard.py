@@ -205,3 +205,16 @@ def test_main_rebuilds_file_in_one_command(tmp_path):
     assert "Собрано: 22.12.2026" in text
     assert "summary_margin.json" in text
     assert "summary_gemma3.json" in text
+
+
+def test_gigachat_summary_gets_p1_and_note(tmp_path):
+    path = _summary(tmp_path / "summary_gigachat.json", "gigachat", context=True,
+                    model="GigaChat-3.5-432B-A28B", matched=4, observed=4, exact=2)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["note"] = "GigaChat (РФ, облако) через шлюз MultiTool"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    rows = board.collect(tmp_path, photo="photo_06")
+    row = next(item for item in rows if item["model"] == "GigaChat-3.5-432B-A28B")
+    assert row["prompt"] == "P1"
+    assert row["context"] == "да"
+    assert row["note"] == "GigaChat (РФ, облако) через шлюз MultiTool"
