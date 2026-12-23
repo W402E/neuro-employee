@@ -166,11 +166,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--prompt-file", default=str(PROMPT_FILE))
+    parser.add_argument("--variant", default=VARIANT)
     args = parser.parse_args()
 
     base, token = _gateway()
     rows = json.loads(REFERENCE.read_text(encoding="utf-8"))
-    prompt = PROMPT_FILE.read_text(encoding="utf-8").strip()
+    prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
     context = {"meaning": sheet_context(rows)}
     resolved = vision.prompt_with_context(prompt, context)
     limit = len(rows) if not args.limit else min(args.limit, len(rows))
@@ -182,7 +184,7 @@ def main():
     for number, row in enumerate(rows[:limit], 1):
         crop_path = CROPS / ("row_%02d.png" % number)
         entry = _read_row(base, token, crop_path,
-                          RUN / ("gigachat_row_%02d.json" % number),
+                          RUN / ("%s_row_%02d.json" % (args.variant, number)),
                           resolved, args.force)
         expected, observed = _sets(row.get("value"), entry.get("text"))
         expected_union |= expected
@@ -227,7 +229,7 @@ def main():
             [item["vlm_seconds"] for item in records
              if item["vlm_seconds"] is not None]),
         "row_records": records,
-        "variant": VARIANT,
+        "variant": args.variant,
         "margin": MARGIN_FRACTION,
         "model": MODEL,
         "prompt": prompt,
@@ -235,7 +237,7 @@ def main():
         "context": context,
         "note": "GigaChat (РФ, облако) через шлюз MultiTool; вырезы отправлены в сервис",
     }
-    target = OUT / ("summary_%s.json" % VARIANT)
+    target = OUT / ("summary_%s.json" % args.variant)
     target.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "rows": summary["rows"],

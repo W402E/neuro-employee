@@ -19,6 +19,7 @@
 | qwen2.5vl:3b | P1 | да | photo_06 | 30 | — | 0,852 | 0,697 | 30,3% | 21 | 23 / 27 | 2,8 с | 22.12.2026 | — |
 | qwen2.5vl:3b | P0 | да | photo_06 | 30 | — | 0,815 | 0,688 | 31,2% | 21 | 22 / 27 | 33,1 с | 22.12.2026 | — |
 | qwen3-vl:4b | P1 | да | photo_06 | 30 | — | 0,815 | 0,815 | 18,5% | 20 | 22 / 27 | 60,4 с | 23.12.2026 | thinking; лимит 1024; ошибок 10 |
+| GigaChat-3.5-432B-A28B | P2 | да | photo_06 | 30 | — | 0,815 | 0,688 | 31,2% | 20 | 22 / 27 | 1,7 с | 24.12.2026 | GigaChat (РФ, облако) через шлюз MultiTool; вырезы отправлены в сервис |
 | GigaChat-3.5-432B-A28B | P1 | да | photo_06 | 30 | — | 0,815 | 0,647 | 35,3% | 20 | 22 / 27 | 2,1 с | 24.12.2026 | GigaChat (РФ, облако) через шлюз MultiTool; вырезы отправлены в сервис |
 | qwen2.5vl:3b | P1 | нет | photo_06 | 30 | — | 0,778 | 0,636 | 36,4% | 20 | 21 / 27 | 32,4 с | 22.12.2026 | — |
 | qwen3-vl:4b-instruct | P1 | да | photo_06 | 30 | — | 0,778 | 0,636 | 36,4% | 20 | 21 / 27 | 34,2 с | 23.12.2026 | — |
@@ -65,6 +66,7 @@
 * `summary_consensus_qwen_context.json`
 * `summary_qwen_context.json`
 * `summary_qwen3vl4b.json`
+* `summary_gigachat_p2.json`
 * `summary_gigachat.json`
 * `summary_consensus_qwen.json`
 * `summary_qwen3vl4binstruct.json`
