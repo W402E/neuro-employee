@@ -2274,12 +2274,12 @@ def brand_splash():
 
     Если файла нет — возвращаем False, и главная собирается по-старому.
     """
-    import streamlit.components.v1 as components      # noqa: PLC0415
-
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "design", "титул-заставка-2.html")
     if not os.path.exists(path):
         return False
+    import streamlit.components.v1 as components      # noqa: PLC0415
+
     with open(path, encoding="utf-8") as handle:
         markup = handle.read()
     components.html(markup, height=1000, scrolling=False)
@@ -2471,6 +2471,19 @@ def main():
     # Слева — заголовок и разделы, справа — дерево сайта (просьба пользователя: справа на главной,
     # примерно 500 × 800 точек, отдельно от левой части).
     if brand_splash():
+        # Ссылки заставки живут в iframe (components.html): в песочнице переходы
+        # «наверх» заблокированы. Ловим её сообщение postMessage и переходим
+        # в этой же вкладке (страницы не плодятся, кнопка «назад» возвращает на заставку).
+        st.html(
+            "<script>"
+            "window.addEventListener('message', function (e) {"
+            "  if (e.data && e.data.type === 'neuro-nav' && typeof e.data.url === 'string') {"
+            "    window.location.href = e.data.url;"
+            "  }"
+            "});"
+            "</script>",
+            unsafe_allow_javascript=True,
+        )
         presentation_viewer()
         return
 
