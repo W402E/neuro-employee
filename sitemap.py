@@ -270,14 +270,14 @@ WIDE_STYLE = """
   border: 2px solid #1f5f9e;
   border-radius: 16px;
   box-shadow: 0 6px 16px rgba(20,40,70,.18);
-  color: #ffffff;
+  color: #ffffff !important;
   font-size: clamp(30px, 2.25vw, 42px);
   font-weight: 700;
   line-height: 1.1;
   text-decoration: none;
   white-space: nowrap;
 }
-.wmap-root:hover { background: #174c80; border-color: #174c80; color: #ffffff; }
+.wmap-root:hover { background: #174c80; border-color: #174c80; color: #ffffff !important; }
 .wmap-root::after {
   content: "";
   position: absolute;

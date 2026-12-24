@@ -2165,13 +2165,18 @@ def show_scheme():
         st.caption("Блоки и связи: что куда передаётся, что делает код и где "
                    "помогает локальная модель.")
         st.markdown(scheme.scheme_html(), unsafe_allow_html=True)
+        cols_2 = st.columns(2)
+        with cols_2[0]:
+            st.link_button("Открыть схему работы страницей (HTML)",
+                           "/app/static/schemes/scheme.html")
         poster = os.path.join(app_root(), "docs", "scheme", "scheme-A1.pdf")
         if os.path.exists(poster):
-            with open(poster, "rb") as handle:
-                st.download_button("Скачать схему на лист A1 (PDF)",
-                                   handle.read(),
-                                   file_name="схема-работы-приложения-A1.pdf",
-                                   mime="application/pdf", key="scheme_a1_pdf")
+            with cols_2[1]:
+                with open(poster, "rb") as handle:
+                    st.download_button("Скачать схему на лист A1 (PDF)",
+                                       handle.read(),
+                                       file_name="схема-работы-приложения-A1.pdf",
+                                       mime="application/pdf", key="scheme_a1_pdf")
     except Exception:      # noqa: BLE001 — модуля схемы может не быть
         pass
 
@@ -2179,28 +2184,23 @@ def show_scheme():
 def show_extra_schemes():
     """Два листа-схемы в конце карты сайта: оркестрация и внутри продукта."""
     items = [
-        ("orchestration-scheme.html", "Лист 1 — оркестрация (HTML)",
-         "схема-оркестрация.html"),
-        ("product-scheme.html", "Лист 2 — внутри продукта (HTML)",
-         "схема-продукт.html"),
+        ("orchestration-scheme.html", "Лист 1 — оркестрация (HTML)"),
+        ("product-scheme.html", "Лист 2 — внутри продукта (HTML)"),
     ]
+    schemes_dir = os.path.join(app_root(), "static", "schemes")
     have = []
-    for name, label, file_name in items:
-        path_2 = os.path.join(app_root(), "docs", name)
-        if os.path.exists(path_2):
-            have.append((path_2, label, file_name))
+    for name, label in items:
+        if os.path.exists(os.path.join(schemes_dir, name)):
+            have.append((name, label))
     if not have:
         return
     st.markdown("### Схемы работы: два листа")
-    st.caption("Нажмите кнопку — файл HTML скачается; откройте его в браузере "
-               "двойным щелчком. Лист 1 — оркестрация, лист 2 — внутри продукта.")
+    st.caption("Нажмите кнопку — схема откроется отдельной страницей в браузере "
+               "(не скачивается). Лист 1 — оркестрация, лист 2 — внутри продукта.")
     cols_2 = st.columns(len(have))
-    for place, (path_2, label, file_name) in enumerate(have):
+    for place, (name, label) in enumerate(have):
         with cols_2[place]:
-            with open(path_2, "rb") as handle:
-                st.download_button(label, handle.read(), file_name=file_name,
-                                   mime="text/html",
-                                   key="extra_scheme_%d" % place)
+            st.link_button(label, "/app/static/schemes/" + name)
 
 
 def page_map():
@@ -2289,7 +2289,7 @@ def brand_splash():
 def presentation_viewer():
     """Встроенный просмотр защитной презентации под заставкой."""
     st.subheader("Презентация")
-    st.iframe("/app/static/presentation/viewer.html", height=760,
+    st.iframe("/app/static/presentation/viewer.html?v=20261224", height=760,
               alt="Защитная презентация «Нейросотрудникѣ»")
     st.caption("Кнопка «Презентация» на заставке открывает эту же колоду в новой вкладке.")
 

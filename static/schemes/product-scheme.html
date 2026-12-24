@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Нейросотрудникѣ — лист 2: внутри продукта (распознавание, законы, квитанция)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f9fc; }
+  .wrap { max-width: 1580px; margin: 0 auto; padding: 12px; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #d8e0ea; border-radius: 10px; }
+  .t { font-family: "Segoe UI", Arial, sans-serif; fill: #12263d; }
+  .small { font-size: 12.5px; fill: #3e5166; }
+  .box { fill: #f1f7fd; stroke: #2f6fb0; stroke-width: 1.6; }
+  .plan { fill: #fff6e5; stroke: #b9831f; stroke-width: 1.6; }
+  .decision { fill: #eaf7ef; stroke: #2e8b57; stroke-width: 1.8; }
+  .chip { fill: #f2f5f9; stroke: #9aa9bc; stroke-width: 1.2; stroke-dasharray: 5 3; }
+  .note { fill: #fffbe8; stroke: #c9a227; stroke-width: 1.2; }
+  .arrow { stroke: #4f6b86; stroke-width: 2; fill: none; marker-end: url(#arr); }
+  .arrow-dash { stroke: #b9831f; stroke-width: 2; fill: none; marker-end: url(#arrGold); stroke-dasharray: 6 4; }
+  .h { font-size: 15px; font-weight: 700; }
+  .sec { font-size: 18px; font-weight: 700; fill: #12324f; }
+  .ttl { font-size: 25px; font-weight: 700; fill: #12324f; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg viewBox="0 0 1560 1500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4f6b86"/>
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9831f"/>
+    </marker>
+  </defs>
+
+  <text class="t ttl" x="40" y="44">Нейросотрудникѣ · лист 2: внутри продукта</text>
+  <text class="t small" x="40" y="70">Что происходит с документом, вопросом и квитанцией: текст → правила → модели → проверка кодом → человек · 20.12.2026</text>
+
+  <!-- Легенда -->
+  <rect x="40" y="88" width="32" height="18" rx="4" class="box"/>
+  <text class="t small" x="80" y="102">работает сейчас</text>
+  <rect x="250" y="88" width="32" height="18" rx="4" class="plan"/>
+  <text class="t small" x="290" y="102">план / следующий этап</text>
+  <rect x="500" y="88" width="40" height="18" rx="8" class="chip"/>
+  <text class="t small" x="548" y="102">чип: файл / данные</text>
+  <line x1="720" y1="97" x2="758" y2="97" class="arrow"/>
+  <text class="t small" x="768" y="102">поток</text>
+  <line x1="860" y1="97" x2="898" y2="97" class="arrow-dash"/>
+  <text class="t small" x="908" y="102">передача в спорный случай</text>
+
+  <!-- 1. Документ -->
+  <text class="t sec" x="40" y="144">1. ДОКУМЕНТ: от файла до полей, кодов и карточки</text>
+
+  <rect x="40" y="164" width="220" height="118" rx="10" class="box"/>
+  <text class="t h" x="56" y="188">ДОКУМЕНТ</text>
+  <text class="t small" x="56" y="210">PDF · скан · фото</text>
+  <text class="t small" x="56" y="230">квитанция · акт · заявление</text>
+  <text class="t small" x="56" y="250">QR и штрих-коды</text>
+  <text class="t small" x="56" y="270">лимиты: 30 стр., 50 МБ</text>
+  <line x1="260" y1="223" x2="298" y2="223" class="arrow"/>
+
+  <rect x="300" y="164" width="360" height="118" rx="10" class="box"/>
+  <text class="t h" x="316" y="188">ЧТЕНИЕ ТЕКСТА (OCR)</text>
+  <text class="t small" x="316" y="210">PyMuPDF — текстовый слой PDF (без OCR)</text>
+  <text class="t small" x="316" y="230">Tesseract 5.5.6 + OpenCV — сканы и фото</text>
+  <text class="t small" x="316" y="250">300 dpi · --oem 1 · --psm 6 · conf из TSV</text>
+  <text class="t small" x="316" y="270">бинаризация · линии таблиц · deskew от 3°</text>
+  <line x1="660" y1="223" x2="698" y2="223" class="arrow"/>
+
+  <rect x="700" y="164" width="360" height="118" rx="10" class="box"/>
+  <text class="t h" x="716" y="188">ПРАВИЛА (код, без модели)</text>
+  <text class="t small" x="716" y="210">doc_fields — поля; receipt — строки услуг</text>
+  <text class="t small" x="716" y="230">codes — ИНН/СНИЛС/ОГРН арифметикой;</text>
+  <text class="t small" x="716" y="250">КПП/БИК/ОКУД — форматом; zxing-cpp — QR</text>
+  <text class="t small" x="716" y="270">table_grid — сетка таблицы и ячейки</text>
+  <line x1="1060" y1="223" x2="1098" y2="223" class="arrow"/>
+
+  <rect x="1100" y="164" width="290" height="118" rx="10" class="box"/>
+  <text class="t h" x="1116" y="188">ПОЛЯ И КОДЫ</text>
+  <text class="t small" x="1116" y="210">значение + страница и место</text>
+  <text class="t small" x="1116" y="230">карточка документа</text>
+  <text class="t small" x="1116" y="250">где документ нужен в учёте</text>
+  <text class="t small" x="1116" y="270">значимость: ПДн · оплата · секрет</text>
+
+  <!-- Спорные поля: VLM и человек -->
+  <rect x="300" y="330" width="430" height="104" rx="10" class="plan"/>
+  <text class="t h" x="316" y="354">VLM-ПРОВЕРКА: qwen2.5vl:3b (vision.py)</text>
+  <text class="t small" x="316" y="376">этапы 0–2 готовы: один вырез → Ollama, temperature 0, кэш</text>
+  <text class="t small" x="316" y="396">Tesseract + VLM + арифметика → метка «подтверждено / проверка»</text>
+  <text class="t small" x="316" y="416">в интерфейсе — план: варианты, контекст, подтверждение</text>
+  <path d="M480,282 V306 H470 V326" class="arrow-dash"/>
+  <text class="t small" x="488" y="302">conf &lt; 60 или пусто</text>
+  <line x1="730" y1="382" x2="798" y2="382" class="arrow-dash"/>
+
+  <rect x="800" y="330" width="400" height="104" rx="10" class="plan"/>
+  <text class="t h" x="816" y="354">ЧЕЛОВЕК — ПОСЛЕДНЕЕ СЛОВО</text>
+  <text class="t small" x="816" y="376">видит вырез картинки, варианты и своё поле ввода</text>
+  <text class="t small" x="816" y="396">подтверждает → запись в журнал подтверждений (без ПДн)</text>
+  <text class="t small" x="816" y="416">2–3 подтверждения → «эталонное прочтение» поля</text>
+  <line x1="1200" y1="382" x2="1238" y2="382" class="arrow"/>
+  <rect x="1240" y="330" width="150" height="104" rx="10" class="box"/>
+  <text class="t h" x="1254" y="354">ИТОГ</text>
+  <text class="t small" x="1254" y="376">поля</text>
+  <text class="t small" x="1254" y="396">коды</text>
+  <text class="t small" x="1254" y="416">проект акта</text>
+
+  <!-- 2. Законы -->
+  <text class="t sec" x="40" y="492">2. ЗАКОНЫ: вопрос → ответ с проверяемой ссылкой</text>
+  <rect x="40" y="512" width="200" height="100" rx="10" class="box"/>
+  <text class="t h" x="56" y="536">ВОПРОС</text>
+  <text class="t small" x="56" y="558">житель или сотрудник УК</text>
+  <text class="t small" x="56" y="578">ввод текстом</text>
+  <line x1="240" y1="562" x2="278" y2="562" class="arrow"/>
+
+  <rect x="280" y="512" width="310" height="100" rx="10" class="box"/>
+  <text class="t h" x="296" y="536">ПОИСК: bge-m3 (эмбеддинги)</text>
+  <text class="t small" x="296" y="558">4 фрагмента из 19 пунктов (8 актов)</text>
+  <text class="t small" x="296" y="578">смысл + общие слова; без Ollama —</text>
+  <text class="t small" x="296" y="596">только общие слова (страница живёт)</text>
+  <line x1="590" y1="562" x2="628" y2="562" class="arrow"/>
+
+  <rect x="630" y="512" width="310" height="100" rx="10" class="box"/>
+  <text class="t h" x="646" y="536">qwen2.5:3b (LLM)</text>
+  <text class="t small" x="646" y="558">3 вызова: ответ · заголовок · слова</text>
+  <text class="t small" x="646" y="578">только формулировки; числа не считает</text>
+  <text class="t small" x="646" y="596">отвечает только по 4 фрагментам</text>
+  <line x1="940" y1="562" x2="978" y2="562" class="arrow"/>
+
+  <rect x="980" y="512" width="410" height="100" rx="10" class="box"/>
+  <text class="t h" x="996" y="536">КОД-ПРОВЕРКА (не модель)</text>
+  <text class="t small" x="996" y="558">ссылка строго «документ + пункт»; [Ф1] и &lt;…&gt; — не ссылка</text>
+  <text class="t small" x="996" y="578">числа вне базы; ручная разметка 20.12.2026: ссылка 8/9,</text>
+  <text class="t small" x="996" y="596">поддержка 7/9; «В базе нет ответа» — честный отказ (Q10)</text>
+
+  <!-- 3. Квитанция -->
+  <text class="t sec" x="40" y="672">3. КВИТАНЦИЯ: сверка и «адвокат квитанции» (план)</text>
+  <rect x="40" y="692" width="230" height="100" rx="10" class="box"/>
+  <text class="t h" x="56" y="716">КВИТАНЦИЯ</text>
+  <text class="t small" x="56" y="738">фото или PDF</text>
+  <text class="t small" x="56" y="758">строки услуг: объём,</text>
+  <text class="t small" x="56" y="778">тариф, сумма</text>
+  <line x1="270" y1="742" x2="308" y2="742" class="arrow"/>
+
+  <rect x="310" y="692" width="300" height="100" rx="10" class="box"/>
+  <text class="t h" x="326" y="716">АРИФМЕТИКА</text>
+  <text class="t small" x="326" y="738">объём × тариф = сумма (±2 коп.)</text>
+  <text class="t small" x="326" y="758">сумма услуг = итог</text>
+  <text class="t small" x="326" y="778">тариф против официального</text>
+  <line x1="610" y1="742" x2="648" y2="742" class="arrow"/>
+
+  <rect x="650" y="692" width="340" height="100" rx="10" class="plan"/>
+  <text class="t h" x="666" y="716">КЛАССИФИКАЦИЯ СТРОК</text>
+  <text class="t small" x="666" y="738">коммунальные · содержание жилья · капремонт</text>
+  <text class="t small" x="666" y="758">доп. услуги (интернет, антенна, охрана…)</text>
+  <text class="t small" x="666" y="778">добровольные сборы и взносы</text>
+  <line x1="990" y1="742" x2="1028" y2="742" class="arrow"/>
+
+  <rect x="1030" y="692" width="360" height="100" rx="10" class="box"/>
+  <text class="t h" x="1046" y="716">ЧЕЛОВЕК</text>
+  <text class="t small" x="1046" y="738">отмечает льготы, субсидии, перерасчёты</text>
+  <text class="t small" x="1046" y="758">чтобы не было ложных тревог</text>
+  <text class="t small" x="1046" y="778">подтверждает спорные строки</text>
+
+  <line x1="760" y1="792" x2="760" y2="820" class="arrow"/>
+  <rect x="250" y="824" width="700" height="92" rx="10" class="plan"/>
+  <text class="t h" x="266" y="848">ИТОГ: «всё сходится» ИЛИ список аномалий</text>
+  <text class="t small" x="266" y="870">почему квитанции отличаются · что объясняет разницу · что — повод для беспокойства</text>
+  <text class="t small" x="266" y="890">дубли · отсутствие основания · добровольный сбор как обязательный · тариф не совпал</text>
+  <text class="t small" x="266" y="908">куда обращаться: ГЖИ · Роспотребнадзор · УК + шаблон-«рыба» и помощник составить</text>
+  <rect x="980" y="824" width="410" height="92" rx="10" class="note"/>
+  <text class="t h" x="996" y="848">ПРИНЦИП</text>
+  <text class="t small" x="996" y="870">модель предлагает — правило решает</text>
+  <text class="t small" x="996" y="890">числа и итог считает код, не LLM</text>
+  <text class="t small" x="996" y="908">шаблон — рабочая форма, не официальный бланк</text>
+
+  <!-- 4. Что измерено -->
+  <text class="t sec" x="40" y="972">4. ЧТО ИЗМЕРЕНО (20.12.2026, синтетический корпус 30 документов)</text>
+  <rect x="40" y="992" width="360" height="46" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1012">F1 полей: текст 0,995 · сканы 0,933 · фото 0,838</text>
+  <text class="t small" x="52" y="1030">было: 0,995 · 0,809 · 0,526</text>
+  <rect x="415" y="992" width="360" height="46" rx="9" class="chip"/>
+  <text class="t small" x="427" y="1012">CER OCR: сканы 0,014 · фото 0,020</text>
+  <text class="t small" x="427" y="1030">было: 0,120 · 0,514 · Tesseract 5.5.6</text>
+  <rect x="790" y="992" width="360" height="46" rx="9" class="chip"/>
+  <text class="t small" x="802" y="1012">Коды: верны в 26 из 30 · пропущено 4</text>
+  <text class="t small" x="802" y="1030">ложных 1 · отказы 4 из 4</text>
+  <rect x="1165" y="992" width="345" height="62" rx="9" class="chip"/>
+  <text class="t small" x="1177" y="1012">Задержка: медиана 5,38 с · p95 12,50 с</text>
+  <text class="t small" x="1177" y="1030">холодный/тёплый: 6,96 / 4,95 с (19.12)</text>
+  <text class="t small" x="1177" y="1048">VLM этап 0: 61,7 / 25,2 с · 5 из 5 фото</text>
+
+  <!-- 5. Где что лежит -->
+  <text class="t sec" x="40" y="1086">5. ГДЕ ЧТО ЛЕЖИТ (код продукта)</text>
+  <rect x="40" y="1106" width="370" height="54" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1126" font-weight="700">recognition.py · vision.py · receipt.py</text>
+  <text class="t small" x="52" y="1144">doc_fields.py · codes.py · table_grid.py</text>
+  <rect x="425" y="1106" width="370" height="54" rx="9" class="chip"/>
+  <text class="t small" x="437" y="1126" font-weight="700">core.py · services/ · models/</text>
+  <text class="t small" x="437" y="1144">поиск, ответ модели, документ, правила, акт, docgen</text>
+  <rect x="810" y="1106" width="340" height="54" rx="9" class="chip"/>
+  <text class="t small" x="822" y="1126" font-weight="700">data/ — knowledge_base.json (19 пунктов, 8 актов)</text>
+  <text class="t small" x="822" y="1144">laws/ · templates/ · okud_codes.json · journal/</text>
+  <rect x="1165" y="1106" width="345" height="54" rx="9" class="chip"/>
+  <text class="t small" x="1177" y="1126" font-weight="700">docs/metrics/ · docs/evidence/</text>
+  <text class="t small" x="1177" y="1144">отчёты F1, замеры OCR/VLM, разметка, задержки</text>
+  <rect x="40" y="1170" width="370" height="54" rx="9" class="chip"/>
+  <text class="t small" x="52" y="1190" font-weight="700">tests/ — 124 теста · tests/corpus_local/ (вне git)</text>
+  <text class="t small" x="52" y="1208">личные фото пользователя — только локально</text>
+  <rect x="425" y="1170" width="370" height="54" rx="9" class="chip"/>
+  <text class="t small" x="437" y="1190" font-weight="700">tools/metrics.py · ocr_benchmark.py · vision_benchmark.py</text>
+  <text class="t small" x="437" y="1208">measure_latency.py · check_all.py</text>
+  <rect x="810" y="1170" width="340" height="54" rx="9" class="chip"/>
+  <text class="t small" x="822" y="1190" font-weight="700">static/presentation/ · docs/presentation/</text>
+  <text class="t small" x="822" y="1208">слайды, озвучка, viewer.html, PDF</text>
+  <rect x="1165" y="1170" width="345" height="54" rx="9" class="note"/>
+  <text class="t small" x="1177" y="1190" font-weight="700">Без Ollama и Tesseract приложение живёт:</text>
+  <text class="t small" x="1177" y="1208">поля, коды, бланки, расчёт, конструктор — работают</text>
+
+  <line x1="40" y1="1280" x2="1520" y2="1280" stroke="#d8e0ea" stroke-width="1"/>
+  <text class="t small" x="40" y="1302">Лист 2 — внутренности дипломного продукта «Нейросотрудникѣ»; лист 1 (оркестрация и роли) — docs\orchestration-scheme.html.</text>
+  <text class="t small" x="40" y="1322">План (жёлтое): интерфейс VLM (контекст, варианты, ручное подтверждение) и «адвокат квитанции». vision.py (этапы 0–2) готов, в интерфейс пока не включён.</text>
+  <text class="t small" x="40" y="1342">Обновлено 20.12.2026 · файл: C:\Users\w4000\EIW_ЛАБ\english\docs\product-scheme.html</text>
+</svg>
+</div>
+</body>
+</html>
