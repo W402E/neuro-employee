@@ -168,23 +168,30 @@ def main():
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--prompt-file", default=str(PROMPT_FILE))
     parser.add_argument("--variant", default=VARIANT)
+    parser.add_argument("--reference", default=str(REFERENCE))
+    parser.add_argument("--crops-dir", default=str(CROPS))
+    parser.add_argument("--out", default=str(OUT))
+    parser.add_argument("--photo-id", default="photo_06")
     args = parser.parse_args()
 
+    out_dir = Path(args.out)
+    crops_dir = Path(args.crops_dir)
     base, token = _gateway()
-    rows = json.loads(REFERENCE.read_text(encoding="utf-8"))
+    rows = json.loads(Path(args.reference).read_text(encoding="utf-8"))
     prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
     context = {"meaning": sheet_context(rows)}
     resolved = vision.prompt_with_context(prompt, context)
     limit = len(rows) if not args.limit else min(args.limit, len(rows))
 
-    RUN.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "run").mkdir(parents=True, exist_ok=True)
     records = []
     expected_union = set()
     observed_union = set()
     for number, row in enumerate(rows[:limit], 1):
-        crop_path = CROPS / ("row_%02d.png" % number)
+        crop_path = crops_dir / ("row_%02d.png" % number)
         entry = _read_row(base, token, crop_path,
-                          RUN / ("%s_row_%02d.json" % (args.variant, number)),
+                          out_dir / "run" / ("%s_row_%02d.json" % (args.variant, number)),
                           resolved, args.force)
         expected, observed = _sets(row.get("value"), entry.get("text"))
         expected_union |= expected
@@ -232,12 +239,14 @@ def main():
         "variant": args.variant,
         "margin": MARGIN_FRACTION,
         "model": MODEL,
+        "photo": args.photo_id,
+        "reference": str(Path(args.reference)),
         "prompt": prompt,
         "sheet_context": True,
         "context": context,
         "note": "GigaChat (РФ, облако) через шлюз MultiTool; вырезы отправлены в сервис",
     }
-    target = OUT / ("summary_%s.json" % args.variant)
+    target = out_dir / ("summary_%s.json" % args.variant)
     target.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "rows": summary["rows"],
