@@ -87,6 +87,13 @@
   }
   .audio-btn:hover { background: #1A3550; }
   .audio-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .audio-btn:disabled { opacity: .45; cursor: default; }
+  .sound-toggle { min-width: 46px; padding: 7px 10px; border-color: #2A4A66; }
+  .sound-toggle .ic-on { display: none; }
+  .sound-toggle[aria-pressed="true"] { border-color: var(--teal); }
+  .sound-toggle[aria-pressed="true"] .ic-on { display: inline; }
+  .sound-toggle[aria-pressed="true"] .ic-off { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .audio-label { color: var(--muted); }
   .voice-group {
     display: inline-flex;
@@ -204,7 +211,13 @@
     <button class="btn" id="fullscreen" type="button">На весь экран</button>
   </div>
   <div class="audio-bar" id="audioBar">
-    <button class="audio-btn" id="playPause" type="button">▶ Продолжить</button>
+    <button class="audio-btn sound-toggle" id="soundToggle" type="button" aria-pressed="false"
+            aria-label="Включить звук" title="Звук выключен — нажмите, чтобы включить">
+      <svg class="ic-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
+      <svg class="ic-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a4.8 4.8 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span class="sr-only">Звук</span>
+    </button>
+    <button class="audio-btn" id="playPause" type="button" disabled>▶ Продолжить</button>
     <span class="audio-label">Голос:</span>
     <div class="voice-group" role="group" aria-label="Выбор голоса">
       <button class="voice-btn active" id="voice-f" type="button" aria-pressed="true"
@@ -212,7 +225,7 @@
       <button class="voice-btn" id="voice-m" type="button" aria-pressed="false"
               title="aidar">Мужской</button>
     </div>
-    <span class="audio-status" id="audioStatus" aria-live="polite">Нажмите в любом месте — включится звук</span>
+    <span class="audio-status" id="audioStatus" aria-live="polite">Звук выключен</span>
     <span class="audio-time" id="audioTime">0:00 / 0:00</span>
     <audio id="audio" preload="auto"></audio>
   </div>
@@ -221,14 +234,14 @@
     <img id="slide" src="" alt="Слайд 1">
     <button class="side" id="side-next" type="button" aria-label="Следующий слайд">→</button>
   </div>
-  <div class="hint">Стрелки ← →, пробел или крупные кнопки по бокам. Звук — по слайду; первый клик включает. Миниатюры — внизу.</div>
+  <div class="hint">Стрелки ← →, пробел или крупные кнопки по бокам. Звук — кнопка-динамик; по умолчанию выключен. Миниатюры — внизу.</div>
   <div class="thumbs" id="thumbs" aria-label="Слайды"></div>
 </div>
 <script>
   const slides = ["slide-01.png", "slide-02.png", "slide-03.png", "slide-04.png", "slide-05.png", "slide-06.png", "slide-07.png", "slide-08.png", "slide-09.png", "slide-10.png", "slide-11.png", "slide-12.png"];
   let index = 0;
   let voice = 'f';
-  let blocked = true;
+  let soundOn = false;
   const slide = document.getElementById('slide');
   const counter = document.getElementById('counter');
   const thumbs = document.getElementById('thumbs');
@@ -238,6 +251,7 @@
   const audioTime = document.getElementById('audioTime');
   const voiceF = document.getElementById('voice-f');
   const voiceM = document.getElementById('voice-m');
+  const soundToggle = document.getElementById('soundToggle');
 
   function setStatus(text, attention) {
     audioStatus.textContent = text;
@@ -260,16 +274,15 @@
   }
 
   function attemptPlay() {
+    if (!soundOn) return;
     const promise = audio.play();
     if (promise && typeof promise.then === 'function') {
       promise.then(() => {
-        blocked = false;
         setStatus('Идёт озвучка', false);
       }).catch((error) => {
         if (error && error.name === 'AbortError') return;
         if (error && error.name === 'NotAllowedError') {
-          blocked = true;
-          setStatus('Нажмите в любом месте — включится звук', true);
+          setStatus('Нажмите на динамик — включится звук', true);
         } else {
           setStatus('Не удалось открыть аудио', true);
         }
@@ -278,10 +291,38 @@
   }
 
   function startSlideAudio() {
+    if (!soundOn) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      audioTime.textContent = '0:00 / 0:00';
+      setStatus('Звук выключен', false);
+      return;
+    }
     audio.src = audioSrc(index);
     audio.load();
     setStatus('Загрузка озвучки…', false);
     attemptPlay();
+  }
+
+  function setSound(next) {
+    soundOn = !!next;
+    soundToggle.setAttribute('aria-pressed', String(soundOn));
+    soundToggle.setAttribute('aria-label', soundOn ? 'Выключить звук' : 'Включить звук');
+    soundToggle.title = soundOn
+      ? 'Звук включён — нажмите, чтобы выключить'
+      : 'Звук выключен — нажмите, чтобы включить';
+    playPause.disabled = !soundOn;
+    if (soundOn) {
+      startSlideAudio();
+    } else {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      audioTime.textContent = '0:00 / 0:00';
+      playPause.textContent = '▶ Продолжить';
+      setStatus('Звук выключен', false);
+    }
   }
 
   function show(nextIndex) {
@@ -342,6 +383,7 @@
   document.getElementById('side-prev').addEventListener('click', () => show(index - 1));
   document.getElementById('side-next').addEventListener('click', () => show(index + 1));
   playPause.addEventListener('click', () => {
+    if (!soundOn) return;
     if (audio.paused) {
       if (audio.ended) audio.currentTime = 0;
       attemptPlay();
@@ -349,15 +391,15 @@
       audio.pause();
     }
   });
+  soundToggle.addEventListener('click', () => setSound(!soundOn));
   voiceF.addEventListener('click', () => setVoice('f'));
   voiceM.addEventListener('click', () => setVoice('m'));
   audio.addEventListener('play', () => {
-    blocked = false;
     playPause.textContent = '⏸ Пауза';
     setStatus('Идёт озвучка', false);
   });
   audio.addEventListener('pause', () => {
-    if (audio.ended) return;
+    if (audio.ended || !soundOn) return;
     playPause.textContent = '▶ Продолжить';
     setStatus('Пауза', false);
   });
@@ -368,10 +410,6 @@
   audio.addEventListener('timeupdate', updateTime);
   audio.addEventListener('loadedmetadata', updateTime);
   audio.addEventListener('error', () => setStatus('Не удалось открыть аудио', true));
-  // Первый клик в странице снимает запрет браузера на автозапуск.
-  document.addEventListener('click', () => {
-    if (blocked) attemptPlay();
-  });
   document.addEventListener('keydown', (event) => {
     const target = event.target;
     const onControl = target && target.closest

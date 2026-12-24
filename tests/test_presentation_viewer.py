@@ -76,16 +76,23 @@ def test_viewer_has_two_audio_tracks_for_each_slide():
             assert path.stat().st_size > 1000, path.name
 
 
-def test_viewer_has_autoplay_pause_and_voice_controls():
+def test_viewer_sound_off_by_default_and_speaker_button_toggles():
     html = viewer_html()
     assert '<audio id="audio"' in html
     assert "audio/" in html
     assert "getElementById('playPause')" in html
     assert "getElementById('voice-f')" in html
     assert "getElementById('voice-m')" in html
+    assert "getElementById('soundToggle')" in html
+    assert 'id="soundToggle"' in html and 'aria-pressed="false"' in html
+    assert "let soundOn = false;" in html
+    assert "function setSound(" in html
+    assert "soundToggle.addEventListener('click', () => setSound(!soundOn))" in html
+    assert "document.addEventListener('click'" not in html
+    assert "Звук выключен" in html
+    assert "по умолчанию выключен" in html
     assert "attemptPlay" in html
     assert "NotAllowedError" in html
-    assert "document.addEventListener('click'" in html
     assert "Озвучить" not in html
 
 
