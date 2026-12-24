@@ -2,6 +2,8 @@
 """Кэш замеров по вырезам не смешивает модели и промпты."""
 import json
 
+from PIL import Image
+
 import vision
 from tools import vision_crops as crops
 
@@ -64,6 +66,17 @@ def test_vlm_cache_respects_num_predict(tmp_path, monkeypatch):
     crops._read_vlm(crop, cache, False, "prompt", num_predict=512)
     crops._read_vlm(crop, cache, False, "prompt", num_predict=1024)
     assert calls == [512, 1024]
+
+
+def test_make_crops_uses_explicit_output_and_reference_shape(tmp_path):
+    source = Image.new("RGB", (100, 60), "white")
+    rows = [{"rect": {"x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2},
+             "orientation": 0}]
+    result = crops.make_crops(rows, {0: source}, "demo", 0.12, tmp_path)
+    assert len(result) == 1
+    assert result[0]["row"] == 1
+    assert result[0]["size"][0] > 0 and result[0]["size"][1] > 0
+    assert (tmp_path / "crops_demo" / "row_01.png").exists()
 
 
 def test_sheet_context_uses_only_text_from_sheet():

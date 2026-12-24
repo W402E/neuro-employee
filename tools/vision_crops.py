@@ -1,18 +1,19 @@
 # -*- coding: utf-8 -*-
-r"""Замер по вырезам эталона photo_06: qwen2.5vl:3b / gemma3:4b + Tesseract.
+r"""Замер по вырезам эталона: qwen2.5vl:3b / gemma3:4b + Tesseract.
 
-Вход — ручной эталон (39 строк: rect, orientation, field, value, note) и фото.
-Для каждой строки делается вырез по rect с поворотом orientation; вариант с запасом
-вокруг рамки и без запаса. Модель и промпт можно задать явно; сырые ответы лежат
-отдельно по варианту. Смысловой контекст листка передаётся всегда; если его нет,
-скрипт печатает предупреждение «Контекст не задан: есть ли контекст для этого
-документа?». Вырезы и сырые ответы остаются в `tests/corpus_local/` (вне git).
-В stdout и итоговую сводку идут только идентификаторы, счётчики и доли;
-значения, поля и примечания не печатаются.
+Вход — ручной эталон (rect, orientation, value, note) и фото; по умолчанию
+photo_06, но эталон, фото и папку результата можно задать явно. Для каждой строки
+делается вырез по rect с поворотом orientation. Модель и промпт можно задать явно;
+сырые ответы лежат отдельно по варианту. Смысловой контекст листка передаётся
+всегда; если его нет, скрипт печатает предупреждение «Контекст не задан: есть ли
+контекст для этого документа?». Вырезы и сырые ответы остаются в
+`tests/corpus_local/` (вне git). В stdout и итоговую сводку идут только
+идентификаторы, счётчики и доли; значения, поля и примечания не печатаются.
 
 Запуск:
     .venv\Scripts\python.exe tools\vision_crops.py --limit 2
     .venv\Scripts\python.exe tools\vision_crops.py --variant gemma3 --model gemma3:4b
+    .venv\Scripts\python.exe tools\vision_crops.py --crops-only --variant demo
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import json
 import math
 import os
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -180,11 +182,30 @@ def _unique_metric(expected, observed):
     }
 
 
-def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=None,
-            num_predict=None):
-    run = OUT / "run"
-    crops_dir = OUT / ("crops_" + variant)
+def make_crops(rows, source, variant, margin, out=None):
+    """Сохранить вырезы по rect и вернуть их координаты и размеры."""
+    target = out or OUT
+    crops_dir = target / ("crops_" + variant)
     crops_dir.mkdir(parents=True, exist_ok=True)
+    crops = []
+    for number, row in enumerate(rows, 1):
+        if not row.get("rect"):
+            continue
+        angle = int(row.get("orientation") or 0) % 360
+        image = source[angle]
+        box = crop_box(row["rect"], angle, image.width, image.height, margin)
+        if box[0] < box[2] and box[1] < box[3]:
+            image.crop(box).save(crops_dir / ("row_%02d.png" % number))
+            crops.append({"row": number, "box": box,
+                          "size": [box[2] - box[0], box[3] - box[1]]})
+    return crops
+
+
+def measure(rows, crops, variant, force, prompt=PROMPT, context=None,
+            num_predict=None, out=None):
+    target = out or OUT
+    run = target / "run"
+    crops_dir = target / ("crops_" + variant)
     rows_by_number = {item["row"]: item for item in crops}
     records = []
     expected_union = set()
@@ -195,17 +216,13 @@ def measure(rows, source, crops, variant, margin, force, prompt=PROMPT, context=
         if number not in rows_by_number:
             continue
         item = rows_by_number[number]
-        angle = int(row.get("orientation") or 0) % 360
-        image = source[angle]
-        box = crop_box(row["rect"], angle, image.width, image.height, margin)
-        target = crops_dir / ("row_%02d.png" % number)
-        image.crop(box).save(target)
-        vlm = _read_vlm(target, run / ("vlm_%s_row_%02d.json" % (variant, number)),
+        crop_path = crops_dir / ("row_%02d.png" % number)
+        vlm = _read_vlm(crop_path, run / ("vlm_%s_row_%02d.json" % (variant, number)),
                         force, prompt, context, num_predict=num_predict)
-        tess = _read_tess(target, run / ("tess_%s_row_%02d.json" % (variant, number)),
+        tess = _read_tess(crop_path, run / ("tess_%s_row_%02d.json" % (variant, number)),
                           force, mode="page")
         tess_digits = _read_tess(
-            target, run / ("tess_digits_%s_row_%02d.json" % (variant, number)),
+            crop_path, run / ("tess_digits_%s_row_%02d.json" % (variant, number)),
             force, mode="digits")
         expected, vlm_numbers = _sets(row.get("value"), vlm.get("text"))
         _, tess_numbers = _sets(row.get("value"), tess.get("text"))
@@ -335,6 +352,8 @@ def summary(records, unique):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", default=str(REFERENCE))
+    parser.add_argument("--photo", default=str(PHOTO))
+    parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--margin", type=float, default=MARGIN_FRACTION)
     parser.add_argument("--variant", default="margin",
                         help="имя варианта: margin, tight, gemma3, consensus_qwen…")
@@ -348,6 +367,10 @@ def main():
                         help="лимит токенов ответа; 0 — штатный 192")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--crops-only", action="store_true",
+                        help="только сохранить вырезы, без вызова модели")
+    parser.add_argument("--stop", action="store_true",
+                        help="выгрузить модель через ollama stop после прогона")
     args = parser.parse_args()
     if args.model:
         os.environ["VISION_MODEL"] = args.model
@@ -362,23 +385,17 @@ def main():
         if meaning:
             context = {"meaning": meaning}
     limit = len(rows) if not args.limit else min(args.limit, len(rows))
-    source = Image.open(PHOTO).convert("RGB")
+    selected = rows[:limit]
+    photo = Path(args.photo)
+    target = Path(args.out)
+    source = Image.open(photo).convert("RGB")
     oriented = {}
-    for row in rows[:limit]:
+    for row in selected:
         angle = int(row.get("orientation") or 0) % 360
         if angle not in oriented:
             oriented[angle] = source.rotate(-angle, expand=True) if angle else source.copy()
-    crops = []
-    for number, row in enumerate(rows[:limit], 1):
-        if not row.get("rect"):
-            continue
-        angle = int(row.get("orientation") or 0) % 360
-        image = oriented[angle]
-        box = crop_box(row["rect"], angle, image.width, image.height, args.margin)
-        if box[0] < box[2] and box[1] < box[3]:
-            crops.append({"row": number, "box": box,
-                          "size": [box[2] - box[0], box[3] - box[1]]})
-    OUT.mkdir(parents=True, exist_ok=True)
+    target.mkdir(parents=True, exist_ok=True)
+    crops = make_crops(selected, oriented, args.variant, args.margin, target)
     print("эталон: строк %d; фото: %dx%d; вырезов %d" % (
         len(rows), source.width, source.height, len(crops)))
     print("запас: %d%%; минимум %d px" % (round(args.margin * 100), MIN_MARGIN_PX))
@@ -389,24 +406,29 @@ def main():
         print("размеры вырезов: %dx%d … %dx%d" % (
             min(item["size"][0] for item in crops), min(item["size"][1] for item in crops),
             max(item["size"][0] for item in crops), max(item["size"][1] for item in crops)))
+    if args.crops_only:
+        print("вырезы сохранены; модель не вызывалась")
+        return 0
     vision.clear_cache()
     vision._reset_state()
     print("прогрев модели…")
     warm = vision.warm_up()
     print("прогрев:", warm.get("status"), "секунд:", round(warm.get("seconds") or 0, 2))
-    records, unique = measure(rows[:limit], oriented, crops, args.variant,
-                              args.margin, args.force, prompt=prompt, context=context,
-                              num_predict=args.num_predict or None)
+    records, unique = measure(selected, crops, args.variant, args.force,
+                              prompt=prompt, context=context,
+                              num_predict=args.num_predict or None, out=target)
     data = summary(records, unique)
     data["variant"] = args.variant
     data["margin"] = args.margin
     data["model"] = settings.vision_model()
+    data["reference"] = str(Path(args.reference))
+    data["photo"] = str(photo)
     data["prompt"] = prompt
     data["sheet_context"] = bool(context)
     data["context"] = context or None
     data["context_warning"] = vision.context_warning(context) or None
     data["num_predict"] = args.num_predict or None
-    (OUT / ("summary_%s.json" % args.variant)).write_text(
+    (target / ("summary_%s.json" % args.variant)).write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({key: data[key] for key in
                       ("rows", "rows_with_reference_numbers", "exact_rows",
@@ -415,6 +437,12 @@ def main():
     print("vlm rows:", json.dumps(data["vlm"]["rows"], ensure_ascii=False))
     print("tess rows:", json.dumps(data["tess"]["rows"], ensure_ascii=False))
     print("tess digits:", json.dumps(data["tess_digits"]["rows"], ensure_ascii=False))
+    if args.stop:
+        model = settings.vision_model()
+        subprocess.run(["ollama", "stop", model], capture_output=True,
+                       text=True, timeout=60)
+        print("модель выгружена:", model, flush=True)
+    return 0
 
 
 if __name__ == "__main__":
