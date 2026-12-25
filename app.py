@@ -38,6 +38,8 @@ import laws                # noqa: E402
 import reader                # noqa: E402
 import receipt             # noqa: E402
 import receipt_advocate   # noqa: E402
+import receipt_compare    # noqa: E402
+import receipt_estimate   # noqa: E402
 import schema              # noqa: E402
 import sitemap             # noqa: E402
 import title_page            # noqa: E402
@@ -1728,19 +1730,176 @@ def page_owner():
     st.subheader("Собственник: сколько обходится жильё")
     st.caption("Считает код, формулы — из ПП 354, приложение № 2. Тарифы берутся только из "
                "официальных таблиц (раздел «Тарифы и нормативы»), не из чужих сайтов.")
-    tabs_2 = st.tabs(["Расчёт за месяц", "Сверка квитанции", "Заявление"])
+    tabs_2 = st.tabs(["Расчёт за месяц", "Квитанция по адресу",
+                      "Сверка квитанции", "Две квитанции", "Заявление"])
     with tabs_2[0]:
         page_calc(short=True, prefix="owner")
     with tabs_2[1]:
-        page_receipt_advocate()
+        page_receipt_address()
     with tabs_2[2]:
+        page_receipt_advocate()
+    with tabs_2[3]:
+        page_receipt_compare()
+    with tabs_2[4]:
         page_claim()
     with st.expander("План развития"):
-        st.markdown("* читать квитанцию и сверять её с расчётом;\n"
+        st.markdown("* цифровой зеркальный отпечаток документа (сетка, 7.14);\n"
                     "* подставлять расхождение в заявление и печатать;\n"
                     "* считать перерасчёт за некачественную услугу по приложению № 1 "
                     "(в базе уже есть пункты 14 и 15);\n"
                     "* вести историю начислений по месяцам.")
+
+
+def _rub(value):
+    if value is None:
+        return "—"
+    return ("%.2f" % float(value)).replace(".", ",")
+
+
+def page_receipt_address():
+    """Квитанция по адресу — 7.15: параметры и тарифы → расчёт «как должно быть»."""
+    st.markdown("**Квитанция по адресу — «как должно быть»**")
+    st.caption("Тарифы — из официального реестра. Поставщик и вариант выбираются "
+               "по вашей квитанции: привязки «адрес → котельная» в реестре нет. "
+               "Нормативы вода/тепло/ТКО в реестре не хранятся — их вводит человек.")
+    city = st.selectbox("Город", list(receipt_estimate.CITY_REGIONS),
+                        key="owner_est_city")
+    periods = receipt_estimate.period_options()
+    period_value = st.selectbox("Период", periods, index=len(periods) - 1,
+                                format_func=lambda item: item[0],
+                                key="owner_est_period")
+    address = st.text_input("Адрес (для подписи; город — выше)",
+                            key="owner_est_address",
+                            help="Адрес не выбирает поставщика: его нужно указать в услуге.")
+    area = st.number_input("Площадь помещения, м²", min_value=0.0, max_value=100000.0,
+                           value=0.0, step=0.1, key="owner_est_area")
+    residents = st.number_input("Проживающих, чел.", min_value=0, max_value=100,
+                                value=0, step=1, key="owner_est_residents")
+    records = receipt_estimate.load_records()
+    period = period_value[1]
+    selections = []
+    for spec in receipt_estimate.SERVICE_SPECS:
+        service = spec["key"]
+        groups = receipt_estimate.tariff_groups(records, city, service, period)
+        with st.expander("%s · вариантов тарифа: %d" % (spec["label"], len(groups))):
+            include = st.checkbox("Включить эту услугу", key="owner_est_on_" + service)
+            if not include:
+                continue
+            if not groups:
+                st.info("В официальном реестре нет тарифа для этого города и периода.")
+                continue
+            group_index = st.selectbox(
+                "Поставщик / вариант", list(range(len(groups))), index=None,
+                format_func=lambda index, items=groups: items[index]["label"],
+                placeholder="выберите тариф", key="owner_est_group_" + service)
+            if group_index is None:
+                st.caption("Без выбранного тарифа строка не попадёт в расчёт.")
+                continue
+            group = groups[group_index]
+            selection = {"service": service, "group": group}
+            if spec["kind"] == "area":
+                selection["mode"] = "area"
+                selection["values"] = {}
+                selections.append(selection)
+                st.caption("Сумма = площадь × тариф; объём вводить не нужно.")
+                continue
+            mode = st.radio(
+                "Способ", ["meter", "norm"], horizontal=True,
+                format_func=lambda value: "по счётчику" if value == "meter"
+                else "по нормативу", key="owner_est_mode_" + service)
+            selection["mode"] = mode
+            values = {}
+            if spec["kind"] == "hot":
+                if mode == "meter":
+                    values["вода"] = st.number_input(
+                        "Вода, м³", min_value=0.0, value=0.0, step=0.01,
+                        key="owner_est_hot_water")
+                    values["тепло"] = st.number_input(
+                        "Тепло, Гкал", min_value=0.0, value=0.0, step=0.001,
+                        format="%.3f", key="owner_est_hot_heat")
+                else:
+                    values["вода"] = st.number_input(
+                        "Норматив воды, м³ на человека", min_value=0.0,
+                        value=0.0, step=0.001, format="%.3f",
+                        key="owner_est_hot_water_norm")
+                    values["тепло"] = st.number_input(
+                        "Норматив тепла, Гкал на человека", min_value=0.0,
+                        value=0.0, step=0.0001, format="%.4f",
+                        key="owner_est_hot_heat_norm")
+            elif mode == "meter":
+                values[""] = st.number_input(
+                    "Объём, %s" % spec["unit"], min_value=0.0, value=0.0,
+                    step=0.01, key="owner_est_volume_" + service)
+            else:
+                base = "м²" if spec["norm_per"] == "area" else "чел."
+                values[""] = st.number_input(
+                    "Норматив, %s / %s" % (spec["unit"], base), min_value=0.0,
+                    value=0.0, step=0.001, format="%.3f",
+                    key="owner_est_norm_" + service)
+            selection["values"] = values
+            selections.append(selection)
+    if st.button("Рассчитать квитанцию", key="owner_est_calc"):
+        if not selections:
+            st.warning("Отметьте хотя бы одну услугу и выберите тариф.")
+        else:
+            st.session_state["owner_estimated_receipt"] = receipt_estimate.calculate_receipt(
+                city, period, area, residents, selections, records=records,
+                address=address)
+    result = st.session_state.get("owner_estimated_receipt")
+    if result:
+        st.markdown("**Итог «как должно быть»: %s ₽**" % _rub(result.get("total")))
+        st.caption("Город: %s · период: %s · адрес: %s · площадь: %s м² · "
+                   "проживающих: %d." % (
+                       result.get("city") or "—", result.get("period") or "—",
+                       result.get("address") or "—", _rub(result.get("area")),
+                       int(result.get("residents") or 0)))
+        st.dataframe(pd.DataFrame(
+            [receipt_estimate.row_columns(row) for row in result.get("rows") or []]),
+            width="stretch", hide_index=True)
+        st.caption("Содержание жилья и газ не считаются: их тарифов нет в официальном "
+                   "реестре. Нормативы — из вашего ввода. Это черновик, а не "
+                   "платёжный документ. Для сверки откройте вкладку «Две квитанции».")
+
+
+def page_receipt_compare():
+    """Две квитанции — 7.16: почтовая из «Документа» и расчётная из 7.15."""
+    st.markdown("**Две квитанции на одном листе**")
+    st.caption("Почтовая — активный документ из «Документа»; расчётная — последний "
+               "расчёт из вкладки «Квитанция по адресу».")
+    generated = st.session_state.get("owner_estimated_receipt")
+    if not generated or not generated.get("rows"):
+        st.info("Сначала рассчитайте квитанцию во вкладке «Квитанция по адресу».")
+        return
+    docs = st.session_state.get("doc_tray", [])
+    active = doc_tray.active_doc(docs, st.session_state.get("doc_active"))
+    if active is None:
+        st.info("Почтовая квитанция не найдена. Загрузите её в раздел «Документ» "
+                "и выберите активной.")
+        return
+    text_2 = str((active.get("result") or {}).get("text") or "")
+    postal = receipt_advocate.analyze(text_2, field=receipt.parse_receipt(text_2))
+    if not postal.get("rows"):
+        st.info("В активном документе строки квитанции не найдены. Выберите "
+                "почтовую квитанцию в разделе «Документ».")
+        return
+    result = receipt_compare.compare(postal["rows"], generated["rows"])
+    left, right = st.columns(2)
+    left.metric("Почтовая", "—" if result["postal_total"] is None
+                else _rub(result["postal_total"]) + " ₽")
+    right.metric("Расчётная", "—" if result["estimated_total"] is None
+                 else _rub(result["estimated_total"]) + " ₽")
+    st.caption("Итог по строкам: разница %s ₽ (%s)." % (
+        _rub(result.get("total_difference")),
+        result.get("total_status") or receipt_compare.CHECK))
+    st.caption("Строк: %d · совпадает: %d · расхождение: %d · не проверено: %d." % (
+        result["counts"]["rows"], result["counts"][receipt_compare.MATCH],
+        result["counts"][receipt_compare.DIFF],
+        result["counts"][receipt_compare.CHECK]))
+    st.dataframe(pd.DataFrame(receipt_compare.table_rows(result)),
+                 width="stretch", hide_index=True)
+    st.caption("Объём, тариф и сумма сверяются по каждой услуге; для горячей воды — "
+               "по компонентам «вода» и «тепло». «Не проверено» — данных не хватает, "
+               "это не приговор. Числа считает код, не модель.")
 
 
 def page_receipt_advocate():
