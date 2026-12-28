@@ -115,10 +115,39 @@ def test_viewer_wires_side_buttons_keyboard_and_thumbs():
     assert "button.addEventListener('click', () => show(i))" in html
 
 
-def test_splash_presentation_button_opens_viewer():
+def test_splash_has_three_presentation_buttons():
     html = (ROOT / "design" / "титул-заставка-2.html").read_text(encoding="utf-8")
-    assert ('href="http://localhost:8501/app/static/presentation/viewer.html" '
-            'target="_blank" rel="noopener">Презентация</a>') in html
+    for name, label in (("viewer-defense.html", "Выбрать презентацию 1"),
+                        ("viewer-instruction.html", "Выбрать презентацию 2"),
+                        ("viewer-mixed.html", "Выбрать презентацию 3")):
+        assert ('href="http://localhost:8501/app/static/presentation/%s" '
+                'target="_blank" rel="noopener">%s</a>' % (name, label)) in html
+
+
+def test_three_presentation_viewers_exist_and_embed_media():
+    folder = ROOT / "static" / "presentation"
+    for name in ("viewer-defense.html", "viewer-instruction.html", "viewer-mixed.html"):
+        path = folder / name
+        assert path.is_file(), name
+        assert path.stat().st_size > 1_000_000, name
+        html = path.read_text(encoding="utf-8")
+        assert "const DECK = " in html
+        assert 'id="soundToggle"' in html and "Звук выключен" in html
+        assert "setSound" in html and "ArrowLeft" in html and "ArrowRight" in html
+
+
+def test_defense_viewer_has_twenty_slides_and_two_voices():
+    html = (ROOT / "static" / "presentation" / "viewer-defense.html").read_text(encoding="utf-8")
+    assert '"voices"' in html and '"audioF"' in html and '"audioM"' in html
+    assert 'id="voice-f"' in html and 'id="voice-m"' in html
+
+
+def test_presentation_viewer_lists_three_links():
+    source = (ROOT / "app.py").read_text(encoding="utf-8")
+    for name in ("viewer-defense.html", "viewer-instruction.html", "viewer-mixed.html"):
+        assert name in source
+    for label in ("Выбрать презентацию 1", "Выбрать презентацию 2", "Выбрать презентацию 3"):
+        assert label in source
 
 
 def test_splash_has_concrete_description_and_work_guide():

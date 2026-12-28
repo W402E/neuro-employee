@@ -2446,11 +2446,23 @@ def brand_splash():
 
 
 def presentation_viewer():
-    """Встроенный просмотр защитной презентации под заставкой."""
-    st.subheader("Презентация")
-    st.iframe("/app/static/presentation/viewer.html?v=20261224", height=760,
-              alt="Защитная презентация «Нейросотрудникѣ»")
-    st.caption("Кнопка «Презентация» на заставке открывает эту же колоду в новой вкладке.")
+    """Три презентации под заставкой: каждая открывается в новой вкладке."""
+    st.subheader("Презентации")
+    items = (
+        ("Выбрать презентацию 1", "/app/static/presentation/viewer-defense.html",
+         "Официальная защита — 20 слайдов; голос женский или мужской."),
+        ("Выбрать презентацию 2", "/app/static/presentation/viewer-instruction.html",
+         "Визуальная инструкция — 17 слайдов, 14 экранов приложения."),
+        ("Выбрать презентацию 3", "/app/static/presentation/viewer-mixed.html",
+         "Смешанная — 20 слайдов: официальная часть и экраны инструкции."),
+    )
+    columns = st.columns(3)
+    for column, (label, url, caption) in zip(columns, items):
+        with column:
+            st.link_button(label, url)
+            st.caption(caption)
+    st.caption("Каждая презентация открывается в новой вкладке; "
+               "закройте её крестиком и выберите другую.")
 
 
 def brand_font():
